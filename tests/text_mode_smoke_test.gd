@@ -1,44 +1,62 @@
 extends SceneTree
 
-const FIXTURE_PATH := "res://tests/fixtures/sample_clinic.json"
+const LevelModelScript = preload("res://abstract_level/model/level_model.gd")
+const WorldStateScript = preload("res://abstract_level/model/world_state.gd")
+const ConditionEvaluatorScript = preload("res://abstract_level/model/condition_evaluator.gd")
+const ActionExecutorScript = preload("res://abstract_level/model/action_executor.gd")
+const LevelValidatorScript = preload("res://abstract_level/validation/level_validator.gd")
+const ReachabilitySolverScript = preload("res://abstract_level/analysis/reachability_solver.gd")
+const TextSessionScript = preload("res://abstract_level/simulation/text_session.gd")
 
-var _level: Dictionary = {}
+const MISSION_FIXTURE := "res://tests/fixtures/mission_only_sample.json"
+const SPATIAL_FIXTURE := "res://tests/fixtures/sample_clinic.json"
+
 var _passed: int = 0
 var _failed: int = 0
+var _mission: LevelModel
+var _spatial: LevelModel
 
 func _initialize() -> void:
-	_run_suite()
-
-func _run_suite() -> void:
-	print("=== ABSTRACT LEVEL: TEXT-MODE SMOKE TESTS ===")
-	if not _load_fixture():
+	print("=== ABSTRACT LEVEL: UNIVERSAL CORE TESTS ===")
+	_mission = _load_model(MISSION_FIXTURE)
+	_spatial = _load_model(SPATIAL_FIXTURE)
+	if _mission == null or _spatial == null:
 		quit(1)
 		return
 
-	_run_test("Unique entity IDs", _test_unique_entity_ids())
-	_run_test("All relation references resolve", _test_relation_references())
-	_run_test("No geometry fields in abstract entities", _test_no_geometry_fields())
-	_run_test("Lock is revealed before its key is available", _test_reveal_before_key())
-	_run_test("Key cannot be taken without knowing its lock", _test_key_requires_knowledge())
-	_run_test("Archive gate requires both key and restored power", _test_and_gate())
-	_run_test("Independent branches work in either order", _test_both_branch_orders())
+	_run_test("Mission-only fixture has no spatial layer", Callable(self, "_test_mission_only"))
+	_run_test("Spatialized fixture has a valid abstract location graph", Callable(self, "_test_spatial_structure"))
+	_run_test("Mission-only model passes structural validation", Callable(self, "_test_mission_validation"))
+	_run_test("Spatialized model passes structural validation", Callable(self, "_test_spatial_validation"))
+	_run_test("Geometry fields are rejected by the abstract model", Callable(self, "_test_geometry_rejected"))
+	_run_test("Condition evaluator handles ALL, ANY and NOT", Callable(self, "_test_condition_operators"))
+	_run_test("Key acquisition is blocked before lock discovery", Callable(self, "_test_reveal_before_key"))
+	_run_test("Mission dependencies work in either branch order", Callable(self, "_test_branch_orders"))
+	_run_test("Action effects roll back when a later effect fails", Callable(self, "_test_atomic_effects"))
+	_run_test("Spatial movement respects abstract gate state", Callable(self, "_test_spatial_playthrough"))
+	_run_test("Validator confirms the mission-only goal is reachable", Callable(self, "_test_mission_reachability"))
+	_run_test("Validator detects a reveal-before-key violation", Callable(self, "_test_reveal_warning"))
+	_run_test("State search finds the spatialized goal", Callable(self, "_test_spatial_reachability"))
+	_run_test("State search reports a capped search as inconclusive", Callable(self, "_test_search_cap"))
+	_run_test("Mission-only inspection respects declared discovery sources", Callable(self, "_test_discovery_source_required"))
+	_run_test("BFS explores declared puzzle solution options", Callable(self, "_test_solver_enumerates_solve_options"))
 
 	print("--- RESULT: %d passed, %d failed ---" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
 
-func _load_fixture() -> bool:
-	if not FileAccess.file_exists(FIXTURE_PATH):
-		push_error("Fixture not found: " + FIXTURE_PATH)
-		return false
-	var source := FileAccess.get_file_as_string(FIXTURE_PATH)
-	var parsed: Variant = JSON.parse_string(source)
+func _load_model(path: String) -> LevelModel:
+	if not FileAccess.file_exists(path):
+		printerr("Fixture not found: " + path)
+		return null
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if typeof(parsed) != TYPE_DICTIONARY:
-		push_error("Fixture root must be a JSON object.")
-		return false
-	_level = parsed
-	return true
+		printerr("Fixture root must be a JSON object: " + path)
+		return null
+	var model: LevelModel = LevelModelScript.from_dictionary(parsed)
+	return model
 
-func _run_test(test_name: String, passed: bool) -> void:
+func _run_test(test_name: String, test_callable: Callable) -> void:
+	var passed := bool(test_callable.call())
 	if passed:
 		_passed += 1
 		print("[PASS] " + test_name)
@@ -46,187 +64,207 @@ func _run_test(test_name: String, passed: bool) -> void:
 		_failed += 1
 		printerr("[FAIL] " + test_name)
 
-func _test_unique_entity_ids() -> bool:
-	var seen: Dictionary = {}
-	for entity: Dictionary in _level.get("entities", []):
-		var entity_id: String = str(entity.get("id", ""))
-		if entity_id.is_empty() or seen.has(entity_id):
-			return false
-		seen[entity_id] = true
-	return true
+func _test_mission_only() -> bool:
+	return not _mission.is_spatialized() and _mission.entities.size() == 5 and _mission.actions.size() == 5
 
-func _test_relation_references() -> bool:
-	var valid_ids: Dictionary = {}
-	for entity: Dictionary in _level.get("entities", []):
-		valid_ids[str(entity.get("id", ""))] = true
-	for flag_id: String in _level.get("state_flags", []):
-		valid_ids[flag_id] = true
-	for relation: Dictionary in _level.get("relations", []):
-		if not valid_ids.has(str(relation.get("source", ""))):
-			return false
-		if not valid_ids.has(str(relation.get("target", ""))):
-			return false
-	return true
+func _test_spatial_structure() -> bool:
+	return _spatial.is_spatialized() and _spatial.locations.size() == 4 and _spatial.start_location_id == "reception"
 
-func _test_no_geometry_fields() -> bool:
-	var forbidden := ["x", "y", "z", "position", "rotation", "width", "height", "depth", "mesh", "navmesh"]
-	for entity: Dictionary in _level.get("entities", []):
-		for key: String in forbidden:
-			if entity.has(key):
-				return false
-	return true
+func _test_mission_validation() -> bool:
+	return _mission.validate_structure().is_empty()
+
+func _test_spatial_validation() -> bool:
+	return _spatial.validate_structure().is_empty()
+
+func _test_geometry_rejected() -> bool:
+	var invalid_data: Dictionary = {
+		"level_id":"invalid_geometry",
+		"entities":[{"id":"bad_room","type":"task","position":{"x":1,"y":2,"z":3}}]
+	}
+	var invalid_model: LevelModel = LevelModelScript.from_dictionary(invalid_data)
+	for issue: Dictionary in invalid_model.validate_structure():
+		if str(issue.get("code", "")) == "GEOMETRY_FIELD_FORBIDDEN":
+			return true
+	return false
+
+func _test_condition_operators() -> bool:
+	var state: WorldState = WorldStateScript.create_for_level(_mission)
+	var all_expr := {"op":"ALL","children":[
+		{"op":"HAS_ITEM","item_id":"staff_card"},
+		{"op":"FLAG","flag_id":"power_restored","equals":true}
+	]}
+	if bool(ConditionEvaluatorScript.evaluate(all_expr, state, _mission).get("ok", false)):
+		return false
+	state.add_item("staff_card")
+	state.flags["power_restored"] = true
+	if not bool(ConditionEvaluatorScript.evaluate(all_expr, state, _mission).get("ok", false)):
+		return false
+	var any_expr := {"op":"ANY","children":[
+		{"op":"HAS_ITEM","item_id":"missing_key"},
+		{"op":"FLAG","flag_id":"power_restored","equals":true}
+	]}
+	if not bool(ConditionEvaluatorScript.evaluate(any_expr, state, _mission).get("ok", false)):
+		return false
+	var not_expr := {"op":"NOT","child":{"op":"HAS_ITEM","item_id":"missing_key"}}
+	return bool(ConditionEvaluatorScript.evaluate(not_expr, state, _mission).get("ok", false))
 
 func _test_reveal_before_key() -> bool:
-	var reception := _find_entity("reception")
-	var staff_card := _find_entity("staff_card")
-	if reception.is_empty() or staff_card.is_empty():
+	var session: TextSession = TextSessionScript.new(_mission)
+	var blocked := session.execute_command("take staff_card")
+	if bool(blocked.get("ok", false)):
 		return false
-	var reveals: Array = reception.get("reveals", [])
-	var knowledge_prerequisite: Array = staff_card.get("knowledge_prerequisite", [])
-	return reveals.has("archive_gate") and knowledge_prerequisite.has("archive_gate")
-
-func _test_key_requires_knowledge() -> bool:
-	var state := _new_state(false)
-	state["current_location"] = "records_office"
-	if _take_item(state, "staff_card"):
+	var discovered := session.execute_command("inspect archive_gate")
+	if not bool(discovered.get("ok", false)):
 		return false
-	state["known_entities"].append("archive_gate")
-	return _take_item(state, "staff_card")
+	var acquired := session.execute_command("take staff_card")
+	return bool(acquired.get("ok", false)) and session.state.has_item("staff_card")
 
-func _test_and_gate() -> bool:
-	var state := _new_state(true)
-	if _open_gate(state, "archive_gate"):
+func _test_branch_orders() -> bool:
+	return _run_mission_route(["staff", "power"]) and _run_mission_route(["power", "staff"])
+
+func _run_mission_route(order: Array) -> bool:
+	var session: TextSession = TextSessionScript.new(_mission)
+	if not session.execute_command("inspect archive_gate").get("ok", false):
 		return false
-	state["inventory"].append("staff_card")
-	if _open_gate(state, "archive_gate"):
-		return false
-	state["flags"].append("power_restored")
-	return _open_gate(state, "archive_gate")
-
-func _test_both_branch_orders() -> bool:
-	return _run_route(["records_office", "generator_room"]) and _run_route(["generator_room", "records_office"])
-
-func _run_route(branch_order: Array) -> bool:
-	var state := _new_state(true)
-	for branch_id: String in branch_order:
-		if not _move_to(state, branch_id):
-			return false
-		if branch_id == "records_office":
-			if not _take_item(state, "staff_card"):
+	for branch: String in order:
+		if branch == "staff":
+			if not session.execute_command("take staff_card").get("ok", false):
 				return false
-		elif branch_id == "generator_room":
-			if not _take_item(state, "fuse"):
+		else:
+			if not session.execute_command("take fuse").get("ok", false):
 				return false
-			if not _activate_power_panel(state):
+			if not session.execute_command("use fuse on power_panel").get("ok", false):
 				return false
-		if not _move_to(state, "reception"):
-			return false
-	if not _open_gate(state, "archive_gate"):
+	var gate_result := session.execute_command("use staff_card on archive_gate")
+	if not bool(gate_result.get("ok", false)):
 		return false
-	if not _move_to(state, "archive"):
-		return false
-	return state["current_location"] == "archive"
+	var goal_result := session.execute_command("take case_file")
+	return bool(goal_result.get("ok", false)) and bool(session.state.completed_tasks.get("case_file", false))
 
-func _new_state(reveal_start: bool) -> Dictionary:
-	var known: Array = []
-	if reveal_start:
-		var start_entity := _find_entity(str(_level.get("start_location_id", "")))
-		for revealed_id: String in start_entity.get("reveals", []):
-			known.append(revealed_id)
-	return {
-		"current_location": str(_level.get("start_location_id", "")),
-		"visited_locations": [str(_level.get("start_location_id", ""))],
-		"known_entities": known,
-		"inventory": [],
-		"flags": [],
-		"opened_gates": []
+func _test_atomic_effects() -> bool:
+	var state: WorldState = WorldStateScript.create_for_level(_mission)
+	state.add_item("fuse")
+	var invalid_action := {
+		"id":"atomic_test",
+		"prerequisite":{"op":"HAS_ITEM","item_id":"fuse"},
+		"effects":[
+			{"op":"REMOVE_ITEM","item_id":"fuse"},
+			{"op":"REMOVE_RESOURCE","resource_id":"ammo","amount":99}
+		]
 	}
+	var temporary_data: Dictionary = {
+		"level_id":"atomic_test",
+		"entities":[{"id":"fuse","type":"item_tool"}],
+		"actions":[invalid_action]
+	}
+	var temporary_model: LevelModel = LevelModelScript.from_dictionary(temporary_data)
+	var result := ActionExecutorScript.execute("atomic_test", temporary_model, state)
+	return not bool(result.get("ok", false)) and state.has_item("fuse")
 
-func _move_to(state: Dictionary, target_location: String) -> bool:
-	var current: String = str(state.get("current_location", ""))
-	var location_data: Dictionary = _level.get("locations", {}).get(current, {})
-	var connections: Array = location_data.get("connections", [])
-	if connections.has(target_location):
-		_enter_location(state, target_location)
-		return true
-	for entity: Dictionary in _level.get("entities", []):
-		if entity.get("type", "") != "gate":
-			continue
-		var gate_id: String = str(entity.get("id", ""))
-		var from_id: String = str(entity.get("from", ""))
-		var to_id: String = str(entity.get("to", ""))
-		if state["opened_gates"].has(gate_id):
-			if (from_id == current and to_id == target_location) or (to_id == current and from_id == target_location):
-				_enter_location(state, target_location)
-				return true
-	return false
+func _test_spatial_playthrough() -> bool:
+	var session: TextSession = TextSessionScript.new(_spatial)
+	var blocked := session.execute_command("move archive")
+	if bool(blocked.get("ok", false)):
+		return false
+	if not session.execute_command("move records_office").get("ok", false):
+		return false
+	if not session.execute_command("take staff_card").get("ok", false):
+		return false
+	if not session.execute_command("move reception").get("ok", false):
+		return false
+	if not session.execute_command("move generator_room").get("ok", false):
+		return false
+	if not session.execute_command("take fuse").get("ok", false):
+		return false
+	if not session.execute_command("use fuse on power_panel").get("ok", false):
+		return false
+	if not session.execute_command("move reception").get("ok", false):
+		return false
+	if not session.execute_command("use staff_card on archive_gate").get("ok", false):
+		return false
+	if not session.execute_command("move archive").get("ok", false):
+		return false
+	if not session.execute_command("take case_file").get("ok", false):
+		return false
+	return bool(session.state.completed_tasks.get("case_file", false))
 
-func _enter_location(state: Dictionary, target_location: String) -> void:
-	state["current_location"] = target_location
-	if not state["visited_locations"].has(target_location):
-		state["visited_locations"].append(target_location)
-	var location_entity := _find_entity(target_location)
-	for revealed_id: String in location_entity.get("reveals", []):
-		if not state["known_entities"].has(revealed_id):
-			state["known_entities"].append(revealed_id)
+func _test_mission_reachability() -> bool:
+	var report: Dictionary = LevelValidatorScript.validate(_mission)
+	return bool(report.get("valid", false)) and str(report.get("reachability", {}).get("status", "")) == "REACHABLE"
 
-func _take_item(state: Dictionary, item_id: String) -> bool:
-	var item := _find_entity(item_id)
-	if item.is_empty():
+func _test_reveal_warning() -> bool:
+	var model := _load_model(MISSION_FIXTURE)
+	if model == null:
 		return false
-	if str(item.get("location_id", "")) != str(state.get("current_location", "")):
-		return false
-	for required_knowledge: String in item.get("knowledge_prerequisite", []):
-		if not state["known_entities"].has(required_knowledge):
-			return false
-	if state["inventory"].has(item_id):
-		return false
-	state["inventory"].append(item_id)
-	return true
-
-func _activate_power_panel(state: Dictionary) -> bool:
-	if str(state.get("current_location", "")) != "generator_room":
-		return false
-	if not state["inventory"].has("fuse"):
-		return false
-	state["inventory"].erase("fuse")
-	if not state["flags"].has("power_restored"):
-		state["flags"].append("power_restored")
-	return true
-
-func _open_gate(state: Dictionary, gate_id: String) -> bool:
-	if not state["known_entities"].has(gate_id):
-		return false
-	if state["opened_gates"].has(gate_id):
-		return true
-	var condition: Dictionary = _level.get("conditions", {}).get("archive_gate_open", {})
-	if not _evaluate_condition(condition, state):
-		return false
-	state["opened_gates"].append(gate_id)
-	return true
-
-func _evaluate_condition(condition: Dictionary, state: Dictionary) -> bool:
-	match str(condition.get("op", "")):
-		"ALL":
-			for child: Dictionary in condition.get("children", []):
-				if not _evaluate_condition(child, state):
-					return false
+	var take_action: Dictionary = model.actions.get("take_staff_card", {})
+	take_action["prerequisite"] = {"op":"ANY","children":[
+		{"op":"ENTITY_REVEALED","entity_id":"archive_gate"},
+		{"op":"FLAG","flag_id":"power_restored","equals":true}
+	]}
+	model.actions["take_staff_card"] = take_action
+	var report: Dictionary = LevelValidatorScript.validate(model)
+	for issue: Dictionary in report.get("issues", []):
+		if str(issue.get("code", "")) == "D01_REVEAL_BEFORE_KEY":
 			return true
-		"ANY":
-			for child: Dictionary in condition.get("children", []):
-				if _evaluate_condition(child, state):
-					return true
-			return false
-		"HAS_ITEM":
-			return state["inventory"].has(str(condition.get("item_id", "")))
-		"FLAG":
-			var flag_id := str(condition.get("flag_id", ""))
-			var expected: bool = bool(condition.get("equals", true))
-			return state["flags"].has(flag_id) == expected
 	return false
 
-func _find_entity(entity_id: String) -> Dictionary:
-	for entity: Dictionary in _level.get("entities", []):
-		if str(entity.get("id", "")) == entity_id:
-			return entity
-	return {}
+func _test_spatial_reachability() -> bool:
+	var result: Dictionary = ReachabilitySolverScript.solve(_spatial)
+	return str(result.get("status", "")) == "REACHABLE"
+
+func _test_search_cap() -> bool:
+	var result: Dictionary = ReachabilitySolverScript.solve(_mission, 1)
+	return str(result.get("status", "")) == "INCONCLUSIVE"
+
+func _test_discovery_source_required() -> bool:
+	var hidden_model: LevelModel = _load_model(MISSION_FIXTURE)
+	if hidden_model == null:
+		return false
+	var gate: Dictionary = hidden_model.entities.get("archive_gate", {})
+	gate["globally_inspectable"] = false
+	hidden_model.entities["archive_gate"] = gate
+	var session: TextSession = TextSessionScript.new(hidden_model)
+	var inspect_result := session.execute_command("inspect archive_gate")
+	if bool(inspect_result.get("ok", false)):
+		return false
+	var reachability: Dictionary = ReachabilitySolverScript.solve(hidden_model)
+	return str(reachability.get("status", "")) == "UNREACHABLE"
+
+func _test_solver_enumerates_solve_options() -> bool:
+	var puzzle_data: Dictionary = {
+		"level_id": "puzzle_option_search",
+		"entities": [
+			{"id": "glyph_panel", "type": "puzzle", "globally_inspectable": true},
+			{"id": "archive_gate", "type": "gate"},
+			{"id": "case_file", "type": "objective"}
+		],
+		"goal_entity_ids": ["case_file"],
+		"actions": [
+			{
+				"id": "solve_glyph_panel",
+				"verb": "solve",
+				"target_id": "glyph_panel",
+				"allowed_options": ["wrong", "correct"],
+				"prerequisite": {"op": "ENTITY_REVEALED", "entity_id": "glyph_panel"},
+				"effects": [{"op": "SET_CHOICE", "choice_id": "glyph_answer"}]
+			},
+			{
+				"id": "open_archive_gate",
+				"verb": "act",
+				"prerequisite": {"op": "CHOICE", "choice_id": "glyph_answer", "value": "correct"},
+				"effects": [{"op": "OPEN_GATE", "gate_id": "archive_gate"}]
+			},
+			{
+				"id": "complete_case_file",
+				"verb": "take",
+				"target_id": "case_file",
+				"prerequisite": {"op": "GATE_OPEN", "gate_id": "archive_gate"},
+				"effects": [{"op": "COMPLETE_TASK", "task_id": "case_file"}]
+			}
+		]
+	}
+	var puzzle_model: LevelModel = LevelModelScript.from_dictionary(puzzle_data)
+	if not puzzle_model.validate_structure().is_empty():
+		return false
+	var result: Dictionary = ReachabilitySolverScript.solve(puzzle_model)
+	return str(result.get("status", "")) == "REACHABLE"

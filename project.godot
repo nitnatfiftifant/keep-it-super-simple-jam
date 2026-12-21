@@ -2,7 +2,7 @@
 config_version=5
 
 [application]
-config/name="Abstract Level Generator - Text Tests"
+config/name="Abstract Level Generator - Universal Core v0.2"
 
 [rendering]
 renderer/rendering_method="gl_compatibility"

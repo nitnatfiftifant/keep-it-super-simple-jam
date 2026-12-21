@@ -1,0 +1,230 @@
+{
+  "schema_version": 2,
+  "level_id": "mission_only_sample",
+  "seed": 4101,
+  "profile_id": "dependency_core_test",
+  "state_flags": [
+    "power_restored"
+  ],
+  "entities": [
+    {
+      "id": "archive_gate",
+      "type": "gate",
+      "name": "Archive security gate",
+      "globally_inspectable": true,
+      "is_lead": true,
+      "reveal_policy": "STRICT",
+      "reveals": [
+        "staff_card"
+      ]
+    },
+    {
+      "id": "staff_card",
+      "type": "item_key",
+      "name": "Staff access card",
+      "is_lead": true
+    },
+    {
+      "id": "fuse",
+      "type": "item_tool",
+      "name": "Replacement fuse",
+      "globally_inspectable": true
+    },
+    {
+      "id": "power_panel",
+      "type": "mechanism",
+      "name": "Power panel",
+      "globally_inspectable": true
+    },
+    {
+      "id": "case_file",
+      "type": "objective",
+      "name": "Case file",
+      "is_lead": true,
+      "globally_inspectable": true
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel_card_gate",
+      "type": "unlocks",
+      "source": "staff_card",
+      "target": "archive_gate",
+      "weights": {
+        "criticality": 1.0
+      }
+    },
+    {
+      "id": "rel_fuse_panel",
+      "type": "consumes",
+      "source": "fuse",
+      "target": "power_panel"
+    },
+    {
+      "id": "rel_power_gate",
+      "type": "requires",
+      "source": "power_restored",
+      "target": "archive_gate"
+    }
+  ],
+  "actions": [
+    {
+      "id": "take_staff_card",
+      "verb": "take",
+      "target_id": "staff_card",
+      "label": "Take the staff card",
+      "prerequisite": {
+        "op": "ENTITY_REVEALED",
+        "entity_id": "archive_gate"
+      },
+      "effects": [
+        {
+          "op": "ADD_ITEM",
+          "item_id": "staff_card"
+        }
+      ],
+      "success_message": "Staff card acquired."
+    },
+    {
+      "id": "take_fuse",
+      "verb": "take",
+      "target_id": "fuse",
+      "label": "Take the replacement fuse",
+      "effects": [
+        {
+          "op": "ADD_ITEM",
+          "item_id": "fuse"
+        }
+      ],
+      "success_message": "Replacement fuse acquired."
+    },
+    {
+      "id": "restore_power",
+      "verb": "use",
+      "item_id": "fuse",
+      "target_id": "power_panel",
+      "label": "Install the replacement fuse",
+      "prerequisite": {
+        "op": "HAS_ITEM",
+        "item_id": "fuse"
+      },
+      "effects": [
+        {
+          "op": "REMOVE_ITEM",
+          "item_id": "fuse"
+        },
+        {
+          "op": "SET_FLAG",
+          "flag_id": "power_restored",
+          "value": true
+        }
+      ],
+      "success_message": "Power restored."
+    },
+    {
+      "id": "open_archive_gate",
+      "verb": "use",
+      "item_id": "staff_card",
+      "target_id": "archive_gate",
+      "label": "Use staff card on archive gate",
+      "prerequisite": {
+        "op": "ALL",
+        "children": [
+          {
+            "op": "ENTITY_REVEALED",
+            "entity_id": "archive_gate"
+          },
+          {
+            "op": "HAS_ITEM",
+            "item_id": "staff_card"
+          },
+          {
+            "op": "FLAG",
+            "flag_id": "power_restored",
+            "equals": true
+          }
+        ]
+      },
+      "effects": [
+        {
+          "op": "OPEN_GATE",
+          "gate_id": "archive_gate"
+        }
+      ],
+      "success_message": "Archive gate unlocked."
+    },
+    {
+      "id": "take_case_file",
+      "verb": "take",
+      "target_id": "case_file",
+      "label": "Obtain the case file",
+      "prerequisite": {
+        "op": "GATE_OPEN",
+        "gate_id": "archive_gate"
+      },
+      "effects": [
+        {
+          "op": "COMPLETE_TASK",
+          "task_id": "case_file"
+        }
+      ],
+      "success_message": "Objective completed: case file obtained."
+    }
+  ],
+  "beats": [
+    {
+      "id": "b01_reveal",
+      "type": "discovery",
+      "purpose": "Discover the archive gate",
+      "intensity": {
+        "combat": 0,
+        "puzzle": 1,
+        "knowledge": 2
+      }
+    },
+    {
+      "id": "b02_card",
+      "type": "acquisition",
+      "purpose": "Acquire the staff card",
+      "intensity": {
+        "combat": 0,
+        "puzzle": 1,
+        "knowledge": 1
+      }
+    },
+    {
+      "id": "b03_power",
+      "type": "puzzle",
+      "purpose": "Restore power",
+      "intensity": {
+        "combat": 0,
+        "puzzle": 3,
+        "resource": 1
+      }
+    },
+    {
+      "id": "b04_gate",
+      "type": "unlock",
+      "purpose": "Open the archive gate",
+      "intensity": {
+        "combat": 0,
+        "puzzle": 1,
+        "knowledge": 1
+      }
+    },
+    {
+      "id": "b05_goal",
+      "type": "objective",
+      "purpose": "Obtain the case file",
+      "intensity": {
+        "combat": 0,
+        "puzzle": 0,
+        "knowledge": 0
+      }
+    }
+  ],
+  "goal_entity_ids": [
+    "case_file"
+  ],
+  "goal_mode": "ALL"
+}
