@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://dkmh1y3d2te1l"]
+
+[ext_resource type="Script" uid="uid://o0neu1uaq80o" path="res://workbench/quest_workbench.gd" id="1_workbench"]
+
+[node name="QuestWorkbench" type="Control" unique_id=457022302]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_workbench")
