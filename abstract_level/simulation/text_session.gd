@@ -145,7 +145,7 @@ func _leads() -> Dictionary:
 		descriptions.append(str(entity.get("name", entity.get("id", "Unknown lead"))))
 	if descriptions.is_empty():
 		return _result(true, "No active leads.")
-	return _result(true, "Active leads (%d): %s" % [descriptions.size(), PackedStringArray(descriptions).join(", ")])
+	return _result(true, "Active leads (%d): %s" % [descriptions.size(), ", ".join(PackedStringArray(descriptions))])
 
 func _result(ok: bool, message: String) -> Dictionary:
 	return {"ok": ok, "message": message}

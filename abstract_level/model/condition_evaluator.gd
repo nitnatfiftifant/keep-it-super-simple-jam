@@ -31,7 +31,7 @@ static func evaluate(condition: Variant, state: WorldState, model: LevelModel) -
 				if bool(any_result.get("ok", false)):
 					return {"ok": true, "reason": ""}
 				failures.append(str(any_result.get("reason", "Unmet condition")))
-			return {"ok": false, "reason": "No alternative is available. " + PackedStringArray(failures).join("; ")}
+			return {"ok": false, "reason": "No alternative is available. " + "; ".join(PackedStringArray(failures))}
 		"NOT":
 			var child_expr: Variant = expr.get("child", {})
 			var not_result := evaluate(child_expr, state, model)

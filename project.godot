@@ -1,8 +1,17 @@
-; Minimal headless project for the abstract level model smoke tests.
+; Abstract Level Generator - editor-first test bench.
+; Press F5 to run the test bench as the project main scene.
+; Press F6 to run tests/editor_test_runner.tscn directly from the editor.
 config_version=5
 
 [application]
-config/name="Abstract Level Generator - Universal Core v0.2"
+config/name="Abstract Level Generator - Editor Test Bench"
+run/main_scene="res://tests/editor_test_runner.tscn"
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=800
+window/size/window_width_override=1280
+window/size/window_height_override=800
 
 [rendering]
 renderer/rendering_method="gl_compatibility"
