@@ -12,16 +12,16 @@ static func validate(model: LevelModel, max_states: int = 10000) -> Dictionary:
 			break
 	var reachability: Dictionary
 	if has_structural_error:
-		reachability = {"status": "SKIPPED_INVALID_MODEL", "explored_states": 0, "reason": "Reachability was skipped because structural errors must be fixed first."}
+		reachability = {"status": "SKIPPED_INVALID_MODEL", "explored_states": 0, "reason": "Проверка достижимости пропущена: сначала необходимо исправить структурные ошибки."}
 	else:
 		reachability = ReachabilitySolver.solve(model, max_states)
 	match str(reachability.get("status", "")):
 		"NO_GOAL":
-			issues.append(_issue("ERROR", "GOAL_NOT_DEFINED", str(reachability.get("reason", "No goal is configured.")), []))
+			issues.append(_issue("ERROR", "GOAL_NOT_DEFINED", str(reachability.get("reason", "Цель не задана.")), []))
 		"UNREACHABLE":
-			issues.append(_issue("ERROR", "GOAL_UNREACHABLE", str(reachability.get("reason", "The goal cannot be reached.")), model.goal_entity_ids))
+			issues.append(_issue("ERROR", "GOAL_UNREACHABLE", str(reachability.get("reason", "Цель недостижима.")), model.goal_entity_ids))
 		"INCONCLUSIVE":
-			issues.append(_issue("WARNING", "REACHABILITY_INCONCLUSIVE", str(reachability.get("reason", "Reachability was not fully explored.")), []))
+			issues.append(_issue("WARNING", "REACHABILITY_INCONCLUSIVE", str(reachability.get("reason", "Не удалось полностью проверить достижимость.")), []))
 
 	var error_count := 0
 	var warning_count := 0
@@ -56,7 +56,7 @@ static func _check_reveal_before_key(model: LevelModel, issues: Array) -> void:
 		if policy == "EXEMPT":
 			continue
 		if policy != "STRICT":
-			issues.append(_issue("WARNING", "REVEAL_POLICY_NOT_IMPLEMENTED", "Gate %s uses reveal policy %s, which is not yet validated." % [gate_id, policy], [key_id, gate_id]))
+			issues.append(_issue("WARNING", "REVEAL_POLICY_NOT_IMPLEMENTED", "Для замка %s используется ещё не проверяемая политика раскрытия %s." % [gate_id, policy], [key_id, gate_id]))
 			continue
 
 		var has_reveal_prerequisite := false
@@ -67,7 +67,7 @@ static func _check_reveal_before_key(model: LevelModel, issues: Array) -> void:
 				has_reveal_prerequisite = true
 				break
 		if not has_reveal_prerequisite:
-			issues.append(_issue("WARNING", "D01_REVEAL_BEFORE_KEY", "Key %s can be acquired without first discovering gate %s." % [key_id, gate_id], [key_id, gate_id]))
+			issues.append(_issue("WARNING", "D01_REVEAL_BEFORE_KEY", "Ключ %s можно получить до обнаружения замка %s." % [key_id, gate_id], [key_id, gate_id]))
 
 static func _condition_contains_reveal(condition: Variant, entity_id: String) -> bool:
 	if typeof(condition) != TYPE_DICTIONARY:

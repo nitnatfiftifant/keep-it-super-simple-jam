@@ -3,7 +3,7 @@ class_name ReachabilitySolver
 
 static func solve(model: LevelModel, max_states: int = 10000) -> Dictionary:
 	if model.goal_entity_ids.is_empty():
-		return {"status": "NO_GOAL", "explored_states": 0, "reason": "No goal_entity_ids are declared."}
+		return {"status": "NO_GOAL", "explored_states": 0, "reason": "Не заданы цели в goal_entity_ids."}
 
 	var queue: Array = [WorldState.create_for_level(model)]
 	var visited: Dictionary = {}
@@ -11,7 +11,7 @@ static func solve(model: LevelModel, max_states: int = 10000) -> Dictionary:
 
 	while not queue.is_empty():
 		if explored_states >= max_states:
-			return {"status": "INCONCLUSIVE", "explored_states": explored_states, "reason": "State exploration limit reached."}
+			return {"status": "INCONCLUSIVE", "explored_states": explored_states, "reason": "Достигнут лимит перебора состояний."}
 
 		var state: WorldState = queue.pop_front()
 		var fingerprint := _state_fingerprint(state)
@@ -21,13 +21,13 @@ static func solve(model: LevelModel, max_states: int = 10000) -> Dictionary:
 		explored_states += 1
 
 		if _goal_reached(model, state):
-			return {"status": "REACHABLE", "explored_states": explored_states, "goal_state": state.to_dictionary(), "reason": "All configured goal conditions are satisfied."}
+			return {"status": "REACHABLE", "explored_states": explored_states, "goal_state": state.to_dictionary(), "reason": "Все заданные условия достижения цели выполнены."}
 
 		_add_inspection_successors(model, state, queue)
 		_add_movement_successors(model, state, queue)
 		_add_action_successors(model, state, queue)
 
-	return {"status": "UNREACHABLE", "explored_states": explored_states, "reason": "No valid state satisfies the configured goal."}
+	return {"status": "UNREACHABLE", "explored_states": explored_states, "reason": "Не найдено допустимое состояние, в котором цель достигнута."}
 
 static func _goal_reached(model: LevelModel, state: WorldState) -> bool:
 	var completed_count := 0

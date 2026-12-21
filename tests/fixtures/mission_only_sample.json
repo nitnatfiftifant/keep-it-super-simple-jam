@@ -1,8 +1,13 @@
 {
   "schema_version": 2,
   "level_id": "mission_only_sample",
+  "display_name": "Тестовая клиника — только игровая логика",
   "seed": 4101,
   "profile_id": "dependency_core_test",
+  "goal_entity_ids": [
+    "case_file"
+  ],
+  "goal_mode": "ALL",
   "state_flags": [
     "power_restored"
   ],
@@ -10,7 +15,7 @@
     {
       "id": "archive_gate",
       "type": "gate",
-      "name": "Archive security gate",
+      "name": "Дверь архива с электронным замком",
       "globally_inspectable": true,
       "is_lead": true,
       "reveal_policy": "STRICT",
@@ -21,25 +26,25 @@
     {
       "id": "staff_card",
       "type": "item_key",
-      "name": "Staff access card",
+      "name": "Карта доступа персонала",
       "is_lead": true
     },
     {
       "id": "fuse",
       "type": "item_tool",
-      "name": "Replacement fuse",
+      "name": "Запасной предохранитель",
       "globally_inspectable": true
     },
     {
       "id": "power_panel",
       "type": "mechanism",
-      "name": "Power panel",
+      "name": "Электрощит",
       "globally_inspectable": true
     },
     {
       "id": "case_file",
       "type": "objective",
-      "name": "Case file",
+      "name": "Материалы дела",
       "is_lead": true,
       "globally_inspectable": true
     }
@@ -72,7 +77,7 @@
       "id": "take_staff_card",
       "verb": "take",
       "target_id": "staff_card",
-      "label": "Take the staff card",
+      "label": "Взять карту доступа",
       "prerequisite": {
         "op": "ENTITY_REVEALED",
         "entity_id": "archive_gate"
@@ -83,27 +88,27 @@
           "item_id": "staff_card"
         }
       ],
-      "success_message": "Staff card acquired."
+      "success_message": "Карта доступа получена."
     },
     {
       "id": "take_fuse",
       "verb": "take",
       "target_id": "fuse",
-      "label": "Take the replacement fuse",
+      "label": "Взять запасной предохранитель",
       "effects": [
         {
           "op": "ADD_ITEM",
           "item_id": "fuse"
         }
       ],
-      "success_message": "Replacement fuse acquired."
+      "success_message": "Запасной предохранитель получен."
     },
     {
       "id": "restore_power",
       "verb": "use",
       "item_id": "fuse",
       "target_id": "power_panel",
-      "label": "Install the replacement fuse",
+      "label": "Установить запасной предохранитель",
       "prerequisite": {
         "op": "HAS_ITEM",
         "item_id": "fuse"
@@ -119,14 +124,14 @@
           "value": true
         }
       ],
-      "success_message": "Power restored."
+      "success_message": "Электропитание восстановлено."
     },
     {
       "id": "open_archive_gate",
       "verb": "use",
       "item_id": "staff_card",
       "target_id": "archive_gate",
-      "label": "Use staff card on archive gate",
+      "label": "Использовать карту доступа на двери архива",
       "prerequisite": {
         "op": "ALL",
         "children": [
@@ -151,13 +156,13 @@
           "gate_id": "archive_gate"
         }
       ],
-      "success_message": "Archive gate unlocked."
+      "success_message": "Дверь архива открыта."
     },
     {
       "id": "take_case_file",
       "verb": "take",
       "target_id": "case_file",
-      "label": "Obtain the case file",
+      "label": "Получить материалы дела",
       "prerequisite": {
         "op": "GATE_OPEN",
         "gate_id": "archive_gate"
@@ -168,14 +173,14 @@
           "task_id": "case_file"
         }
       ],
-      "success_message": "Objective completed: case file obtained."
+      "success_message": "Цель выполнена: материалы дела получены."
     }
   ],
   "beats": [
     {
       "id": "b01_reveal",
       "type": "discovery",
-      "purpose": "Discover the archive gate",
+      "purpose": "Обнаружить дверь архива",
       "intensity": {
         "combat": 0,
         "puzzle": 1,
@@ -185,7 +190,7 @@
     {
       "id": "b02_card",
       "type": "acquisition",
-      "purpose": "Acquire the staff card",
+      "purpose": "Получить карту доступа",
       "intensity": {
         "combat": 0,
         "puzzle": 1,
@@ -195,7 +200,7 @@
     {
       "id": "b03_power",
       "type": "puzzle",
-      "purpose": "Restore power",
+      "purpose": "Восстановить электропитание",
       "intensity": {
         "combat": 0,
         "puzzle": 3,
@@ -205,7 +210,7 @@
     {
       "id": "b04_gate",
       "type": "unlock",
-      "purpose": "Open the archive gate",
+      "purpose": "Открыть дверь архива",
       "intensity": {
         "combat": 0,
         "puzzle": 1,
@@ -215,16 +220,12 @@
     {
       "id": "b05_goal",
       "type": "objective",
-      "purpose": "Obtain the case file",
+      "purpose": "Получить материалы дела",
       "intensity": {
         "combat": 0,
         "puzzle": 0,
         "knowledge": 0
       }
     }
-  ],
-  "goal_entity_ids": [
-    "case_file"
-  ],
-  "goal_mode": "ALL"
+  ]
 }

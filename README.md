@@ -1,45 +1,52 @@
-# Abstract Level Generator — Godot Editor Test Bench
+# Генератор абстрактных уровней — тестовая среда Godot
 
-A minimal Godot 4.x project for developing and testing a **gameplay-first abstract level model**.
-The project does not generate geometry, meshes, collision shapes, navigation data or 2D/3D scenes.
+Минимальный проект Godot 4.x для разработки и проверки **абстрактной модели игрового процесса**.
+Проект не создаёт геометрию, меши, формы коллизий, навигационные данные или 2D/3D-сцены уровня.
 
-## Run from the Godot editor
+## Запуск из редактора Godot
 
-1. Import/open this folder as a Godot project.
-2. Press **F5** to run the project. The main scene is `tests/editor_test_runner.tscn`.
-3. Press **Run core tests** to execute the regression suite inside the running scene.
-4. Choose either `Mission-only fixture` or `Spatialized clinic fixture` to start a text session.
-5. Enter commands in the bottom field and press Enter or **Send**.
+1. Импортируйте или откройте эту папку как проект Godot.
+2. Нажмите **F5**, чтобы запустить проект. Основная сцена: `tests/editor_test_runner.tscn`.
+3. Нажмите **«Запустить проверки ядра»**, чтобы выполнить набор регрессионных тестов прямо в запущенной сцене.
+4. Выберите **«Только миссия (без локаций)»** или **«Клиника с абстрактными локациями»**, чтобы начать текстовую сессию.
+5. Вводите команды в нижнее поле и нажимайте Enter или кнопку **«Отправить»**.
 
-You can also open `tests/editor_test_runner.tscn` and press **F6** to run that scene directly.
+Также можно открыть `tests/editor_test_runner.tscn` и запустить только эту сцену клавишами **F6**.
 
-## Editor test bench controls
+## Элементы тестовой среды
 
-- **Run core tests** — runs 15 core checks and prints PASS/FAIL results in the output panel.
-- **New session** — resets the currently selected fixture.
-- **Run sample route** — plays a small scripted route, including an expected early blocked action.
-- **Mission-only fixture** — tests gameplay dependencies without any abstract locations.
-- **Spatialized clinic fixture** — adds abstract locations and gated movement to the same basic dependency pattern.
-- **Command input** — supports `help`, `look`, `inspect <id>`, `move <location>`, `take <item>`, `use <item> on <target>`, `solve <puzzle> <option>`, `act <action_id>`, `leads`, `inventory` and `state`.
+- **Запустить проверки ядра** — выполняет 16 основных проверок и выводит результаты.
+- **Новая сессия** — сбрасывает выбранный тестовый сценарий.
+- **Пройти пример** — выполняет заранее заданный маршрут, включая ожидаемую заблокированную команду в начале.
+- **Только миссия** — проверяет игровые зависимости без абстрактных локаций.
+- **Клиника с абстрактными локациями** — добавляет абстрактные области и переходы с замком к той же базовой системе зависимостей.
+- **Поле команд** — поддерживает `помощь`, `осмотреться`, `осмотреть <id_сущности>`, `перейти <id_локации>`, `взять <id_предмета>`, `использовать <id_предмета> на <id_цели>`, `решить <id_головоломки> <вариант>`, `действие <id_действия>`, `зацепки`, `инвентарь` и `состояние`.
 
-## Optional command-line test
+Для совместимости со старыми тестами также принимаются английские псевдонимы команд (`look`, `inspect`, `move`, `take`, `use` и остальные). В интерфейсе и примерах используются русские команды. Идентификаторы сущностей, действий и локаций остаются английскими и не переводятся.
 
-The original SceneTree smoke-test remains available for automated checks:
+## Дополнительно: запуск автоматических проверок из командной строки
+
+Скрипт `tests/text_mode_smoke_test.gd` сохранён для будущей автоматизации:
 
 ```bash
 godot --headless --path . --script res://tests/text_mode_smoke_test.gd
 ```
 
-This is optional. Normal development and manual testing should use the editor test bench.
+Это необязательный способ. Для обычной разработки и ручной проверки используйте тестовую сцену редактора.
 
-## Current implementation order
+## Текущий порядок разработки
 
-1. Stabilize `LevelModel`, `WorldState`, conditions and effects.
-2. Use the editor test bench to author and manually play hand-authored fixtures.
-3. Improve structural validation and state-space reachability.
-4. Add measured metrics for complexity, density, difficulty, nonlinearity and pacing.
-5. Only then add pattern-based Mission Graph generation.
+1. Стабилизировать модели `LevelModel`, `WorldState`, условия и эффекты.
+2. Создавать вручную тестовые сценарии и проходить их через тестовую среду редактора.
+3. Улучшить структурную проверку и поиск достижимых состояний.
+4. Добавить измеряемые метрики сложности, плотности, нелинейности и темпа.
+5. Только после этого добавлять генерацию графов миссий на основе паттернов.
 
-## Project boundary
 
-Abstract locations are semantic containers used only when a scenario needs a spatial layer. A mission-only scenario is valid without locations. The core model remains independent of presentation and geometry.
+## Язык интерфейса
+
+Тестовая среда, текстовая сессия, сообщения проверок и документация переведены на русский. Внутренние ID сущностей, имена полей JSON, операторы и классы GDScript оставлены английскими, чтобы сохранить стабильность схемы данных. Подробности — в `LOCALIZATION_RU_v0.3.md`. Инструкция по применению обновления находится в `APPLYING_RU_v0.3.md`.
+
+## Границы проекта
+
+Абстрактные локации — семантические контейнеры, которые используются только тогда, когда сценарию нужен пространственный слой. Модель миссии может существовать без локаций. Ядро не зависит от визуального представления и геометрии.

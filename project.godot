@@ -1,10 +1,10 @@
-; Abstract Level Generator - editor-first test bench.
-; Press F5 to run the test bench as the project main scene.
-; Press F6 to run tests/editor_test_runner.tscn directly from the editor.
+; Генератор абстрактных уровней — тестовая среда для редактора.
+; Нажмите F5, чтобы запустить тестовую среду как основную сцену проекта.
+; Нажмите F6, чтобы отдельно запустить сцену tests/editor_test_runner.tscn из редактора.
 config_version=5
 
 [application]
-config/name="Abstract Level Generator - Editor Test Bench"
+config/name="Генератор абстрактных уровней — тестовая среда"
 run/main_scene="res://tests/editor_test_runner.tscn"
 
 [display]

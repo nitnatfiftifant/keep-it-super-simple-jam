@@ -1,9 +1,14 @@
 {
   "schema_version": 2,
   "level_id": "sample_clinic_spatialized",
+  "display_name": "Тестовая клиника — с абстрактными локациями",
   "seed": 41702,
   "profile_id": "prototype_balanced",
   "start_location_id": "reception",
+  "goal_entity_ids": [
+    "case_file"
+  ],
+  "goal_mode": "ALL",
   "state_flags": [
     "power_restored"
   ],
@@ -11,7 +16,7 @@
     {
       "id": "archive_gate",
       "type": "gate",
-      "name": "Archive security gate",
+      "name": "Дверь архива с электронным замком",
       "location_id": "reception",
       "is_lead": true,
       "reveal_policy": "STRICT"
@@ -19,25 +24,25 @@
     {
       "id": "staff_card",
       "type": "item_key",
-      "name": "Staff access card",
+      "name": "Карта доступа персонала",
       "location_id": "records_office"
     },
     {
       "id": "fuse",
       "type": "item_tool",
-      "name": "Replacement fuse",
+      "name": "Запасной предохранитель",
       "location_id": "generator_room"
     },
     {
       "id": "power_panel",
       "type": "mechanism",
-      "name": "Power panel",
+      "name": "Электрощит",
       "location_id": "generator_room"
     },
     {
       "id": "case_file",
       "type": "objective",
-      "name": "Case file",
+      "name": "Материалы дела",
       "location_id": "archive",
       "is_lead": true
     }
@@ -78,7 +83,7 @@
           "item_id": "staff_card"
         }
       ],
-      "success_message": "Staff card acquired."
+      "success_message": "Карта доступа получена."
     },
     {
       "id": "take_fuse",
@@ -91,7 +96,7 @@
           "item_id": "fuse"
         }
       ],
-      "success_message": "Replacement fuse acquired."
+      "success_message": "Запасной предохранитель получен."
     },
     {
       "id": "restore_power",
@@ -114,7 +119,7 @@
           "value": true
         }
       ],
-      "success_message": "Power restored."
+      "success_message": "Электропитание восстановлено."
     },
     {
       "id": "open_archive_gate",
@@ -146,7 +151,7 @@
           "gate_id": "archive_gate"
         }
       ],
-      "success_message": "Archive gate unlocked."
+      "success_message": "Дверь архива открыта."
     },
     {
       "id": "take_case_file",
@@ -163,12 +168,12 @@
           "task_id": "case_file"
         }
       ],
-      "success_message": "Objective completed: case file obtained."
+      "success_message": "Цель выполнена: материалы дела получены."
     }
   ],
   "locations": {
     "reception": {
-      "name": "Reception",
+      "name": "Приёмная",
       "reveals": [
         "archive_gate"
       ],
@@ -186,7 +191,7 @@
       ]
     },
     "records_office": {
-      "name": "Records office",
+      "name": "Архив документов",
       "connections": [
         {
           "to": "reception"
@@ -194,7 +199,7 @@
       ]
     },
     "generator_room": {
-      "name": "Generator room",
+      "name": "Генераторная",
       "connections": [
         {
           "to": "reception"
@@ -202,7 +207,7 @@
       ]
     },
     "archive": {
-      "name": "Archive",
+      "name": "Архив",
       "connections": [
         {
           "to": "reception",
@@ -215,7 +220,7 @@
     {
       "id": "b01_reveal",
       "type": "discovery",
-      "purpose": "Discover the archive gate",
+      "purpose": "Обнаружить дверь архива",
       "intensity": {
         "combat": 0,
         "puzzle": 1,
@@ -225,7 +230,7 @@
     {
       "id": "b02_card",
       "type": "acquisition",
-      "purpose": "Acquire the staff card",
+      "purpose": "Получить карту доступа",
       "intensity": {
         "combat": 0,
         "puzzle": 1,
@@ -235,7 +240,7 @@
     {
       "id": "b03_power",
       "type": "puzzle",
-      "purpose": "Restore power",
+      "purpose": "Восстановить электропитание",
       "intensity": {
         "combat": 0,
         "puzzle": 3,
@@ -245,7 +250,7 @@
     {
       "id": "b04_gate",
       "type": "unlock",
-      "purpose": "Open the archive gate",
+      "purpose": "Открыть дверь архива",
       "intensity": {
         "combat": 0,
         "puzzle": 1,
@@ -255,16 +260,12 @@
     {
       "id": "b05_goal",
       "type": "objective",
-      "purpose": "Obtain the case file",
+      "purpose": "Получить материалы дела",
       "intensity": {
         "combat": 0,
         "puzzle": 0,
         "knowledge": 0
       }
     }
-  ],
-  "goal_entity_ids": [
-    "case_file"
-  ],
-  "goal_mode": "ALL"
+  ]
 }

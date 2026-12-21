@@ -17,40 +17,41 @@ var _mission: LevelModel
 var _spatial: LevelModel
 
 func _initialize() -> void:
-	print("=== ABSTRACT LEVEL: UNIVERSAL CORE TESTS ===")
+	print("=== АБСТРАКТНЫЙ УРОВЕНЬ: ПРОВЕРКИ УНИВЕРСАЛЬНОГО ЯДРА ===")
 	_mission = _load_model(MISSION_FIXTURE)
 	_spatial = _load_model(SPATIAL_FIXTURE)
 	if _mission == null or _spatial == null:
 		quit(1)
 		return
 
-	_run_test("Mission-only fixture has no spatial layer", Callable(self, "_test_mission_only"))
-	_run_test("Spatialized fixture has a valid abstract location graph", Callable(self, "_test_spatial_structure"))
-	_run_test("Mission-only model passes structural validation", Callable(self, "_test_mission_validation"))
-	_run_test("Spatialized model passes structural validation", Callable(self, "_test_spatial_validation"))
-	_run_test("Geometry fields are rejected by the abstract model", Callable(self, "_test_geometry_rejected"))
-	_run_test("Condition evaluator handles ALL, ANY and NOT", Callable(self, "_test_condition_operators"))
-	_run_test("Key acquisition is blocked before lock discovery", Callable(self, "_test_reveal_before_key"))
-	_run_test("Mission dependencies work in either branch order", Callable(self, "_test_branch_orders"))
-	_run_test("Action effects roll back when a later effect fails", Callable(self, "_test_atomic_effects"))
-	_run_test("Spatial movement respects abstract gate state", Callable(self, "_test_spatial_playthrough"))
-	_run_test("Validator confirms the mission-only goal is reachable", Callable(self, "_test_mission_reachability"))
-	_run_test("Validator detects a reveal-before-key violation", Callable(self, "_test_reveal_warning"))
-	_run_test("State search finds the spatialized goal", Callable(self, "_test_spatial_reachability"))
-	_run_test("State search reports a capped search as inconclusive", Callable(self, "_test_search_cap"))
-	_run_test("Mission-only inspection respects declared discovery sources", Callable(self, "_test_discovery_source_required"))
-	_run_test("BFS explores declared puzzle solution options", Callable(self, "_test_solver_enumerates_solve_options"))
+	_run_test("Тестовая модель миссии не содержит пространственного слоя", Callable(self, "_test_mission_only"))
+	_run_test("Пространственная модель содержит корректный граф абстрактных локаций", Callable(self, "_test_spatial_structure"))
+	_run_test("Модель миссии проходит структурную проверку", Callable(self, "_test_mission_validation"))
+	_run_test("Пространственная модель проходит структурную проверку", Callable(self, "_test_spatial_validation"))
+	_run_test("Абстрактная модель отклоняет поля геометрии", Callable(self, "_test_geometry_rejected"))
+	_run_test("Проверка условий поддерживает ALL, ANY и NOT", Callable(self, "_test_condition_operators"))
+	_run_test("Получение ключа заблокировано до обнаружения замка", Callable(self, "_test_reveal_before_key"))
+	_run_test("Зависимости миссии работают при любом порядке ветвей", Callable(self, "_test_branch_orders"))
+	_run_test("Эффекты действия откатываются при последующей ошибке", Callable(self, "_test_atomic_effects"))
+	_run_test("Перемещение учитывает состояние абстрактного замка", Callable(self, "_test_spatial_playthrough"))
+	_run_test("Валидатор подтверждает достижимость цели модели миссии", Callable(self, "_test_mission_reachability"))
+	_run_test("Валидатор обнаруживает нарушение правила «замок до ключа»", Callable(self, "_test_reveal_warning"))
+	_run_test("Поиск по состояниям находит цель пространственной модели", Callable(self, "_test_spatial_reachability"))
+	_run_test("Поиск сообщает о незавершённой проверке при достижении лимита", Callable(self, "_test_search_cap"))
+	_run_test("Осмотр модели миссии учитывает объявленные источники обнаружения", Callable(self, "_test_discovery_source_required"))
+	_run_test("BFS проверяет объявленные варианты решения головоломки", Callable(self, "_test_solver_enumerates_solve_options"))
+	_run_test("Текстовая сессия принимает русские команды", Callable(self, "_test_russian_command_aliases"))
 
-	print("--- RESULT: %d passed, %d failed ---" % [_passed, _failed])
+	print("--- ИТОГ: успешно %d, ошибок %d ---" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
 
 func _load_model(path: String) -> LevelModel:
 	if not FileAccess.file_exists(path):
-		printerr("Fixture not found: " + path)
+		printerr("Не найден тестовый сценарий: " + path)
 		return null
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if typeof(parsed) != TYPE_DICTIONARY:
-		printerr("Fixture root must be a JSON object: " + path)
+		printerr("Корень тестового JSON-файла должен быть объектом: " + path)
 		return null
 	var model: LevelModel = LevelModelScript.from_dictionary(parsed)
 	return model
@@ -59,10 +60,10 @@ func _run_test(test_name: String, test_callable: Callable) -> void:
 	var passed := bool(test_callable.call())
 	if passed:
 		_passed += 1
-		print("[PASS] " + test_name)
+		print("[УСПЕХ] " + test_name)
 	else:
 		_failed += 1
-		printerr("[FAIL] " + test_name)
+		printerr("[ОШИБКА] " + test_name)
 
 func _test_mission_only() -> bool:
 	return not _mission.is_spatialized() and _mission.entities.size() == 5 and _mission.actions.size() == 5
@@ -229,6 +230,17 @@ func _test_discovery_source_required() -> bool:
 		return false
 	var reachability: Dictionary = ReachabilitySolverScript.solve(hidden_model)
 	return str(reachability.get("status", "")) == "UNREACHABLE"
+
+func _test_russian_command_aliases() -> bool:
+	var session: TextSession = TextSessionScript.new(_mission)
+	var inspect_result := session.execute_command("осмотреть archive_gate")
+	if not bool(inspect_result.get("ok", false)):
+		return false
+	var take_result := session.execute_command("взять staff_card")
+	if not bool(take_result.get("ok", false)):
+		return false
+	var help_result := session.execute_command("помощь")
+	return bool(help_result.get("ok", false)) and str(help_result.get("message", "")).contains("осмотреться")
 
 func _test_solver_enumerates_solve_options() -> bool:
 	var puzzle_data: Dictionary = {

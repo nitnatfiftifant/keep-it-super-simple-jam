@@ -20,7 +20,7 @@ var _session: TextSession
 func _ready() -> void:
 	_build_interface()
 	_start_session()
-	_append_line("Ready. Run checks or use the text command input below.")
+	_append_line("Готово. Запустите проверки или вводите команды в поле ниже.")
 
 func _build_interface() -> void:
 	var margin := MarginContainer.new()
@@ -38,12 +38,12 @@ func _build_interface() -> void:
 	margin.add_child(layout)
 
 	var heading := Label.new()
-	heading.text = "Abstract Level Generator | Editor Test Bench"
+	heading.text = "Генератор абстрактных уровней | Тестовая среда"
 	heading.add_theme_font_size_override("font_size", 22)
 	layout.add_child(heading)
 
 	var description := Label.new()
-	description.text = "Abstract gameplay logic only. No geometry, meshes, physics or navigation."
+	description.text = "Только абстрактная игровая логика. Геометрия, меши, физика и навигация не создаются."
 	description.modulate = Color(0.72, 0.76, 0.82)
 	layout.add_child(description)
 
@@ -52,29 +52,29 @@ func _build_interface() -> void:
 	layout.add_child(toolbar)
 
 	var run_tests_button := Button.new()
-	run_tests_button.text = "Run core tests"
+	run_tests_button.text = "Запустить проверки ядра"
 	run_tests_button.pressed.connect(_run_tests)
 	toolbar.add_child(run_tests_button)
 
 	var new_session_button := Button.new()
-	new_session_button.text = "New session"
+	new_session_button.text = "Новая сессия"
 	new_session_button.pressed.connect(_start_session)
 	toolbar.add_child(new_session_button)
 
 	var demo_button := Button.new()
-	demo_button.text = "Run sample route"
+	demo_button.text = "Пройти пример"
 	demo_button.pressed.connect(_run_sample_route)
 	toolbar.add_child(demo_button)
 
 	_fixture_picker = OptionButton.new()
-	_fixture_picker.add_item("Mission-only fixture", 0)
-	_fixture_picker.add_item("Spatialized clinic fixture", 1)
+	_fixture_picker.add_item("Только миссия (без локаций)", 0)
+	_fixture_picker.add_item("Клиника с абстрактными локациями", 1)
 	_fixture_picker.select(0)
 	_fixture_picker.item_selected.connect(_on_fixture_selected)
 	toolbar.add_child(_fixture_picker)
 
 	var clear_button := Button.new()
-	clear_button.text = "Clear output"
+	clear_button.text = "Очистить вывод"
 	clear_button.pressed.connect(_clear_output)
 	toolbar.add_child(clear_button)
 
@@ -93,13 +93,13 @@ func _build_interface() -> void:
 	layout.add_child(command_row)
 
 	_command_line = LineEdit.new()
-	_command_line.placeholder_text = "Command: look, inspect archive_gate, move records_office, take staff_card, use fuse on power_panel, leads, inventory, state"
+	_command_line.placeholder_text = "Команды: помощь, осмотреться, осмотреть archive_gate, перейти records_office, взять staff_card, использовать fuse на power_panel, зацепки, инвентарь, состояние"
 	_command_line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_command_line.text_submitted.connect(_on_command_submitted)
 	command_row.add_child(_command_line)
 
 	var send_button := Button.new()
-	send_button.text = "Send"
+	send_button.text = "Отправить"
 	send_button.pressed.connect(_send_command)
 	command_row.add_child(send_button)
 
@@ -115,20 +115,20 @@ func _start_session() -> void:
 	var fixture_path := _fixture_path()
 	var model := _load_model(fixture_path)
 	if model == null:
-		_append_line("[ERROR] Could not load fixture: %s" % fixture_path)
+		_append_line("[ОШИБКА] Не удалось загрузить тестовый сценарий: %s" % fixture_path)
 		return
 	_active_model = model
 	_session = TextSessionScript.new(_active_model)
 	_append_line("")
-	_append_line("=== NEW SESSION: %s ===" % _active_model.level_id)
-	_append_result("look", _session.execute_command("look"))
+	_append_line("=== НОВАЯ СЕССИЯ: %s ===" % _active_model.display_name)
+	_append_result("осмотреться", _session.execute_command("осмотреться"))
 
 func _on_command_submitted(_text: String) -> void:
 	_send_command()
 
 func _send_command() -> void:
 	if _session == null:
-		_append_line("[ERROR] Start a session first.")
+		_append_line("[ОШИБКА] Сначала начните новую сессию.")
 		return
 	var command := _command_line.text.strip_edges()
 	if command.is_empty():
@@ -144,27 +144,27 @@ func _run_sample_route() -> void:
 	var commands: Array[String]
 	if _active_model.is_spatialized():
 		commands = [
-			"move archive",
-			"move records_office",
-			"take staff_card",
-			"move reception",
-			"move generator_room",
-			"take fuse",
-			"use fuse on power_panel",
-			"move reception",
-			"use staff_card on archive_gate",
-			"move archive",
-			"take case_file"
+			"перейти archive",
+			"перейти records_office",
+			"взять staff_card",
+			"перейти reception",
+			"перейти generator_room",
+			"взять fuse",
+			"использовать fuse на power_panel",
+			"перейти reception",
+			"использовать staff_card на archive_gate",
+			"перейти archive",
+			"взять case_file"
 		]
 	else:
 		commands = [
-			"take staff_card",
-			"inspect archive_gate",
-			"take staff_card",
-			"take fuse",
-			"use fuse on power_panel",
-			"use staff_card on archive_gate",
-			"take case_file"
+			"взять staff_card",
+			"осмотреть archive_gate",
+			"взять staff_card",
+			"взять fuse",
+			"использовать fuse на power_panel",
+			"использовать staff_card на archive_gate",
+			"взять case_file"
 		]
 
 	for command_index in range(commands.size()):
@@ -174,36 +174,37 @@ func _run_sample_route() -> void:
 		_append_result(command, result)
 		if expected_block:
 			if bool(result.get("ok", false)):
-				_append_line("[FAIL] Expected the first command to be blocked.")
+				_append_line("[ОШИБКА] Ожидалось, что первая команда будет заблокирована.")
 				return
 		elif not bool(result.get("ok", false)):
-			_append_line("[STOP] Sample route stopped at command: %s" % command)
+			_append_line("[ОСТАНОВКА] Демонстрационное прохождение остановлено на команде: %s" % command)
 			return
 
 	if bool(_session.state.completed_tasks.get("case_file", false)):
-		_append_line("[GOAL] Sample route completed.")
+		_append_line("[ЦЕЛЬ] Демонстрационное прохождение завершено.")
 	else:
-		_append_line("[FAIL] Sample route ended without completing the goal.")
+		_append_line("[ОШИБКА] Демонстрационное прохождение завершилось без достижения цели.")
 
 func _run_tests() -> void:
 	_append_line("")
-	_append_line("=== CORE TESTS ===")
+	_append_line("=== ПРОВЕРКИ ЯДРА ===")
 	var tests: Array[Dictionary] = [
-		{"name": "Mission-only model has no spatial layer", "call": Callable(self, "_test_mission_only")},
-		{"name": "Spatialized fixture has a valid abstract map", "call": Callable(self, "_test_spatial_structure")},
-		{"name": "Mission-only model passes structural validation", "call": Callable(self, "_test_mission_validation")},
-		{"name": "Spatialized model passes structural validation", "call": Callable(self, "_test_spatial_validation")},
-		{"name": "Geometry fields are rejected", "call": Callable(self, "_test_geometry_rejected")},
-		{"name": "Condition evaluator handles ALL, ANY and NOT", "call": Callable(self, "_test_condition_operators")},
-		{"name": "Key acquisition is blocked before lock discovery", "call": Callable(self, "_test_reveal_before_key")},
-		{"name": "Independent mission branches work in either order", "call": Callable(self, "_test_branch_orders")},
-		{"name": "AND gate requires both the key and restored power", "call": Callable(self, "_test_and_gate")},
-		{"name": "Action effects roll back after a failed effect", "call": Callable(self, "_test_atomic_effects")},
-		{"name": "Spatial movement respects abstract gate state", "call": Callable(self, "_test_spatial_playthrough")},
-		{"name": "Mission-only goal is reachable", "call": Callable(self, "_test_mission_reachability")},
-		{"name": "Spatialized goal is reachable", "call": Callable(self, "_test_spatial_reachability")},
-		{"name": "Search cap is reported as inconclusive", "call": Callable(self, "_test_search_cap")},
-		{"name": "BFS explores declared puzzle solution options", "call": Callable(self, "_test_solver_enumerates_solve_options")}
+		{"name": "Модель миссии не содержит пространственного слоя", "call": Callable(self, "_test_mission_only")},
+		{"name": "Пространственная модель содержит корректную абстрактную карту", "call": Callable(self, "_test_spatial_structure")},
+		{"name": "Модель миссии проходит структурную проверку", "call": Callable(self, "_test_mission_validation")},
+		{"name": "Пространственная модель проходит структурную проверку", "call": Callable(self, "_test_spatial_validation")},
+		{"name": "Поля геометрии отклоняются валидатором", "call": Callable(self, "_test_geometry_rejected")},
+		{"name": "Проверка условий поддерживает ALL, ANY и NOT", "call": Callable(self, "_test_condition_operators")},
+		{"name": "Получение ключа заблокировано до обнаружения замка", "call": Callable(self, "_test_reveal_before_key")},
+		{"name": "Независимые ветви миссии можно проходить в любом порядке", "call": Callable(self, "_test_branch_orders")},
+		{"name": "Условие AND требует и ключ, и восстановленное питание", "call": Callable(self, "_test_and_gate")},
+		{"name": "Изменения действия откатываются при ошибке эффекта", "call": Callable(self, "_test_atomic_effects")},
+		{"name": "Перемещение учитывает состояние абстрактного замка", "call": Callable(self, "_test_spatial_playthrough")},
+		{"name": "Цель модели миссии достижима", "call": Callable(self, "_test_mission_reachability")},
+		{"name": "Цель пространственной модели достижима", "call": Callable(self, "_test_spatial_reachability")},
+		{"name": "При достижении лимита поиск помечается как незавершённый", "call": Callable(self, "_test_search_cap")},
+		{"name": "Поиск в ширину проверяет объявленные варианты решения головоломки", "call": Callable(self, "_test_solver_enumerates_solve_options")},
+		{"name": "Текстовая сессия принимает русские команды", "call": Callable(self, "_test_russian_command_aliases")}
 	]
 
 	var passed := 0
@@ -212,11 +213,11 @@ func _run_tests() -> void:
 		var ok := bool(test["call"].call())
 		if ok:
 			passed += 1
-			_append_line("[PASS] %s" % str(test["name"]))
+			_append_line("[УСПЕХ] %s" % str(test["name"]))
 		else:
 			failed += 1
-			_append_line("[FAIL] %s" % str(test["name"]))
-	_append_line("--- RESULT: %d passed, %d failed ---" % [passed, failed])
+			_append_line("[ОШИБКА] %s" % str(test["name"]))
+	_append_line("--- ИТОГ: успешно %d, ошибок %d ---" % [passed, failed])
 
 func _test_mission_only() -> bool:
 	var model := _load_model(MISSION_FIXTURE)
@@ -274,11 +275,11 @@ func _test_reveal_before_key() -> bool:
 	if model == null:
 		return false
 	var session: TextSession = TextSessionScript.new(model)
-	if bool(session.execute_command("take staff_card").get("ok", false)):
+	if bool(session.execute_command("взять staff_card").get("ok", false)):
 		return false
-	if not bool(session.execute_command("inspect archive_gate").get("ok", false)):
+	if not bool(session.execute_command("осмотреть archive_gate").get("ok", false)):
 		return false
-	return bool(session.execute_command("take staff_card").get("ok", false)) and session.state.has_item("staff_card")
+	return bool(session.execute_command("взять staff_card").get("ok", false)) and session.state.has_item("staff_card")
 
 func _test_branch_orders() -> bool:
 	return _run_mission_route(["staff", "power"]) and _run_mission_route(["power", "staff"])
@@ -288,21 +289,21 @@ func _run_mission_route(order: Array) -> bool:
 	if model == null:
 		return false
 	var session: TextSession = TextSessionScript.new(model)
-	if not bool(session.execute_command("inspect archive_gate").get("ok", false)):
+	if not bool(session.execute_command("осмотреть archive_gate").get("ok", false)):
 		return false
 	for branch: String in order:
 		if branch == "staff":
-			if not bool(session.execute_command("take staff_card").get("ok", false)):
+			if not bool(session.execute_command("взять staff_card").get("ok", false)):
 				return false
 		else:
-			if not bool(session.execute_command("take fuse").get("ok", false)):
+			if not bool(session.execute_command("взять fuse").get("ok", false)):
 				return false
-			if not bool(session.execute_command("use fuse on power_panel").get("ok", false)):
+			if not bool(session.execute_command("использовать fuse на power_panel").get("ok", false)):
 				return false
-	var opened := session.execute_command("use staff_card on archive_gate")
+	var opened := session.execute_command("использовать staff_card на archive_gate")
 	if not bool(opened.get("ok", false)):
 		return false
-	var completed := session.execute_command("take case_file")
+	var completed := session.execute_command("взять case_file")
 	return bool(completed.get("ok", false)) and bool(session.state.completed_tasks.get("case_file", false))
 
 func _test_and_gate() -> bool:
@@ -310,17 +311,17 @@ func _test_and_gate() -> bool:
 	if model == null:
 		return false
 	var session: TextSession = TextSessionScript.new(model)
-	if not session.execute_command("inspect archive_gate").get("ok", false):
+	if not session.execute_command("осмотреть archive_gate").get("ok", false):
 		return false
-	if not session.execute_command("take staff_card").get("ok", false):
+	if not session.execute_command("взять staff_card").get("ok", false):
 		return false
-	if session.execute_command("use staff_card on archive_gate").get("ok", false):
+	if session.execute_command("использовать staff_card на archive_gate").get("ok", false):
 		return false
-	if not session.execute_command("take fuse").get("ok", false):
+	if not session.execute_command("взять fuse").get("ok", false):
 		return false
-	if not session.execute_command("use fuse on power_panel").get("ok", false):
+	if not session.execute_command("использовать fuse на power_panel").get("ok", false):
 		return false
-	return bool(session.execute_command("use staff_card on archive_gate").get("ok", false))
+	return bool(session.execute_command("использовать staff_card на archive_gate").get("ok", false))
 
 func _test_atomic_effects() -> bool:
 	var model_data: Dictionary = {
@@ -348,13 +349,13 @@ func _test_spatial_playthrough() -> bool:
 	if model == null:
 		return false
 	var session: TextSession = TextSessionScript.new(model)
-	if session.execute_command("move archive").get("ok", false):
+	if session.execute_command("перейти archive").get("ok", false):
 		return false
 	var commands: Array[String] = [
-		"move records_office", "take staff_card", "move reception",
-		"move generator_room", "take fuse", "use fuse on power_panel",
-		"move reception", "use staff_card on archive_gate",
-		"move archive", "take case_file"
+		"перейти records_office", "взять staff_card", "перейти reception",
+		"перейти generator_room", "взять fuse", "использовать fuse на power_panel",
+		"перейти reception", "использовать staff_card на archive_gate",
+		"перейти archive", "взять case_file"
 	]
 	for command: String in commands:
 		if not bool(session.execute_command(command).get("ok", false)):
@@ -379,6 +380,20 @@ func _test_search_cap() -> bool:
 	if model == null:
 		return false
 	return str(ReachabilitySolverScript.solve(model, 1).get("status", "")) == "INCONCLUSIVE"
+
+func _test_russian_command_aliases() -> bool:
+	var model := _load_model(MISSION_FIXTURE)
+	if model == null:
+		return false
+	var session: TextSession = TextSessionScript.new(model)
+	var inspect_result := session.execute_command("осмотреть archive_gate")
+	if not bool(inspect_result.get("ok", false)):
+		return false
+	var take_result := session.execute_command("взять staff_card")
+	if not bool(take_result.get("ok", false)):
+		return false
+	var help_result := session.execute_command("помощь")
+	return bool(help_result.get("ok", false)) and str(help_result.get("message", "")).contains("осмотреться")
 
 func _test_solver_enumerates_solve_options() -> bool:
 	var puzzle_data: Dictionary = {
@@ -427,9 +442,9 @@ func _load_model(path: String) -> LevelModel:
 	return LevelModelScript.from_dictionary(parsed)
 
 func _append_result(command: String, result: Dictionary) -> void:
-	var status := "OK" if bool(result.get("ok", false)) else "BLOCKED"
+	var status := "УСПЕХ" if bool(result.get("ok", false)) else "ЗАБЛОКИРОВАНО"
 	_append_line("> %s" % command)
-	_append_line("[%s] %s" % [status, str(result.get("message", "No message."))])
+	_append_line("[%s] %s" % [status, str(result.get("message", "Нет сообщения."))])
 
 func _append_line(value: String) -> void:
 	_output.append_text(value + "\n")

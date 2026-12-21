@@ -5,14 +5,14 @@ const TextSessionScript = preload("res://abstract_level/simulation/text_session.
 const FIXTURE_PATH := "res://tests/fixtures/mission_only_sample.json"
 
 func _initialize() -> void:
-	print("=== ABSTRACT LEVEL: MISSION-ONLY TEXT DEMO ===")
+	print("=== АБСТРАКТНЫЙ УРОВЕНЬ: ТЕКСТОВОЕ ПРОХОЖДЕНИЕ БЕЗ ЛОКАЦИЙ ===")
 	if not FileAccess.file_exists(FIXTURE_PATH):
-		printerr("Fixture not found: " + FIXTURE_PATH)
+		printerr("Не найден тестовый сценарий: " + FIXTURE_PATH)
 		quit(1)
 		return
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(FIXTURE_PATH))
 	if typeof(parsed) != TYPE_DICTIONARY:
-		printerr("Fixture root must be a JSON object.")
+		printerr("Корень тестового JSON-файла должен быть объектом.")
 		quit(1)
 		return
 
@@ -20,28 +20,29 @@ func _initialize() -> void:
 	var issues: Array = model.validate_structure()
 	if not issues.is_empty():
 		for issue: Dictionary in issues:
-			printerr("[%s] %s: %s" % [issue.get("severity", "?"), issue.get("code", "?"), issue.get("message", "")])
+			var severity := "ОШИБКА" if str(issue.get("severity", "")) == "ERROR" else "ПРЕДУПРЕЖДЕНИЕ"
+			printerr("[%s] %s: %s" % [severity, issue.get("code", "?"), issue.get("message", "")])
 		quit(1)
 		return
 
 	var session: TextSession = TextSessionScript.new(model)
 	var commands: Array[String] = [
-		"look",
-		"leads",
-		"take staff_card",
-		"inspect archive_gate",
-		"leads",
-		"take staff_card",
-		"inspect fuse",
-		"take fuse",
-		"inspect power_panel",
-		"use fuse on power_panel",
-		"use staff_card on archive_gate",
-		"inspect case_file",
-		"take case_file",
-		"inventory",
-		"state",
-		"leads"
+		"осмотреться",
+		"зацепки",
+		"взять staff_card",
+		"осмотреть archive_gate",
+		"зацепки",
+		"взять staff_card",
+		"осмотреть fuse",
+		"взять fuse",
+		"осмотреть power_panel",
+		"использовать fuse на power_panel",
+		"использовать staff_card на archive_gate",
+		"осмотреть case_file",
+		"взять case_file",
+		"инвентарь",
+		"состояние",
+		"зацепки"
 	]
 
 	for command_index: int in range(commands.size()):
@@ -51,17 +52,17 @@ func _initialize() -> void:
 		print(str(result.get("message", "")))
 		var should_be_blocked := command_index == 2
 		if should_be_blocked and bool(result.get("ok", false)):
-			printerr("Reveal-before-key policy was not enforced.")
+			printerr("Правило «сначала обнаружить замок, потом получить ключ» не сработало.")
 			quit(1)
 			return
 		if not should_be_blocked and not bool(result.get("ok", false)):
-			printerr("Demo stopped after an unexpected command failure.")
+			printerr("Демонстрационное прохождение остановлено из-за неожиданной ошибки команды.")
 			quit(1)
 			return
 
 	if not bool(session.state.completed_tasks.get("case_file", false)):
-		printerr("Demo ended without completing the objective.")
+		printerr("Демонстрационное прохождение завершилось без выполнения цели.")
 		quit(1)
 		return
-	print("RESULT: COMPLETED")
+	print("РЕЗУЛЬТАТ: ЦЕЛЬ ДОСТИГНУТА")
 	quit(0)
