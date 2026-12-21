@@ -1,0 +1,9 @@
+; Minimal headless project for the abstract level model smoke tests.
+config_version=5
+
+[application]
+config/name="Abstract Level Generator - Text Tests"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
