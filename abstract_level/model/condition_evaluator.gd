@@ -1,7 +1,7 @@
 extends RefCounted
 class_name ConditionEvaluator
 
-static func evaluate(condition: Variant, state: WorldState, model: LevelModel) -> Dictionary:
+static func evaluate(condition: Variant, state: WorldState, model: QuestModel) -> Dictionary:
 	if condition == null:
 		return {"ok": true, "reason": ""}
 	if typeof(condition) != TYPE_DICTIONARY:
@@ -67,11 +67,6 @@ static func evaluate(condition: Variant, state: WorldState, model: LevelModel) -
 			if state.is_gate_open(gate_id):
 				return {"ok": true, "reason": ""}
 			return {"ok": false, "reason": "Дверь всё ещё закрыта: %s." % gate_id}
-		"THREAT_RESOLVED":
-			var threat_id := str(expr.get("threat_id", ""))
-			if bool(state.resolved_threats.get(threat_id, false)):
-				return {"ok": true, "reason": ""}
-			return {"ok": false, "reason": "Угроза всё ещё активна: %s." % threat_id}
 		"AT_LOCATION":
 			var location_id := str(expr.get("location_id", ""))
 			if state.current_location == location_id:

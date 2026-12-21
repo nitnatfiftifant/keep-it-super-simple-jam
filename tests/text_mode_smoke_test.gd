@@ -30,12 +30,12 @@ func _initialize() -> void:
 	_run_test("Пространственная модель проходит структурную проверку", Callable(self, "_test_spatial_validation"))
 	_run_test("Абстрактная модель отклоняет поля геометрии", Callable(self, "_test_geometry_rejected"))
 	_run_test("Проверка условий поддерживает ALL, ANY и NOT", Callable(self, "_test_condition_operators"))
-	_run_test("Получение ключа заблокировано до обнаружения замка", Callable(self, "_test_reveal_before_key"))
+	_run_test("Получение ключа не блокируется проверкой D01", Callable(self, "_test_reveal_before_key"))
 	_run_test("Зависимости миссии работают при любом порядке ветвей", Callable(self, "_test_branch_orders"))
 	_run_test("Эффекты действия откатываются при последующей ошибке", Callable(self, "_test_atomic_effects"))
 	_run_test("Перемещение учитывает состояние абстрактного замка", Callable(self, "_test_spatial_playthrough"))
 	_run_test("Валидатор подтверждает достижимость цели модели миссии", Callable(self, "_test_mission_reachability"))
-	_run_test("Валидатор обнаруживает нарушение правила «замок до ключа»", Callable(self, "_test_reveal_warning"))
+	_run_test("Политика guaranteed обнаруживает получение ключа раньше замка", Callable(self, "_test_reveal_warning"))
 	_run_test("Поиск по состояниям находит цель пространственной модели", Callable(self, "_test_spatial_reachability"))
 	_run_test("Поиск сообщает о незавершённой проверке при достижении лимита", Callable(self, "_test_search_cap"))
 	_run_test("Осмотр модели миссии учитывает объявленные источники обнаружения", Callable(self, "_test_discovery_source_required"))
@@ -111,12 +111,6 @@ func _test_condition_operators() -> bool:
 
 func _test_reveal_before_key() -> bool:
 	var session: TextSession = TextSessionScript.new(_mission)
-	var blocked := session.execute_command("take staff_card")
-	if bool(blocked.get("ok", false)):
-		return false
-	var discovered := session.execute_command("inspect archive_gate")
-	if not bool(discovered.get("ok", false)):
-		return false
 	var acquired := session.execute_command("take staff_card")
 	return bool(acquired.get("ok", false)) and session.state.has_item("staff_card")
 
@@ -197,15 +191,12 @@ func _test_reveal_warning() -> bool:
 	var model := _load_model(MISSION_FIXTURE)
 	if model == null:
 		return false
-	var take_action: Dictionary = model.actions.get("take_staff_card", {})
-	take_action["prerequisite"] = {"op":"ANY","children":[
-		{"op":"ENTITY_REVEALED","entity_id":"archive_gate"},
-		{"op":"FLAG","flag_id":"power_restored","equals":true}
-	]}
-	model.actions["take_staff_card"] = take_action
+	var unlock_action: Dictionary = model.actions.get("open_archive_gate", {})
+	unlock_action["reveal_policy"] = "guaranteed"
+	model.actions["open_archive_gate"] = unlock_action
 	var report: Dictionary = LevelValidatorScript.validate(model)
 	for issue: Dictionary in report.get("issues", []):
-		if str(issue.get("code", "")) == "D01_REVEAL_BEFORE_KEY":
+		if str(issue.get("code", "")) == "D01_GUARANTEED_ORDER_VIOLATION":
 			return true
 	return false
 
@@ -255,6 +246,7 @@ func _test_solver_enumerates_solve_options() -> bool:
 			{
 				"id": "solve_glyph_panel",
 				"verb": "solve",
+				"one_shot": false,
 				"target_id": "glyph_panel",
 				"allowed_options": ["wrong", "correct"],
 				"prerequisite": {"op": "ENTITY_REVEALED", "entity_id": "glyph_panel"},

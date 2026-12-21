@@ -10,6 +10,7 @@ const TextSessionScript = preload("res://abstract_level/simulation/text_session.
 
 const MISSION_FIXTURE := "res://tests/fixtures/mission_only_sample.json"
 const SPATIAL_FIXTURE := "res://tests/fixtures/sample_clinic.json"
+const OPTIONAL_FIXTURE := "res://tests/fixtures/optional_branch_sample.json"
 
 var _output: RichTextLabel
 var _command_line: LineEdit
@@ -160,7 +161,6 @@ func _run_sample_route() -> void:
 		commands = [
 			"взять staff_card",
 			"осмотреть archive_gate",
-			"взять staff_card",
 			"взять fuse",
 			"использовать fuse на power_panel",
 			"использовать staff_card на archive_gate",
@@ -170,7 +170,7 @@ func _run_sample_route() -> void:
 	for command_index in range(commands.size()):
 		var command := commands[command_index]
 		var result: Dictionary = _session.execute_command(command)
-		var expected_block := command_index == 0
+		var expected_block := _active_model.is_spatialized() and command_index == 0
 		_append_result(command, result)
 		if expected_block:
 			if bool(result.get("ok", false)):
@@ -195,7 +195,7 @@ func _run_tests() -> void:
 		{"name": "Пространственная модель проходит структурную проверку", "call": Callable(self, "_test_spatial_validation")},
 		{"name": "Поля геометрии отклоняются валидатором", "call": Callable(self, "_test_geometry_rejected")},
 		{"name": "Проверка условий поддерживает ALL, ANY и NOT", "call": Callable(self, "_test_condition_operators")},
-		{"name": "Получение ключа заблокировано до обнаружения замка", "call": Callable(self, "_test_reveal_before_key")},
+		{"name": "Ключ можно получить без предварительного обнаружения замка", "call": Callable(self, "_test_reveal_before_key")},
 		{"name": "Независимые ветви миссии можно проходить в любом порядке", "call": Callable(self, "_test_branch_orders")},
 		{"name": "Условие AND требует и ключ, и восстановленное питание", "call": Callable(self, "_test_and_gate")},
 		{"name": "Изменения действия откатываются при ошибке эффекта", "call": Callable(self, "_test_atomic_effects")},
@@ -204,7 +204,19 @@ func _run_tests() -> void:
 		{"name": "Цель пространственной модели достижима", "call": Callable(self, "_test_spatial_reachability")},
 		{"name": "При достижении лимита поиск помечается как незавершённый", "call": Callable(self, "_test_search_cap")},
 		{"name": "Поиск в ширину проверяет объявленные варианты решения головоломки", "call": Callable(self, "_test_solver_enumerates_solve_options")},
-		{"name": "Текстовая сессия принимает русские команды", "call": Callable(self, "_test_russian_command_aliases")}
+		{"name": "Текстовая сессия принимает русские команды", "call": Callable(self, "_test_russian_command_aliases")},
+		{"name": "Survival-слой не меняет достижимость квестового слоя", "call": Callable(self, "_test_survival_isolation")},
+		{"name": "Квест не может зависеть от ресурса survival-слоя", "call": Callable(self, "_test_survival_resource_dependency")},
+		{"name": "Заполнение survival-слота не может менять квестовые эффекты", "call": Callable(self, "_test_survival_cannot_mutate_quest")},
+		{"name": "Необязательный расход ключевого ресурса обнаруживает софтлок", "call": Callable(self, "_test_softlock_detection")},
+		{"name": "INCONCLUSIVE не считается успешной валидацией", "call": Callable(self, "_test_inconclusive_invalid")},
+		{"name": "Политика guaranteed обнаруживает получение ключа раньше замка", "call": Callable(self, "_test_d01_guaranteed")},
+		{"name": "Политика probable воспроизводима по seed и выдаёт предупреждение ниже цели", "call": Callable(self, "_test_d01_probable")},
+		{"name": "Связи unlocks сверяются с действиями", "call": Callable(self, "_test_d01_relation_mismatch")},
+		{"name": "Резервные слоты ограничивают количество размещений", "call": Callable(self, "_test_slot_limit")},
+		{"name": "Отчёт бюджета содержит все стабильные отрезки", "call": Callable(self, "_test_tension_report")},
+		{"name": "Три отчёта включают метрики, а optional branch определяется из графа", "call": Callable(self, "_test_optional_branch_metrics")},
+		{"name": "Неизвестные параметры и битые ссылки отклоняются", "call": Callable(self, "_test_invalid_contract_references")}
 	]
 
 	var passed := 0
@@ -275,11 +287,8 @@ func _test_reveal_before_key() -> bool:
 	if model == null:
 		return false
 	var session: TextSession = TextSessionScript.new(model)
-	if bool(session.execute_command("взять staff_card").get("ok", false)):
-		return false
-	if not bool(session.execute_command("осмотреть archive_gate").get("ok", false)):
-		return false
-	return bool(session.execute_command("взять staff_card").get("ok", false)) and session.state.has_item("staff_card")
+	var pickup := session.execute_command("взять staff_card")
+	return bool(pickup.get("ok", false)) and session.state.has_item("staff_card")
 
 func _test_branch_orders() -> bool:
 	return _run_mission_route(["staff", "power"]) and _run_mission_route(["power", "staff"])
@@ -408,6 +417,7 @@ func _test_solver_enumerates_solve_options() -> bool:
 			{
 				"id": "solve_glyph_panel",
 				"verb": "solve",
+				"one_shot": false,
 				"target_id": "glyph_panel",
 				"allowed_options": ["wrong", "correct"],
 				"prerequisite": {"op": "ENTITY_REVEALED", "entity_id": "glyph_panel"},
@@ -432,6 +442,287 @@ func _test_solver_enumerates_solve_options() -> bool:
 	if not model.validate_structure().is_empty():
 		return false
 	return str(ReachabilitySolverScript.solve(model).get("status", "")) == "REACHABLE"
+
+func _test_survival_isolation() -> bool:
+	var file := FileAccess.get_file_as_string(MISSION_FIXTURE)
+	var parsed: Variant = JSON.parse_string(file)
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return false
+	var with_data: Dictionary = parsed.duplicate(true)
+	with_data["survival"] = {
+		"threats": [{"id": "test_threat", "quest_refs": ["archive_gate"]}],
+		"resources": [{"id": "test_ammo"}],
+		"healing": [{"id": "test_medkit"}],
+		"encounters": [{"id": "test_encounter", "quest_refs": ["open_archive_gate"]}],
+		"saves": [{"id": "test_save", "quest_refs": ["restore_power"]}],
+		"placements": [{"id": "test_safe_point", "slot_id": "slot_safe_point", "quest_refs": ["restore_power"], "intensity": {"head": 0.0, "pressure": 1.0}}]
+	}
+	var with_survival: LevelModel = LevelModelScript.from_dictionary(with_data)
+	var without_data: Dictionary = with_data.duplicate(true)
+	without_data.erase("survival")
+	var without_survival: LevelModel = LevelModelScript.from_dictionary(without_data)
+	var with_report: Dictionary = LevelValidatorScript.validate(with_survival)
+	var without_report: Dictionary = LevelValidatorScript.validate(without_survival)
+	return str(with_report.get("reachability", {}).get("status", "")) == str(without_report.get("reachability", {}).get("status", "")) and int(with_report.get("reachability", {}).get("explored_states", 0)) == int(without_report.get("reachability", {}).get("explored_states", -1))
+
+func _test_survival_resource_dependency() -> bool:
+	var file := FileAccess.get_file_as_string(MISSION_FIXTURE)
+	var data: Variant = JSON.parse_string(file)
+	if typeof(data) != TYPE_DICTIONARY:
+		return false
+	var mutable: Dictionary = data.duplicate(true)
+	var quest_data: Dictionary = mutable["quest"]
+	for action: Dictionary in quest_data["actions"]:
+		if str(action.get("id", "")) == "take_staff_card":
+			action["prerequisite"] = {"op": "RESOURCE_AT_LEAST", "resource_id": "ammo", "amount": 1}
+	var survival_data: Dictionary = mutable["survival"]
+	survival_data["resources"] = [{"id": "ammo", "name": "Боеприпасы"}]
+	mutable["quest"] = quest_data
+	mutable["survival"] = survival_data
+	var model: LevelModel = LevelModelScript.from_dictionary(mutable)
+	for issue: Dictionary in LevelValidatorScript.validate(model).get("issues", []):
+		if str(issue.get("code", "")) == "SURVIVAL_RESOURCE_USED_BY_QUEST":
+			return true
+	return false
+
+func _test_survival_cannot_mutate_quest() -> bool:
+	var file := FileAccess.get_file_as_string(MISSION_FIXTURE)
+	var data: Variant = JSON.parse_string(file)
+	if typeof(data) != TYPE_DICTIONARY:
+		return false
+	var mutable: Dictionary = data.duplicate(true)
+	var survival_data: Dictionary = mutable["survival"]
+	survival_data["placements"] = [{
+		"id": "invalid_quest_mutation",
+		"slot_id": "slot_safe_point",
+		"intensity": {"head": 0.0, "pressure": 0.5},
+		"effects": [{"op": "OPEN_GATE", "gate_id": "archive_gate"}]
+	}]
+	mutable["survival"] = survival_data
+	var model: LevelModel = LevelModelScript.from_dictionary(mutable)
+	for issue: Dictionary in LevelValidatorScript.validate(model).get("issues", []):
+		if str(issue.get("code", "")) == "SURVIVAL_MUTATES_QUEST":
+			return true
+	return false
+
+func _test_softlock_detection() -> bool:
+	var data: Dictionary = {
+		"level_id": "resource_softlock_test",
+		"state_flags": ["power_restored"],
+		"goal_entity_ids": ["objective"],
+		"entities": [
+			{"id": "fuse", "type": "item_tool"},
+			{"id": "panel", "type": "mechanism"},
+			{"id": "objective", "type": "objective"}
+		],
+		"actions": [
+			{"id": "take_fuse", "verb": "take", "target_id": "fuse", "effects": [{"op": "ADD_ITEM", "item_id": "fuse"}]},
+			{"id": "waste_fuse", "verb": "act", "prerequisite": {"op": "HAS_ITEM", "item_id": "fuse"}, "effects": [{"op": "REMOVE_ITEM", "item_id": "fuse"}]},
+			{"id": "restore_power", "verb": "use", "item_id": "fuse", "target_id": "panel", "prerequisite": {"op": "HAS_ITEM", "item_id": "fuse"}, "effects": [{"op": "REMOVE_ITEM", "item_id": "fuse"}, {"op": "SET_FLAG", "flag_id": "power_restored", "value": true}]},
+			{"id": "finish", "verb": "act", "prerequisite": {"op": "FLAG", "flag_id": "power_restored", "equals": true}, "effects": [{"op": "COMPLETE_TASK", "task_id": "objective"}]}
+		]
+	}
+	var model: LevelModel = LevelModelScript.from_dictionary(data)
+	var report: Dictionary = LevelValidatorScript.validate(model)
+	if str(report.get("reachability", {}).get("status", "")) != "SOFTLOCKS_FOUND":
+		return false
+	for issue: Dictionary in report.get("issues", []):
+		if str(issue.get("code", "")) == "SOFTLOCK_DEAD_END" and str(issue.get("message", "")).contains("waste_fuse"):
+			return true
+	return false
+
+func _test_inconclusive_invalid() -> bool:
+	var model := _load_model(MISSION_FIXTURE)
+	if model == null:
+		return false
+	var report: Dictionary = LevelValidatorScript.validate(model, 1)
+	return str(report.get("status", "")) == "INCONCLUSIVE" and not bool(report.get("valid", true))
+
+func _test_d01_guaranteed() -> bool:
+	var file := FileAccess.get_file_as_string(MISSION_FIXTURE)
+	var data: Variant = JSON.parse_string(file)
+	if typeof(data) != TYPE_DICTIONARY:
+		return false
+	var mutable: Dictionary = data.duplicate(true)
+	for action: Dictionary in mutable["quest"]["actions"]:
+		if str(action.get("id", "")) == "open_archive_gate":
+			action["reveal_policy"] = "guaranteed"
+	var quest_data: Dictionary = mutable["quest"]
+	quest_data.erase("relations")
+	mutable["quest"] = quest_data
+	var model: LevelModel = LevelModelScript.from_dictionary(mutable)
+	var report: Dictionary = LevelValidatorScript.validate(model)
+	for issue: Dictionary in report.get("issues", []):
+		if str(issue.get("code", "")) == "D01_GUARANTEED_ORDER_VIOLATION":
+			return true
+	return false
+
+func _test_d01_probable() -> bool:
+	var file := FileAccess.get_file_as_string(MISSION_FIXTURE)
+	var data: Variant = JSON.parse_string(file)
+	if typeof(data) != TYPE_DICTIONARY:
+		return false
+	var mutable: Dictionary = data.duplicate(true)
+	for action: Dictionary in mutable["quest"]["actions"]:
+		if str(action.get("id", "")) == "open_archive_gate":
+			action["reveal_target"] = 1.0
+	var model: LevelModel = LevelModelScript.from_dictionary(mutable)
+	var first := ReachabilitySolverScript.estimate_key_order_probability(model, "staff_card", "archive_gate", model.seed, 300)
+	var second := ReachabilitySolverScript.estimate_key_order_probability(model, "staff_card", "archive_gate", model.seed, 300)
+	if str(first.get("status", "")) != "SAMPLED" or float(first.get("probability", 1.0)) >= 1.0:
+		return false
+	if float(first.get("probability", -1.0)) != float(second.get("probability", -2.0)):
+		return false
+	var report: Dictionary = LevelValidatorScript.validate(model)
+	for issue: Dictionary in report.get("issues", []):
+		if str(issue.get("code", "")) == "D01_PROBABILITY_BELOW_TARGET":
+			return true
+	return false
+
+func _test_d01_relation_mismatch() -> bool:
+	var file := FileAccess.get_file_as_string(MISSION_FIXTURE)
+	var data: Variant = JSON.parse_string(file)
+	if typeof(data) != TYPE_DICTIONARY:
+		return false
+	var mutable: Dictionary = data.duplicate(true)
+	var filtered: Array = []
+	for relation: Dictionary in mutable["quest"]["relations"]:
+		if str(relation.get("id", "")) != "rel_card_gate":
+			filtered.append(relation)
+	mutable["quest"]["relations"] = filtered
+	var model: LevelModel = LevelModelScript.from_dictionary(mutable)
+	for issue: Dictionary in LevelValidatorScript.validate(model).get("issues", []):
+		if str(issue.get("code", "")) == "D01_ACTION_WITHOUT_RELATION":
+			return true
+	return false
+
+func _test_slot_limit() -> bool:
+	var file := FileAccess.get_file_as_string(MISSION_FIXTURE)
+	var data: Variant = JSON.parse_string(file)
+	if typeof(data) != TYPE_DICTIONARY:
+		return false
+	var mutable: Dictionary = data.duplicate(true)
+	var survival_data: Dictionary = mutable["survival"]
+	survival_data["placements"] = [
+		{"id": "placement_a", "slot_id": "slot_safe_point", "intensity": {"head": 0.0, "pressure": 0.5}},
+		{"id": "placement_b", "slot_id": "slot_safe_point", "intensity": {"head": 0.0, "pressure": 0.5}}
+	]
+	mutable["survival"] = survival_data
+	var model: LevelModel = LevelModelScript.from_dictionary(mutable)
+	for issue: Dictionary in LevelValidatorScript.validate(model).get("issues", []):
+		if str(issue.get("code", "")) == "SURVIVAL_SLOT_LIMIT_EXCEEDED":
+			return true
+	return false
+
+func _test_tension_report() -> bool:
+	var file := FileAccess.get_file_as_string(MISSION_FIXTURE)
+	var data: Variant = JSON.parse_string(file)
+	if typeof(data) != TYPE_DICTIONARY:
+		return false
+	var mutable: Dictionary = data.duplicate(true)
+	var survival_data: Dictionary = mutable["survival"]
+	survival_data["placements"] = [{"id": "pressure_overrun", "slot_id": "slot_safe_point", "intensity": {"head": 0.0, "pressure": 10.0}}]
+	mutable["survival"] = survival_data
+	var model: LevelModel = LevelModelScript.from_dictionary(mutable)
+	var report: Dictionary = LevelValidatorScript.validate(model)
+	var segments: Array = report.get("tension_report", {}).get("segments", [])
+	if segments.size() != 3:
+		return false
+	var power_segment: Dictionary = {}
+	for segment: Dictionary in segments:
+		if str(segment.get("segment_id", "")) == "power":
+			power_segment = segment
+	if power_segment.is_empty() or not power_segment.has("remaining_after_quest") or not power_segment.has("slots_occupied"):
+		return false
+	if float(power_segment.get("slots_occupied", {}).get("pressure", 0.0)) != 10.0:
+		return false
+	for issue: Dictionary in report.get("issues", []):
+		if str(issue.get("code", "")) == "TENSION_BUDGET_EXCEEDED":
+			return true
+	return false
+
+func _test_optional_branch_metrics() -> bool:
+	for fixture_path: String in [MISSION_FIXTURE, SPATIAL_FIXTURE, OPTIONAL_FIXTURE]:
+		var model := _load_model(fixture_path)
+		if model == null:
+			return false
+		var report: Dictionary = LevelValidatorScript.validate(model)
+		var tension_report: Dictionary = report.get("tension_report", {})
+		var report_segments: Array = tension_report.get("segments", [])
+		var expected_segments := 4 if fixture_path == OPTIONAL_FIXTURE else 3
+		if not report.has("metrics") or report_segments.size() != expected_segments:
+			return false
+	var optional_model := _load_model(OPTIONAL_FIXTURE)
+	if optional_model == null:
+		return false
+	var optional_report: Dictionary = LevelValidatorScript.validate(optional_model)
+	var optional_metrics: Dictionary = optional_report.get("metrics", {})
+	var optional_actions: Array = optional_metrics.get("optional_actions", [])
+	var optional_tension: Dictionary = optional_report.get("tension_report", {})
+	var optional_resource_delta: Dictionary = {}
+	for segment: Dictionary in optional_tension.get("segments", []):
+		if str(segment.get("segment_id", "")) == "optional_branch":
+			optional_resource_delta = segment.get("resource_delta_from_effects", {})
+	return optional_actions.has("take_cache_item") and float(optional_resource_delta.get("cache_item", 0.0)) == 1.0 and int(optional_tension.get("expected_length_actions", 0)) == 9 and bool(optional_report.get("valid", false))
+
+func _test_invalid_contract_references() -> bool:
+	var source: Variant = JSON.parse_string(FileAccess.get_file_as_string(MISSION_FIXTURE))
+	if typeof(source) != TYPE_DICTIONARY:
+		return false
+	var cases: Array = []
+	var broken_beat: Dictionary = source.duplicate(true)
+	var beat_quest: Dictionary = broken_beat["quest"]
+	var beats: Array = beat_quest["beats"]
+	var first_beat: Dictionary = beats[0]
+	first_beat["action_ids"] = ["missing_action"]
+	beats[0] = first_beat
+	beat_quest["beats"] = beats
+	broken_beat["quest"] = beat_quest
+	cases.append({"data": broken_beat, "code": "BEAT_ACTION_REFERENCE_MISSING"})
+
+	var broken_metric: Dictionary = source.duplicate(true)
+	var metric_quest: Dictionary = broken_metric["quest"]
+	for action: Dictionary in metric_quest["actions"]:
+		if str(action.get("id", "")) == "take_fuse":
+			var metrics: Dictionary = action["metrics"]
+			metrics["unknown_metric"] = 1.0
+			var intensity: Dictionary = metrics["intensity"]
+			intensity["unknown_channel"] = 1.0
+			metrics["intensity"] = intensity
+			action["metrics"] = metrics
+	broken_metric["quest"] = metric_quest
+	cases.append({"data": broken_metric, "codes": ["METRIC_PARAMETER_UNKNOWN", "INTENSITY_CHANNEL_UNKNOWN"]})
+
+	var broken_slot: Dictionary = source.duplicate(true)
+	var slot_quest: Dictionary = broken_slot["quest"]
+	var slots: Array = slot_quest["reserve_slots"]
+	var first_slot: Dictionary = slots[0]
+	first_slot.erase("action_id")
+	slots[0] = first_slot
+	slot_quest["reserve_slots"] = slots
+	broken_slot["quest"] = slot_quest
+	cases.append({"data": broken_slot, "code": "RESERVE_SLOT_ANCHOR_INVALID"})
+
+	var broken_segment: Dictionary = source.duplicate(true)
+	var segment_quest: Dictionary = broken_segment["quest"]
+	for action: Dictionary in segment_quest["actions"]:
+		if str(action.get("id", "")) == "take_fuse":
+			action["segment_id"] = "missing_segment"
+	broken_segment["quest"] = segment_quest
+	cases.append({"data": broken_segment, "code": "SEGMENT_REFERENCE_INVALID"})
+
+	for test_case: Dictionary in cases:
+		var model: LevelModel = LevelModelScript.from_dictionary(test_case["data"])
+		var report: Dictionary = LevelValidatorScript.validate(model)
+		var found: Dictionary = {}
+		for issue: Dictionary in report.get("issues", []):
+			found[str(issue.get("code", ""))] = true
+		if test_case.has("code") and not found.has(str(test_case["code"])):
+			return false
+		for expected_code: String in test_case.get("codes", []):
+			if not found.has(expected_code):
+				return false
+	return true
 
 func _load_model(path: String) -> LevelModel:
 	if not FileAccess.file_exists(path):

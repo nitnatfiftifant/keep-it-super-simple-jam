@@ -1,0 +1,526 @@
+{
+  "quest": {
+    "schema_version": 2,
+    "level_id": "optional_branch_sample",
+    "display_name": "Тестовая клиника — необязательная боковая ветка",
+    "seed": 42017,
+    "profile_id": "prototype_balanced",
+    "start_location_id": "reception",
+    "goal_entity_ids": [
+      "case_file"
+    ],
+    "goal_mode": "ALL",
+    "state_flags": [
+      "power_restored"
+    ],
+    "entities": [
+      {
+        "id": "archive_gate",
+        "type": "gate",
+        "name": "Дверь архива с электронным замком",
+        "location_id": "reception",
+        "is_lead": true
+      },
+      {
+        "id": "staff_card",
+        "type": "item_key",
+        "name": "Карта доступа персонала",
+        "location_id": "records_office"
+      },
+      {
+        "id": "fuse",
+        "type": "item_tool",
+        "name": "Запасной предохранитель",
+        "location_id": "generator_room"
+      },
+      {
+        "id": "power_panel",
+        "type": "mechanism",
+        "name": "Электрощит",
+        "location_id": "generator_room"
+      },
+      {
+        "id": "case_file",
+        "type": "objective",
+        "name": "Материалы дела",
+        "location_id": "archive",
+        "is_lead": true
+      },
+      {
+        "id": "cache_item",
+        "type": "item_resource",
+        "name": "Запасной медицинский пакет",
+        "location_id": "storage",
+        "is_lead": false
+      }
+    ],
+    "relations": [
+      {
+        "id": "rel_card_gate",
+        "type": "unlocks",
+        "source": "staff_card",
+        "target": "archive_gate"
+      },
+      {
+        "id": "rel_fuse_panel",
+        "type": "consumes",
+        "source": "fuse",
+        "target": "power_panel"
+      },
+      {
+        "id": "rel_power_gate",
+        "type": "requires",
+        "source": "power_restored",
+        "target": "archive_gate"
+      }
+    ],
+    "actions": [
+      {
+        "id": "take_staff_card",
+        "verb": "take",
+        "target_id": "staff_card",
+        "location_id": "records_office",
+        "effects": [
+          {
+            "op": "ADD_ITEM",
+            "item_id": "staff_card"
+          }
+        ],
+        "success_message": "Карта доступа получена.",
+        "segment_id": "entry",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 1.0,
+            "pressure": 0.0
+          }
+        }
+      },
+      {
+        "id": "take_fuse",
+        "verb": "take",
+        "target_id": "fuse",
+        "location_id": "generator_room",
+        "effects": [
+          {
+            "op": "ADD_ITEM",
+            "item_id": "fuse"
+          }
+        ],
+        "success_message": "Запасной предохранитель получен.",
+        "segment_id": "entry",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.5
+          }
+        }
+      },
+      {
+        "id": "restore_power",
+        "verb": "use",
+        "item_id": "fuse",
+        "target_id": "power_panel",
+        "location_id": "generator_room",
+        "prerequisite": {
+          "op": "HAS_ITEM",
+          "item_id": "fuse"
+        },
+        "effects": [
+          {
+            "op": "REMOVE_ITEM",
+            "item_id": "fuse"
+          },
+          {
+            "op": "SET_FLAG",
+            "flag_id": "power_restored",
+            "value": true
+          }
+        ],
+        "success_message": "Электропитание восстановлено.",
+        "segment_id": "power",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 3.0,
+            "pressure": 0.5
+          }
+        }
+      },
+      {
+        "id": "open_archive_gate",
+        "verb": "use",
+        "item_id": "staff_card",
+        "target_id": "archive_gate",
+        "location_id": "reception",
+        "prerequisite": {
+          "op": "ALL",
+          "children": [
+            {
+              "op": "ENTITY_REVEALED",
+              "entity_id": "archive_gate"
+            },
+            {
+              "op": "HAS_ITEM",
+              "item_id": "staff_card"
+            },
+            {
+              "op": "FLAG",
+              "flag_id": "power_restored",
+              "equals": true
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "OPEN_GATE",
+            "gate_id": "archive_gate"
+          }
+        ],
+        "success_message": "Дверь архива открыта.",
+        "segment_id": "exit",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 1.0,
+            "pressure": 0.0
+          }
+        },
+        "reveal_policy": "ignore"
+      },
+      {
+        "id": "take_case_file",
+        "verb": "take",
+        "target_id": "case_file",
+        "location_id": "archive",
+        "prerequisite": {
+          "op": "GATE_OPEN",
+          "gate_id": "archive_gate"
+        },
+        "effects": [
+          {
+            "op": "COMPLETE_TASK",
+            "task_id": "case_file"
+          }
+        ],
+        "success_message": "Цель выполнена: материалы дела получены.",
+        "segment_id": "exit",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.0,
+            "pressure": 0.0
+          }
+        }
+      },
+      {
+        "id": "take_cache_item",
+        "verb": "take",
+        "target_id": "cache_item",
+        "location_id": "storage",
+        "label": "Забрать содержимое тайника",
+        "segment_id": "optional_branch",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.0
+          }
+        },
+        "effects": [
+          {
+            "op": "ADD_ITEM",
+            "item_id": "cache_item"
+          }
+        ],
+        "success_message": "Предмет из необязательной ветки получен."
+      }
+    ],
+    "locations": {
+      "reception": {
+        "name": "Приёмная",
+        "reveals": [
+          "archive_gate"
+        ],
+        "connections": [
+          {
+            "to": "records_office",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.0,
+                "pressure": 0.0
+              }
+            }
+          },
+          {
+            "to": "generator_room",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.0,
+                "pressure": 0.0
+              }
+            }
+          },
+          {
+            "to": "archive",
+            "gate_id": "archive_gate",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.0,
+                "pressure": 0.0
+              }
+            }
+          },
+          {
+            "to": "storage",
+            "segment_id": "optional_branch",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.0,
+                "pressure": 0.0
+              }
+            }
+          }
+        ]
+      },
+      "records_office": {
+        "name": "Архив документов",
+        "connections": [
+          {
+            "to": "reception",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.0,
+                "pressure": 0.0
+              }
+            }
+          }
+        ]
+      },
+      "generator_room": {
+        "name": "Генераторная",
+        "connections": [
+          {
+            "to": "reception",
+            "segment_id": "power",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.0,
+                "pressure": 0.0
+              }
+            }
+          }
+        ]
+      },
+      "archive": {
+        "name": "Архив",
+        "connections": [
+          {
+            "to": "reception",
+            "gate_id": "archive_gate",
+            "segment_id": "exit",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.0,
+                "pressure": 0.0
+              }
+            }
+          }
+        ]
+      },
+      "storage": {
+        "name": "Боковая кладовая",
+        "connections": [
+          {
+            "to": "reception",
+            "segment_id": "optional_branch",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.0,
+                "pressure": 0.0
+              }
+            }
+          }
+        ]
+      }
+    },
+    "beats": [
+      {
+        "id": "b01_reveal",
+        "type": "discovery",
+        "purpose": "Обнаружить дверь архива",
+        "intensity": {
+          "head": 3.0,
+          "pressure": 0.0
+        },
+        "action_ids": [
+          "take_staff_card"
+        ]
+      },
+      {
+        "id": "b02_card",
+        "type": "acquisition",
+        "purpose": "Получить карту доступа",
+        "intensity": {
+          "head": 2.0,
+          "pressure": 0.0
+        },
+        "action_ids": [
+          "take_staff_card"
+        ]
+      },
+      {
+        "id": "b03_power",
+        "type": "puzzle",
+        "purpose": "Восстановить электропитание",
+        "intensity": {
+          "head": 3.0,
+          "pressure": 1.0
+        },
+        "action_ids": [
+          "take_fuse",
+          "restore_power"
+        ]
+      },
+      {
+        "id": "b04_gate",
+        "type": "unlock",
+        "purpose": "Открыть дверь архива",
+        "intensity": {
+          "head": 2.0,
+          "pressure": 0.0
+        },
+        "action_ids": [
+          "open_archive_gate"
+        ]
+      },
+      {
+        "id": "b05_goal",
+        "type": "objective",
+        "purpose": "Получить материалы дела",
+        "intensity": {
+          "head": 0.0,
+          "pressure": 0.0
+        },
+        "action_ids": [
+          "take_case_file"
+        ]
+      },
+      {
+        "id": "b06_optional_cache",
+        "type": "optional_reward",
+        "purpose": "Забрать необязательный тайник",
+        "action_ids": [
+          "take_cache_item"
+        ],
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.0
+        }
+      }
+    ],
+    "expected_length_actions": 9,
+    "tension_budget": {
+      "channels": [
+        "head",
+        "pressure"
+      ],
+      "segments": [
+        {
+          "id": "entry",
+          "budget": {
+            "head": 5.0,
+            "pressure": 3.0
+          }
+        },
+        {
+          "id": "power",
+          "budget": {
+            "head": 6.0,
+            "pressure": 3.0
+          }
+        },
+        {
+          "id": "exit",
+          "budget": {
+            "head": 3.0,
+            "pressure": 2.0
+          }
+        },
+        {
+          "id": "optional_branch",
+          "budget": {
+            "head": 2.0,
+            "pressure": 1.0
+          }
+        }
+      ]
+    },
+    "reserve_slots": [
+      {
+        "id": "slot_side_cache",
+        "type": "side_branch_cache",
+        "action_id": "take_fuse",
+        "segment_id": "entry",
+        "limit": 1
+      },
+      {
+        "id": "slot_safe_point",
+        "type": "safe_point",
+        "action_id": "restore_power",
+        "segment_id": "power",
+        "limit": 1
+      },
+      {
+        "id": "slot_return_threat",
+        "type": "return_threat",
+        "from_location_id": "archive",
+        "to_location_id": "reception",
+        "segment_id": "exit",
+        "limit": 1
+      },
+      {
+        "id": "slot_optional_cache",
+        "type": "side_branch_cache",
+        "action_id": "take_cache_item",
+        "segment_id": "optional_branch",
+        "limit": 1
+      }
+    ]
+  },
+  "survival": {
+    "threats": [],
+    "resources": [],
+    "healing": [],
+    "encounters": [],
+    "saves": [],
+    "placements": []
+  }
+}

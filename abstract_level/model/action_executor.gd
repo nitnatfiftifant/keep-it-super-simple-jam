@@ -1,7 +1,7 @@
 extends RefCounted
 class_name ActionExecutor
 
-static func execute(action_id: String, model: LevelModel, state: WorldState, context: Dictionary = {}) -> Dictionary:
+static func execute(action_id: String, model: QuestModel, state: WorldState, context: Dictionary = {}) -> Dictionary:
 	var action: Dictionary = model.get_action(action_id)
 	if action.is_empty():
 		return _failure("Неизвестное действие: %s." % action_id)
@@ -43,7 +43,7 @@ static func execute(action_id: String, model: LevelModel, state: WorldState, con
 	state.event_log.append({"type": "ACTION_COMPLETED", "action_id": action_id})
 	return {"ok": true, "message": str(action.get("success_message", "Действие выполнено: %s." % action_id)), "action_id": action_id}
 
-static func _apply_effect(effect: Dictionary, state: WorldState, model: LevelModel, context: Dictionary) -> Dictionary:
+static func _apply_effect(effect: Dictionary, state: WorldState, model: QuestModel, context: Dictionary) -> Dictionary:
 	var op := str(effect.get("op", ""))
 	match op:
 		"REVEAL_ENTITY":
@@ -94,12 +94,6 @@ static func _apply_effect(effect: Dictionary, state: WorldState, model: LevelMod
 			if gate.is_empty() or str(gate.get("type", "")) != "gate":
 				return _effect_failure("Нельзя открыть отсутствующую сущность или сущность, не являющуюся замком: %s." % gate_id)
 			state.opened_gates[gate_id] = true
-		"RESOLVE_THREAT":
-			var threat_id := str(effect.get("threat_id", ""))
-			var threat: Dictionary = model.get_entity(threat_id)
-			if threat.is_empty() or str(threat.get("type", "")) != "threat":
-				return _effect_failure("Нельзя устранить отсутствующую сущность или сущность, не являющуюся угрозой: %s." % threat_id)
-			state.resolved_threats[threat_id] = true
 		"SET_CHOICE":
 			var choice_id := str(effect.get("choice_id", ""))
 			if choice_id.is_empty():

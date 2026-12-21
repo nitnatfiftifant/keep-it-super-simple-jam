@@ -10,13 +10,12 @@ var flags: Dictionary = {}
 var completed_tasks: Dictionary = {}
 var completed_actions: Dictionary = {}
 var opened_gates: Dictionary = {}
-var resolved_threats: Dictionary = {}
 var choices: Dictionary = {}
 var entity_states: Dictionary = {}
 var triggered_events: Dictionary = {}
 var event_log: Array = []
 
-static func create_for_level(model: LevelModel) -> WorldState:
+static func create_for_level(model: QuestModel) -> WorldState:
 	var state := WorldState.new()
 	if model.is_spatialized():
 		state.enter_location(model.start_location_id, model)
@@ -60,7 +59,7 @@ func is_entity_revealed(entity_id: String) -> bool:
 func is_gate_open(gate_id: String) -> bool:
 	return bool(opened_gates.get(gate_id, false))
 
-func enter_location(location_id: String, model: LevelModel) -> void:
+func enter_location(location_id: String, model: QuestModel) -> void:
 	current_location = location_id
 	visited_locations[location_id] = true
 	var location: Dictionary = model.get_location(location_id)
@@ -68,7 +67,7 @@ func enter_location(location_id: String, model: LevelModel) -> void:
 		reveal_entity(entity_id)
 	event_log.append({"type": "ENTER_LOCATION", "location_id": location_id})
 
-func get_active_leads(model: LevelModel) -> Array:
+func get_active_leads(model: QuestModel) -> Array:
 	var result: Array = []
 	for entity_id: String in known_entities.keys():
 		var entity: Dictionary = model.get_entity(entity_id)
@@ -81,8 +80,6 @@ func get_active_leads(model: LevelModel) -> Array:
 		if entity_type == "gate" and is_gate_open(entity_id):
 			continue
 		if completed_tasks.has(entity_id) and bool(completed_tasks[entity_id]):
-			continue
-		if entity_type == "threat" and resolved_threats.has(entity_id):
 			continue
 		result.append(entity)
 	return result
@@ -98,7 +95,6 @@ func to_dictionary() -> Dictionary:
 		"completed_tasks": completed_tasks.duplicate(true),
 		"completed_actions": completed_actions.duplicate(true),
 		"opened_gates": opened_gates.duplicate(true),
-		"resolved_threats": resolved_threats.duplicate(true),
 		"choices": choices.duplicate(true),
 		"entity_states": entity_states.duplicate(true),
 		"triggered_events": triggered_events.duplicate(true),
@@ -115,7 +111,6 @@ func restore(snapshot: Dictionary) -> void:
 	completed_tasks = snapshot.get("completed_tasks", {}).duplicate(true)
 	completed_actions = snapshot.get("completed_actions", {}).duplicate(true)
 	opened_gates = snapshot.get("opened_gates", {}).duplicate(true)
-	resolved_threats = snapshot.get("resolved_threats", {}).duplicate(true)
 	choices = snapshot.get("choices", {}).duplicate(true)
 	entity_states = snapshot.get("entity_states", {}).duplicate(true)
 	triggered_events = snapshot.get("triggered_events", {}).duplicate(true)
