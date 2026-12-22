@@ -75,8 +75,32 @@ static func compose(design: LevelDesignModel, demand: Dictionary, options: Dicti
 
 
 	var room_sizes: Dictionary = {}
+
 	for sid: String in design.spaces:
-		room_sizes[sid] = _calculate_room_size(demands[sid])
+		var room_size := _calculate_room_size(demands[sid])
+
+		if room_size == Vector2.ZERO:
+			_error(
+				result,
+				"Невозможно подобрать размеры пространства %s: "
+				+ "min_area=%s, target_area=%s, max_area=%s, "
+				+ "min_width=%s, min_depth=%s, max_aspect=%s."
+				% [
+					sid,
+					demands[sid].get("min_area_m2", 0.0),
+					demands[sid].get("target_area_m2", 0.0),
+					demands[sid].get("max_area_m2", 0.0),
+					demands[sid].get("min_width_m", 0.0),
+					demands[sid].get("min_depth_m", 0.0),
+					demands[sid].get("max_aspect_ratio", 0.0)
+				]
+			)
+			continue
+
+		room_sizes[sid] = room_size
+
+	if not result.issues.is_empty():
+		return result
 
 	# Assign floor indices from explicit vertical requirements. A cycle that
 	# implies contradictory floor levels is rejected instead of being flattened.
@@ -403,19 +427,73 @@ static func _candidate_score(p: Vector2, centers: Dictionary, placed: Dictionary
 	return score
 
 
+
 static func _calculate_room_size(demand: Dictionary) -> Vector2:
 	var min_area := maxf(9.0, float(demand.get("min_area_m2", 25.0)))
-	var target_area := clampf(float(demand.get("target_area_m2", 45.0)), min_area, float(demand.get("max_area_m2", 85.0)))
+	var target_area := float(demand.get("target_area_m2", 45.0))
+	var max_area := float(demand.get("max_area_m2", 85.0))
+
 	var min_width := maxf(MIN_ROOM_SIZE, float(demand.get("min_width_m", 4.5)))
 	var min_depth := maxf(MIN_ROOM_SIZE, float(demand.get("min_depth_m", 4.5)))
 	var max_aspect := maxf(1.0, float(demand.get("max_aspect_ratio", 2.5)))
-	var width := maxf(min_width, sqrt(target_area))
-	var depth := maxf(min_depth, target_area / width)
-	if width / depth > max_aspect:
-		depth = width / max_aspect
-	if width * depth < target_area:
-		width = target_area / depth
-	return Vector2(width, depth)
+
+	if min_area > target_area or target_area > max_area:
+		return Vector2.ZERO
+
+	if min_width * min_depth > max_area:
+		return Vector2.ZERO
+
+	var candidates: Array[Vector2] = []
+
+	# Candidate A: width-oriented.
+	var a := Vector2(
+		maxf(min_width, sqrt(target_area)),
+		maxf(min_depth, target_area / maxf(min_width, sqrt(target_area)))
+	)
+
+	for _i in range(3):
+		if a.x / a.y > max_aspect:
+			a.y = a.x / max_aspect
+		if a.y / a.x > max_aspect:
+			a.x = a.y / max_aspect
+
+	if a.x >= min_width and a.y >= min_depth:
+		candidates.append(a)
+
+	# Candidate B: depth-oriented.
+	var b := Vector2(
+		maxf(min_width, target_area / maxf(min_depth, sqrt(target_area))),
+		maxf(min_depth, sqrt(target_area))
+	)
+
+	for _i in range(3):
+		if b.x / b.y > max_aspect:
+			b.y = b.x / max_aspect
+		if b.y / b.x > max_aspect:
+			b.x = b.y / max_aspect
+
+	if b.x >= min_width and b.y >= min_depth:
+		candidates.append(b)
+
+	var best := Vector2.ZERO
+	var best_area := INF
+
+	for candidate: Vector2 in candidates:
+		var area := candidate.x * candidate.y
+		var aspect := maxf(candidate.x / candidate.y, candidate.y / candidate.x)
+
+		if area < min_area or area > max_area:
+			continue
+
+		if aspect > max_aspect + 0.001:
+			continue
+
+		if area < best_area:
+			best = candidate
+			best_area = area
+
+	return best
+
 
 
 static func _error(result: Dictionary, message: String) -> void:
