@@ -1,0 +1,94 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://workbench/topology_preview.gd" id="1"]
+[ext_resource type="Script" path="res://workbench/topology_graph_view.gd" id="2"]
+
+[node name="TopologyPreview" type="VBoxContainer"]
+theme_override_constants/separation = 6
+script = ExtResource("1")
+
+[node name="Toolbar" type="HBoxContainer" parent="."]
+
+[node name="SeedLabel" type="Label" parent="Toolbar"]
+layout_mode = 2
+text = "SEED"
+
+[node name="SeedSpinBox" type="SpinBox" parent="Toolbar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+min_value = -99999999
+max_value = 99999999
+value = 42
+
+[node name="BranchLabel" type="Label" parent="Toolbar"]
+layout_mode = 2
+text = "ВЕТВИ"
+
+[node name="BranchCountSpinBox" type="SpinBox" parent="Toolbar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(75, 0)
+layout_mode = 2
+min_value = 2
+max_value = 6
+value = 4
+
+[node name="GenerateButton" type="Button" parent="Toolbar"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Сгенерировать"
+
+[node name="StatusRow" type="HBoxContainer" parent="."]
+
+[node name="TopologyStatus" type="Label" parent="StatusRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "СТРУКТУРА"
+
+[node name="StatsLabel" type="Label" parent="StatusRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "Статистика"
+
+[node name="Legend" type="HBoxContainer" parent="."]
+theme_override_constants/separation = 16
+
+[node name="BackboneLegend" type="Label" parent="Legend"]
+layout_mode = 2
+text = "■ Backbone"
+theme_override_colors/font_color = Color(0.514, 0.784, 0.957, 1)
+
+[node name="BranchLegend" type="Label" parent="Legend"]
+layout_mode = 2
+text = "● Branch"
+theme_override_colors/font_color = Color(0.518, 0.576, 0.647, 1)
+
+[node name="LoopLegend" type="Label" parent="Legend"]
+layout_mode = 2
+text = "━ Loopback"
+theme_override_colors/font_color = Color(0.761, 0.639, 0.949, 1)
+
+[node name="EntryLegend" type="Label" parent="Legend"]
+layout_mode = 2
+text = "■ Entry"
+theme_override_colors/font_color = Color(0.51, 0.839, 0.643, 1)
+
+[node name="ExitLegend" type="Label" parent="Legend"]
+layout_mode = 2
+text = "■ Exit"
+theme_override_colors/font_color = Color(0.941, 0.502, 0.502, 1)
+
+[node name="GraphPanel" type="PanelContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="GraphView" type="Control" parent="GraphPanel"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(400, 300)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("2")

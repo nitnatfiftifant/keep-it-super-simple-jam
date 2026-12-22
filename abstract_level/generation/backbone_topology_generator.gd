@@ -10,6 +10,7 @@ const MAX_BACKBONE_LENGTH := 9
 const MIN_BRANCHES := 2
 const MAX_BRANCHES := 6
 
+
 static func generate(seed_value: int, branch_count: int = 4) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
@@ -25,9 +26,7 @@ static func generate(seed_value: int, branch_count: int = 4) -> Dictionary:
 	var branches: Array[Dictionary] = []
 	var edge_keys: Dictionary = {}
 
-	# ------------------------------------------------------------
 	# 1. Backbone
-	# ------------------------------------------------------------
 
 	for i in range(backbone_length):
 		var id := "spine_%02d" % i
@@ -37,7 +36,7 @@ static func generate(seed_value: int, branch_count: int = 4) -> Dictionary:
 			role = "entry"
 		elif i == backbone_length - 1:
 			role = "exit"
-		elif i == backbone_length / 2:
+		elif i == floori(backbone_length / 2.0):
 			role = "landmark"
 
 		backbone.append(id)
@@ -58,9 +57,7 @@ static func generate(seed_value: int, branch_count: int = 4) -> Dictionary:
 				"primary"
 			)
 
-	# ------------------------------------------------------------
-	# 2. Functional branches
-	# ------------------------------------------------------------
+	# 2. Branches
 
 	var safe_branch_count := clampi(
 		branch_count,
@@ -75,9 +72,12 @@ static func generate(seed_value: int, branch_count: int = 4) -> Dictionary:
 
 	_shuffle(available_anchors, rng)
 
-	for branch_index in range(
-		mini(safe_branch_count, available_anchors.size())
-	):
+	var actual_branch_count := mini(
+		safe_branch_count,
+		available_anchors.size()
+	)
+
+	for branch_index in range(actual_branch_count):
 		var anchor_index: int = available_anchors[branch_index]
 		var anchor_id := backbone[anchor_index]
 
@@ -131,12 +131,40 @@ static func generate(seed_value: int, branch_count: int = 4) -> Dictionary:
 			"role": "functional" if branch_index % 2 == 0 else "optional"
 		})
 
-	# ------------------------------------------------------------
-	# 3. Alternative connections
-	# ------------------------------------------------------------
+	# 3. Guaranteed loopback
 
-	# Connect branches to different backbone segments.
-	# This creates loops that change actual route choices.
+	# A branch endpoint connects to a distant backbone node.
+	# The resulting cycle gives the player a genuine alternative route.
+
+	if not branches.is_empty():
+		var selected_branch_index := rng.randi_range(
+			0,
+			branches.size() - 1
+		)
+
+		var selected_branch: Dictionary = branches[selected_branch_index]
+		var anchor_index := int(selected_branch.anchor_index)
+
+		var loop_targets: Array[int] = []
+
+		for i in range(backbone.size()):
+			if absi(i - anchor_index) >= 2:
+				loop_targets.append(i)
+
+		if not loop_targets.is_empty():
+			var target_index: int = loop_targets[
+				rng.randi_range(0, loop_targets.size() - 1)
+			]
+
+			_add_edge(
+				edges,
+				edge_keys,
+				str(selected_branch.endpoint_id),
+				backbone[target_index],
+				"loopback"
+			)
+
+	# 4. Optional additional connections
 
 	var possible_connections: Array[Dictionary] = []
 
@@ -145,25 +173,25 @@ static func generate(seed_value: int, branch_count: int = 4) -> Dictionary:
 			var a: Dictionary = branches[i]
 			var b: Dictionary = branches[j]
 
-			if absi(
+			var distance := absi(
 				int(a.anchor_index) - int(b.anchor_index)
-			) >= 2:
+			)
+
+			if distance >= 2:
 				possible_connections.append({
 					"a": str(a.endpoint_id),
 					"b": str(b.endpoint_id),
-					"distance": absi(
-						int(a.anchor_index) - int(b.anchor_index)
-					)
+					"distance": distance
 				})
 
 	_shuffle(possible_connections, rng)
 
-	var desired_loops := mini(
-		rng.randi_range(1, 2),
+	var extra_loop_count := mini(
+		rng.randi_range(0, 1),
 		possible_connections.size()
 	)
 
-	for i in range(desired_loops):
+	for i in range(extra_loop_count):
 		var connection: Dictionary = possible_connections[i]
 
 		_add_edge(
@@ -174,9 +202,7 @@ static func generate(seed_value: int, branch_count: int = 4) -> Dictionary:
 			"loopback"
 		)
 
-	# ------------------------------------------------------------
-	# 4. Result
-	# ------------------------------------------------------------
+	# 5. Result
 
 	var result := {
 		"schema_version": 1,
@@ -193,7 +219,6 @@ static func generate(seed_value: int, branch_count: int = 4) -> Dictionary:
 	}
 
 	result["evaluation"] = evaluate(result)
-
 	return result
 
 
@@ -204,17 +229,28 @@ static func generate(seed_value: int, branch_count: int = 4) -> Dictionary:
 static func evaluate(topology: Dictionary) -> Dictionary:
 	var nodes: Array = topology.get("nodes", [])
 	var edges: Array = topology.get("edges", [])
-	var backbone: Array = topology.get(
-		"backbone",
-		{}
-	).get("space_ids", [])
+	var branches: Array = topology.get("branches", [])
+
+	var backbone_data: Variant = topology.get("backbone", {})
+	var backbone: Array = []
+
+	if typeof(backbone_data) == TYPE_DICTIONARY:
+		backbone = backbone_data.get("space_ids", [])
 
 	var issues: Array[String] = []
 	var node_ids: Dictionary = {}
 	var adjacency: Dictionary = {}
 	var edge_keys: Dictionary = {}
+	var valid_edges: Array[Dictionary] = []
 
-	for node in nodes:
+	# Nodes
+
+	for node_value in nodes:
+		if typeof(node_value) != TYPE_DICTIONARY:
+			issues.append("Invalid node record")
+			continue
+
+		var node: Dictionary = node_value
 		var id := str(node.get("id", ""))
 
 		if id.is_empty() or node_ids.has(id):
@@ -224,7 +260,14 @@ static func evaluate(topology: Dictionary) -> Dictionary:
 		node_ids[id] = true
 		adjacency[id] = []
 
-	for edge in edges:
+	# Edges
+
+	for edge_value in edges:
+		if typeof(edge_value) != TYPE_DICTIONARY:
+			issues.append("Invalid edge record")
+			continue
+
+		var edge: Dictionary = edge_value
 		var a := str(edge.get("from", ""))
 		var b := str(edge.get("to", ""))
 
@@ -241,31 +284,28 @@ static func evaluate(topology: Dictionary) -> Dictionary:
 		edge_keys[key] = true
 		adjacency[a].append(b)
 		adjacency[b].append(a)
+		valid_edges.append(edge)
 
-	# Backbone continuity.
+	# Backbone continuity
 
 	var backbone_valid := backbone.size() >= 2
 
-	for id in backbone:
-		if not node_ids.has(str(id)):
+	for id_value in backbone:
+		if not node_ids.has(str(id_value)):
 			backbone_valid = false
 
 	for i in range(backbone.size() - 1):
-		var key := _edge_key(
-			str(backbone[i]),
-			str(backbone[i + 1])
-		)
+		var a := str(backbone[i])
+		var b := str(backbone[i + 1])
+		var key := _edge_key(a, b)
 
 		if not edge_keys.has(key):
 			backbone_valid = false
 			issues.append(
-				"Broken backbone between %s and %s" % [
-					backbone[i],
-					backbone[i + 1]
-				]
+				"Broken backbone between %s and %s" % [a, b]
 			)
 
-	# Connectivity.
+	# Connectivity
 
 	var reachable: Dictionary = {}
 
@@ -285,39 +325,33 @@ static func evaluate(topology: Dictionary) -> Dictionary:
 			]
 		)
 
-	# Cycle rank:
-	# E - V + C
-	# For a connected graph, C = 1.
-
 	var component_count := _count_components(
 		node_ids,
 		adjacency
 	)
 
+	# Cycle rank = E - V + C
+
 	var cycle_rank := maxi(
 		0,
-		edges.size() - nodes.size() + component_count
+		valid_edges.size() - node_ids.size() + component_count
 	)
 
-	# Bridges:
-	# An edge is a bridge if removing it disconnects
-	# its endpoints.
+	# Bridges
 
 	var bridge_count := 0
 
-	for edge in edges:
+	for edge in valid_edges:
 		if not _reachable_without_edge(
-			str(edge.from),
-			str(edge.to),
+			str(edge.get("from", "")),
+			str(edge.get("to", "")),
 			adjacency
 		):
 			bridge_count += 1
 
-	var branch_count := (
-		topology.get("branches", []) as Array
-	).size()
+	# Branches
 
-	if branch_count < MIN_BRANCHES:
+	if branches.size() < MIN_BRANCHES:
 		issues.append("Insufficient number of branches")
 
 	if cycle_rank < 1:
@@ -330,11 +364,12 @@ static func evaluate(topology: Dictionary) -> Dictionary:
 			and connected_count == nodes.size()
 		),
 		"node_count": nodes.size(),
-		"edge_count": edges.size(),
+		"unique_node_count": node_ids.size(),
+		"edge_count": valid_edges.size(),
 		"connected_count": connected_count,
 		"component_count": component_count,
 		"backbone_valid": backbone_valid,
-		"branch_count": branch_count,
+		"branch_count": branches.size(),
 		"cycle_rank": cycle_rank,
 		"bridge_count": bridge_count,
 		"issues": issues
@@ -353,7 +388,7 @@ static func _flood_fill(
 	var queue: Array[String] = [start_id]
 
 	while not queue.is_empty():
-		var current := queue.pop_front()
+		var current = queue.pop_front()
 
 		for neighbor in adjacency.get(current, []):
 			if not visited.has(neighbor):
@@ -392,10 +427,10 @@ static func _reachable_without_edge(
 	var queue: Array[String] = [start_id]
 
 	while not queue.is_empty():
-		var current := queue.pop_front()
+		var current = queue.pop_front()
 
 		for neighbor in adjacency.get(current, []):
-			var is_removed_edge := (
+			var is_removed_edge :bool = (
 				(current == start_id and neighbor == target_id)
 				or
 				(current == target_id and neighbor == start_id)

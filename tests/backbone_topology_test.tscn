@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://bboup7e0eqlhi"]
+
+[ext_resource type="Script" uid="uid://0pgehrjxnyo3" path="res://tests/backbone_topology_test.gd" id="1"]
+
+[node name="BackboneTopologyTest" type="Node" unique_id=107221427]
+script = ExtResource("1")

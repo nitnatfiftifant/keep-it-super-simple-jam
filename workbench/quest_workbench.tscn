@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://o0neu1uaq80o" path="res://workbench/quest_workbench.gd" id="1"]
 [ext_resource type="Theme" uid="uid://cxwm14ws0p50f" path="res://assets/default_theme.tres" id="2"]
 [ext_resource type="Script" uid="uid://bbhfxcqt6fjgm" path="res://workbench/analytics_tab.gd" id="3"]
+[ext_resource type="PackedScene" path="res://workbench/topology_preview.tscn" id="4"]
 
 [node name="QuestWorkbench" type="Control" unique_id=1811466972]
 layout_mode = 3
