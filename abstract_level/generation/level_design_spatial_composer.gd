@@ -45,24 +45,34 @@ static func compose(design: LevelDesignModel, demand: Dictionary, options: Dicti
 
 	var transition_ids: Array = design.transitions.keys()
 	transition_ids.sort()
+
 	var adjacency: Dictionary = {}
+
 	for sid: String in design.spaces:
 		adjacency[sid] = []
+
 	for raw_tid: Variant in transition_ids:
 		var tid := str(raw_tid)
 		var tr: Dictionary = design.transitions[tid]
+
 		var a := str(tr.get("from_space_id", ""))
 		var b := str(tr.get("to_space_id", ""))
+
 		if not adjacency.has(a) or not adjacency.has(b) or a == b:
-			_error(result, "Transition %s имеет некорректные концы." % tid)
+			_error(
+				result,
+				"Transition %s имеет некорректные концы." % tid
+			)
 			continue
-		if str(tr.get("directionality", "bidirectional")) != "bidirectional":
-			_error(result, "Односторонний Transition %s пока не поддерживается физическим строителем." % tid)
-			continue
+
+		# Physical adjacency is independent of traversal direction.
+		# Directionality remains in LevelDesignModel and gameplay logic.
 		adjacency[a].append(tid)
 		adjacency[b].append(tid)
+
 	if not result.issues.is_empty():
 		return result
+
 
 	var room_sizes: Dictionary = {}
 	for sid: String in design.spaces:
