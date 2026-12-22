@@ -164,8 +164,26 @@ static func build(quest_model: Variant, options: Dictionary = {}) -> Dictionary:
 		var reverse_key := _edge_key(to_location_id, from_location_id)
 		var reverse_edge: Dictionary = directed_edges.get(reverse_key, {})
 
+		# Keep the transition oriented like the original Quest connection
+		# that actually declares the gate.
+		# This matters because gate validation checks quest_connection
+		# against the directed QuestModel connection.
 		var gate_id := str(edge.get("gate_id", ""))
+		var edge_gate_id := str(edge.get("gate_id", ""))
 		var reverse_gate_id := str(reverse_edge.get("gate_id", ""))
+
+		if edge_gate_id.is_empty() and not reverse_gate_id.is_empty():
+			var previous_edge: Dictionary = edge
+			edge = reverse_edge
+			reverse_edge = previous_edge
+
+			var previous_from := from_location_id
+			from_location_id = to_location_id
+			to_location_id = previous_from
+
+			key = _edge_key(from_location_id, to_location_id)
+			reverse_key = _edge_key(to_location_id, from_location_id)
+
 
 		# Physical topology is bidirectional whenever the reverse link exists.
 		# Gate metadata may be declared on only one side of the Quest connection.
