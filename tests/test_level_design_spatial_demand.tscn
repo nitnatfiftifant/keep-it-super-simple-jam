@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://dd8ejo0f6vc4d"]
+
+[ext_resource type="Script" uid="uid://dbrk3rvvmj3pu" path="res://tests/test_level_design_spatial_demand.gd" id="1_8s6ks"]
+
+[node name="test_level_design_spatial_demand" type="Node" unique_id=2006145871]
+script = ExtResource("1_8s6ks")
