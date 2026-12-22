@@ -43,7 +43,8 @@ func build(data: Dictionary) -> bool:
 		for opening: Dictionary in data.get("floor_openings", []):
 			if str(opening.get("floor_id", "")) == str(space["floor_id"]) and _opening_inside_space(opening, center, size):
 				openings.append(opening)
-		_build_space(str(space["space_id"]), origin, dimensions, str(space.get("open_side", "")), floor_thickness, wall_height, openings)
+		var space_wall_height := _wall_height_for_floor(elevation, floors)
+		_build_space(str(space["space_id"]), origin, dimensions, str(space.get("open_side", "")), floor_thickness, space_wall_height, openings)
 		space_nodes[str(space["space_id"])] = origin
 	for transition: Dictionary in data.get("vertical_transitions", []):
 		_build_stairs(transition)
@@ -52,6 +53,15 @@ func build(data: Dictionary) -> bool:
 	print("[MULTILEVEL] Blockout построен: %d spaces, %d vertical transitions." % [space_nodes.size(), stair_nodes.size()])
 	return true
 
+func _wall_height_for_floor(elevation: float, floors: Dictionary) -> float:
+	var next_elevation := INF
+	for floor: Dictionary in floors.values():
+		var candidate := float(floor.get("elevation", 0.0))
+		if candidate > elevation + 0.1:
+			next_elevation = minf(next_elevation, candidate)
+	if is_finite(next_elevation):
+		return maxf(2.4, next_elevation - elevation - floor_thickness)
+	return wall_height
 
 func _opening_inside_space(opening: Dictionary, center: Array, size: Array) -> bool:
 	var opening_center: Array = opening.get("center_xz", [])
@@ -65,23 +75,44 @@ func _build_space(id: String, origin: Vector3, size: Vector2, open_side: String,
 	root.name = "Space_" + id
 	add_child(root)
 	_build_floor_slab(root, origin, size, thickness, openings)
+	for opening: Dictionary in openings:
+		if str(opening.get("opening_id", "")) == "atrium_void":
+			_build_atrium_guardrail(root, origin.y, opening)
 	var wall_y := origin.y + height * 0.5
 	var half_x := size.x * 0.5
 	var half_z := size.y * 0.5
+	var wall_color := Color(0.38, 0.41, 0.42)
 	if open_side != "north":
-		_add_box(root, "Wall_N", Vector3(origin.x, wall_y, origin.z - half_z), Vector3(size.x, height, wall_thickness), Color(0.38, 0.41, 0.42))
+		_add_box(root, "Wall_N", Vector3(origin.x, wall_y, origin.z - half_z), Vector3(size.x, height, wall_thickness), wall_color)
 	if open_side != "south":
-		_add_box(root, "Wall_S", Vector3(origin.x, wall_y, origin.z + half_z), Vector3(size.x, height, wall_thickness), Color(0.38, 0.41, 0.42))
+		_add_box(root, "Wall_S", Vector3(origin.x, wall_y, origin.z + half_z), Vector3(size.x, height, wall_thickness), wall_color)
 	if open_side != "west":
-		_add_box(root, "Wall_W", Vector3(origin.x - half_x, wall_y, origin.z), Vector3(wall_thickness, height, size.y), Color(0.38, 0.41, 0.42))
+		_add_box(root, "Wall_W", Vector3(origin.x - half_x, wall_y, origin.z), Vector3(wall_thickness, height, size.y), wall_color)
 	if open_side != "east":
-		_add_box(root, "Wall_E", Vector3(origin.x + half_x, wall_y, origin.z), Vector3(wall_thickness, height, size.y), Color(0.38, 0.41, 0.42))
+		_add_box(root, "Wall_E", Vector3(origin.x + half_x, wall_y, origin.z), Vector3(wall_thickness, height, size.y), wall_color)
 	var label := Label3D.new()
 	label.text = id
 	label.position = origin + Vector3(0, 0.15, 0)
 	label.font_size = 32
 	label.modulate = Color(0.85, 0.9, 0.9)
 	root.add_child(label)
+
+func _build_atrium_guardrail(parent: Node3D, floor_y: float, opening: Dictionary) -> void:
+	var center: Array = opening["center_xz"]
+	var size: Array = opening["size"]
+	var cx := float(center[0])
+	var cz := float(center[1])
+	var hx := float(size[0]) * 0.5
+	var hz := float(size[1]) * 0.5
+	var rail_y := floor_y + 1.0
+	var rail_color := Color(0.20, 0.26, 0.28)
+	_add_beam(parent, "AtriumRail_N", Vector3(cx - hx, rail_y, cz - hz), Vector3(cx + hx, rail_y, cz - hz), 0.09, rail_color)
+	_add_beam(parent, "AtriumRail_S", Vector3(cx - hx, rail_y, cz + hz), Vector3(cx + hx, rail_y, cz + hz), 0.09, rail_color)
+	_add_beam(parent, "AtriumRail_W", Vector3(cx - hx, rail_y, cz - hz), Vector3(cx - hx, rail_y, cz + hz), 0.09, rail_color)
+	_add_beam(parent, "AtriumRail_E", Vector3(cx + hx, rail_y, cz - hz), Vector3(cx + hx, rail_y, cz + hz), 0.09, rail_color)
+	for x_sign in [-1.0, 1.0]:
+		for z_sign in [-1.0, 1.0]:
+			_add_box(parent, "AtriumRailPost_%s_%s" % [str(x_sign), str(z_sign)], Vector3(cx + hx * x_sign, floor_y + 0.5, cz + hz * z_sign), Vector3(0.12, 1.0, 0.12), rail_color)
 
 func _build_stairs(data: Dictionary) -> void:
 	var id := str(data["transition_id"])
@@ -103,8 +134,8 @@ func _build_stairs(data: Dictionary) -> void:
 	add_child(root)
 	for i in range(count):
 		var t := (float(i) + 0.5) / float(count)
-		var p := a + delta * t
-		var step_size := Vector3(width, maxf(0.12, absf(rise) * 0.92), tread + 0.08)
+		var p := a.lerp(b, t)
+		var step_size := Vector3(width, maxf(0.12, absf(rise)), tread + 0.035)
 		var step := _add_box(root, "Step_%02d" % i, p, step_size, Color(0.43, 0.46, 0.47))
 		step.look_at(step.global_position + direction, Vector3.UP)
 	stair_nodes[id] = root
@@ -113,15 +144,6 @@ func _build_stairs(data: Dictionary) -> void:
 		var rail_start := a + side * rail_offset + Vector3(0, 0.95, 0)
 		var rail_end := b + side * rail_offset + Vector3(0, 0.95, 0)
 		_add_beam(root, "Rail_%s" % str(sign_value), rail_start, rail_end, 0.08, Color(0.22, 0.27, 0.29))
-	# A visible shaft frame makes the upper-floor opening explicit; the floor itself is authored around it.
-	var shaft := MeshInstance3D.new()
-	shaft.name = "ShaftGuide"
-	var shaft_mesh := BoxMesh.new()
-	shaft_mesh.size = Vector3(width + 0.35, absf(delta.y), 0.35)
-	shaft.mesh = shaft_mesh
-	shaft.position = (a + b) * 0.5
-	shaft.material_override = _material(Color(0.18, 0.22, 0.24, 0.28), true)
-	root.add_child(shaft)
 
 func _build_floor_slab(parent: Node3D, origin: Vector3, size: Vector2, thickness: float, openings: Array[Dictionary]) -> void:
 	var min_x := origin.x - size.x * 0.5
@@ -131,20 +153,50 @@ func _build_floor_slab(parent: Node3D, origin: Vector3, size: Vector2, thickness
 	if openings.is_empty():
 		_add_box(parent, "Floor", Vector3(origin.x, origin.y - thickness * 0.5, origin.z), Vector3(size.x, thickness, size.y), Color(0.25, 0.28, 0.29))
 		return
-	# v0.2 supports one rectangular opening per floor-space footprint.
-	var opening: Dictionary = openings[0]
-	var center: Array = opening["center_xz"]
-	var opening_size: Array = opening["size"]
-	var hole_min_x := maxf(min_x, float(center[0]) - float(opening_size[0]) * 0.5)
-	var hole_max_x := minf(max_x, float(center[0]) + float(opening_size[0]) * 0.5)
-	var hole_min_z := maxf(min_z, float(center[1]) - float(opening_size[1]) * 0.5)
-	var hole_max_z := minf(max_z, float(center[1]) + float(opening_size[1]) * 0.5)
+	# Split the slab into rectangular cells using every opening boundary. This supports
+	# a large atrium void and a separate stairwell opening on the same floor.
+	var x_cuts: Array[float] = [min_x, max_x]
+	var z_cuts: Array[float] = [min_z, max_z]
+	for opening: Dictionary in openings:
+		var center: Array = opening["center_xz"]
+		var opening_size: Array = opening["size"]
+		_insert_sorted_unique(x_cuts, clampf(float(center[0]) - float(opening_size[0]) * 0.5, min_x, max_x))
+		_insert_sorted_unique(x_cuts, clampf(float(center[0]) + float(opening_size[0]) * 0.5, min_x, max_x))
+		_insert_sorted_unique(z_cuts, clampf(float(center[1]) - float(opening_size[1]) * 0.5, min_z, max_z))
+		_insert_sorted_unique(z_cuts, clampf(float(center[1]) + float(opening_size[1]) * 0.5, min_z, max_z))
+	x_cuts.sort()
+	z_cuts.sort()
 	var floor_y := origin.y - thickness * 0.5
-	var slab_color := Color(0.25, 0.28, 0.29)
-	_add_floor_rect(parent, "Floor_West", min_x, hole_min_x, min_z, max_z, floor_y, thickness, slab_color)
-	_add_floor_rect(parent, "Floor_East", hole_max_x, max_x, min_z, max_z, floor_y, thickness, slab_color)
-	_add_floor_rect(parent, "Floor_North", hole_min_x, hole_max_x, min_z, hole_min_z, floor_y, thickness, slab_color)
-	_add_floor_rect(parent, "Floor_South", hole_min_x, hole_max_x, hole_max_z, max_z, floor_y, thickness, slab_color)
+	var cell_index := 0
+	for xi in range(x_cuts.size() - 1):
+		for zi in range(z_cuts.size() - 1):
+			var cell_min_x := x_cuts[xi]
+			var cell_max_x := x_cuts[xi + 1]
+			var cell_min_z := z_cuts[zi]
+			var cell_max_z := z_cuts[zi + 1]
+			if cell_max_x - cell_min_x <= 0.05 or cell_max_z - cell_min_z <= 0.05:
+				continue
+			var midpoint := Vector2((cell_min_x + cell_max_x) * 0.5, (cell_min_z + cell_max_z) * 0.5)
+			var inside_opening := false
+			for opening: Dictionary in openings:
+				if _point_inside_opening(midpoint, opening):
+					inside_opening = true
+					break
+			if inside_opening:
+				continue
+			_add_floor_rect(parent, "Floor_Cell_%02d" % cell_index, cell_min_x, cell_max_x, cell_min_z, cell_max_z, floor_y, thickness, Color(0.25, 0.28, 0.29))
+			cell_index += 1
+
+func _insert_sorted_unique(values: Array[float], value: float) -> void:
+	for existing in values:
+		if absf(existing - value) < 0.01:
+			return
+	values.append(value)
+
+func _point_inside_opening(point: Vector2, opening: Dictionary) -> bool:
+	var center: Array = opening["center_xz"]
+	var size: Array = opening["size"]
+	return absf(point.x - float(center[0])) < float(size[0]) * 0.5 and absf(point.y - float(center[1])) < float(size[1]) * 0.5
 
 func _add_floor_rect(parent: Node3D, node_name: String, min_x: float, max_x: float, min_z: float, max_z: float, floor_y: float, thickness: float, color: Color) -> void:
 	var width := max_x - min_x
@@ -199,10 +251,7 @@ func _build_lighting() -> void:
 	sun.light_energy = 0.75
 	add_child(sun)
 
-
 func _build_camera(data: Dictionary) -> void:
-	# The prototype scene is also intended to run directly with F6, so it owns
-	# a framing camera instead of relying on an editor or project camera.
 	var min_x := INF
 	var max_x := -INF
 	var min_z := INF
@@ -223,14 +272,14 @@ func _build_camera(data: Dictionary) -> void:
 		max_z = maxf(max_z, float(center[1]) + half_z)
 		var elevation := float(floors.get(str(space.get("floor_id", "")), 0.0))
 		min_y = minf(min_y, elevation - floor_thickness)
-		max_y = maxf(max_y, elevation + wall_height)
+		max_y = maxf(max_y, elevation + wall_height + 0.8)
 	if not is_finite(min_x) or not is_finite(min_y):
 		push_warning("[MULTILEVEL] Не удалось вычислить границы для камеры.")
 		return
 	var target := Vector3((min_x + max_x) * 0.5, (min_y + max_y) * 0.5, (min_z + max_z) * 0.5)
 	var span := maxf(max_x - min_x, max_z - min_z)
 	span = maxf(span, max_y - min_y)
-	var distance := maxf(18.0, span * 1.65)
+	var distance := maxf(18.0, span * 1.55)
 	var camera := Camera3D.new()
 	camera.name = "BlockoutCamera"
 	camera.current = true
@@ -241,13 +290,10 @@ func _build_camera(data: Dictionary) -> void:
 	camera.global_position = target + Vector3(distance * 0.82, distance * 0.68, distance * 0.95)
 	camera.look_at(target, Vector3.UP)
 
-func _material(color: Color, transparent := false) -> StandardMaterial3D:
+func _material(color: Color) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
 	material.roughness = 0.9
-	if transparent:
-		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	return material
 
 func _v3(value: Array) -> Vector3:
