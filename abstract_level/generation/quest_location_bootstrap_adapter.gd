@@ -217,20 +217,31 @@ static func build(quest_model: Variant, options: Dictionary = {}) -> Dictionary:
 			"id": transition_id,
 			"from_space_id": from_space_id,
 			"to_space_id": to_space_id,
-			"directionality": "bidirectional",
-			"geometry_mode": "connector",
+
+			# Обратная связь существует в QuestModel?
+			"directionality": (
+				"bidirectional" if bidirectional else "one_way"
+			),
+
+			# Bootstrap не знает реальную архитектуру перехода.
+			# Используем коридор-соединитель как временную геометрию.
+			"kind": "corridor",
+			"route_roles": route_roles,
+
 			"quest_connection": {
 				"from_location_id": from_location_id,
 				"to_location_id": to_location_id
 			},
-			"target_properties": {
-				"spatial_demand": {
-					"geometry_mode": "connector",
-					"min_width_m": 1.2,
-					"preferred_width_m": 2.0,
-					"min_connector_length_m": 2.0,
-					"preferred_connector_length_m": 3.0
-				}
+
+			# SpatialDemand читает spatial_demand непосредственно
+			# из Transition, а не из target_properties.
+			"spatial_demand": {
+				"geometry_mode": "connector",
+				"min_width_m": 1.2,
+				"preferred_width_m": 2.0,
+				"min_clear_height_m": 2.4,
+				"min_connector_length_m": 2.0,
+				"preferred_connector_length_m": 3.0
 			}
 		}
 
@@ -250,7 +261,7 @@ static func build(quest_model: Variant, options: Dictionary = {}) -> Dictionary:
 	design.source_issues.append({
 		"severity": "WARNING",
 		"code": "QUEST_TOPOLOGY_MACRO_BOOTSTRAP",
-		"message": "LevelDesignModel временно выведен из QuestModel: одна макро-зона на Quest Location. Горизонтальные связи показаны дверными проёмами между соприкасающимися макро-зонами (shared_wall), а не реконструкцией реальных коридоров. Это топологический preview, не утверждение, что каждая Quest Location является отдельной физической комнатой. В исходном QuestModel нет данных о планировке, этажах, высотах и внутренних делениях пространств."
+		"message": "LevelDesignModel временно выведен из QuestModel: одна макро-зона на Quest Location. Горизонтальные связи представлены отдельными connector-переходами. Это топологический preview, а не реконструкция реальных коридоров или архитектурного плана. В исходном QuestModel нет данных о планировке, этажах, высотах и внутренних делениях пространств."
 	})
 
 	if design.transitions.is_empty():
