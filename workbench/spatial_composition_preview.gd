@@ -2,6 +2,8 @@ extends VBoxContainer
 
 const GeneratorScript = preload("res://abstract_level/generation/backbone_topology_generator.gd")
 const ConverterScript = preload("res://abstract_level/generation/backbone_topology_to_spatial_composition.gd")
+const RefinerScript = preload("res://gameplay/spatial_composition_layout_refiner.gd")
+const AnalyzerScript = preload("res://gameplay/spatial_composition_analyzer.gd")
 const ValidatorScript = preload("res://gameplay/spatial_composition_validator.gd")
 
 @onready var _seed_spin: SpinBox = %SeedSpinBox
@@ -25,6 +27,12 @@ func _generate() -> void:
 	var branch_count := int(_branch_spin.value)
 	var topology: Dictionary = GeneratorScript.generate(seed_value, branch_count)
 	var composition: SpatialCompositionModel = ConverterScript.convert(topology)
+
+	# Keep diagnostics separate from structural validation. The refiner changes
+	# only the spatial composition, never the source topology or its semantics.
+	var before_report: Dictionary = AnalyzerScript.analyze(composition)
+	var refinement_report: Dictionary = RefinerScript.refine(composition, topology)
+	var after_report: Dictionary = AnalyzerScript.analyze(composition)
 	var issues: Array = ValidatorScript.validate(composition, true)
 	_canvas.call("set_composition", composition)
 
@@ -42,11 +50,35 @@ func _generate() -> void:
 		composition.ports.size(),
 		composition.landmarks.size()
 	]
-	if valid:
-		_issues_label.text = "Топология преобразована. Геометрия регионов схематическая; физическая проходимость пока не проверяется."
-	else:
-		var messages: Array[String] = []
+
+	var overlap_before := int(before_report.get("overlap_count", -1))
+	var overlap_after := int(after_report.get("overlap_count", -1))
+	var obstructed_after := int(after_report.get("obstructed_connector_count", -1))
+	var failed_routes := int(refinement_report.get("failed_routes", -1))
+	var routed_routes := int(refinement_report.get("routed_connectors", -1))
+	var expected_routes := composition.connectors.size()
+	var diagnostics_ok := (
+		overlap_after == 0
+		and obstructed_after == 0
+		and failed_routes == 0
+		and routed_routes == expected_routes
+	)
+
+	var summary := "Геометрия: пересечения %d → %d; заблокированные связи %d; маршруты %d/%d; смещено регионов %d." % [
+		overlap_before,
+		overlap_after,
+		obstructed_after,
+		routed_routes,
+		expected_routes,
+		int(refinement_report.get("moved_regions", 0))
+	]
+	if valid and diagnostics_ok:
+		_issues_label.text = summary + " Структурная проверка пройдена."
+	elif not valid:
+		var messages: Array[String] = [summary]
 		for issue_value: Variant in issues:
 			if typeof(issue_value) == TYPE_DICTIONARY:
 				messages.append("%s: %s" % [str(issue_value.get("code", "ERROR")), str(issue_value.get("message", ""))])
 		_issues_label.text = "\n".join(messages)
+	else:
+		_issues_label.text = summary + " ВНИМАНИЕ: пространственная диагностика обнаружила проблемы."

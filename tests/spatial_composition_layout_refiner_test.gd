@@ -15,6 +15,7 @@ func _run_test() -> void:
 	var failed_routes := 0
 	var obstructed_routes := 0
 	var route_count := 0
+	var routed_count := 0
 	var moved_total := 0
 	var failed_compositions := 0
 
@@ -31,23 +32,32 @@ func _run_test() -> void:
 			continue
 		overlap_after += int(report.get("remaining_overlaps", 0))
 		failed_routes += int(report.get("failed_routes", 0))
+		routed_count += int(report.get("routed_connectors", 0))
 		obstructed_routes += _count_obstructed_connectors(model)
 		route_count += model.connectors.size()
 		moved_total += int(report.get("moved_regions", 0))
 
 	print("[INFO] 100 композиций: пересечений до=", overlap_before, ", после=", overlap_after)
-	print("[INFO] Маршрутов=", route_count, ", не удалось построить=", failed_routes, ", всё ещё заблокировано=", obstructed_routes)
+	print("[INFO] Маршрутов=", route_count, ", построено=", routed_count, ", не удалось построить=", failed_routes, ", всё ещё заблокировано=", obstructed_routes)
 	print("[INFO] Перемещений регионов (сумма по композициям)=", moved_total)
+
 	if failed_compositions > 0:
 		push_error("Layout refiner не обработал композиций: %d" % failed_compositions)
 		get_tree().quit(1)
 		return
-	if overlap_after > overlap_before:
-		push_error("После refinement количество пересечений выросло.")
+	if overlap_after != 0:
+		push_error("После refinement остались пересечения регионов: %d" % overlap_after)
 		get_tree().quit(1)
 		return
-	if failed_routes > 0:
-		push_warning("Часть маршрутов не удалось построить. Это диагностический результат, не падение теста.")
+	if failed_routes != 0 or routed_count != route_count:
+		push_error("Не все коннекторы получили маршрут: построено %d / %d, ошибок %d." % [routed_count, route_count, failed_routes])
+		get_tree().quit(1)
+		return
+	if obstructed_routes != 0:
+		push_error("После refinement остались заблокированные маршруты: %d" % obstructed_routes)
+		get_tree().quit(1)
+		return
+
 	print("=== SPATIAL COMPOSITION LAYOUT REFINER TEST PASSED ===")
 	get_tree().quit(0)
 
