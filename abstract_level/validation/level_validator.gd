@@ -122,7 +122,7 @@ static func _check_key_reveal_policies(model: LevelModel, reachability: Dictiona
 			if target < 0.0 or target > 1.0:
 				issues.append(_issue("ERROR", "D01_TARGET_INVALID", "Целевая вероятность D01 для пары %s / %s должна быть от 0 до 1." % [key_id, gate_id], [key_id, gate_id]))
 				continue
-			var sample := ReachabilitySolver.estimate_key_order_probability(model, key_id, gate_id, model.seed, 1000)
+			var sample := ReachabilitySolver.estimate_key_order_probability_from_graph(reachability, key_id, gate_id, model.seed, 1000)
 			if str(sample.get("status", "")) != "SAMPLED":
 				issues.append(_issue("WARNING", "D01_PROBABILITY_NOT_MEASURED", "Не удалось получить выборку прохождений для пары %s / %s." % [key_id, gate_id], [key_id, gate_id]))
 			elif float(sample.get("probability", 0.0)) < target:

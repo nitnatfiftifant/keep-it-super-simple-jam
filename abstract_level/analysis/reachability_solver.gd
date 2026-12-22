@@ -104,6 +104,11 @@ static func solve(model: QuestModel, max_states: int = 10000) -> Dictionary:
 
 static func estimate_key_order_probability(model: QuestModel, key_id: String, gate_id: String, seed_value: int, trials: int = 1000, max_states: int = 10000) -> Dictionary:
 	var graph := solve(model, max_states)
+	return estimate_key_order_probability_from_graph(graph, key_id, gate_id, seed_value, trials)
+
+## Estimates D01 order probability from an already enumerated reachability graph.
+## This lets LevelValidator reuse one graph for all probable key/gate pairs.
+static func estimate_key_order_probability_from_graph(graph: Dictionary, key_id: String, gate_id: String, seed_value: int, trials: int = 1000) -> Dictionary:
 	if str(graph.get("status", "")) == "INCONCLUSIVE" or not graph.has("_states"):
 		return {"status": "INCONCLUSIVE", "probability": 0.0, "samples": 0}
 	var states: Array = graph["_states"]
