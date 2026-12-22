@@ -33,6 +33,22 @@ min_value = 2
 max_value = 6
 value = 4
 
+[node name="ProfileLabel" type="Label" parent="Toolbar"]
+layout_mode = 2
+text = "ПРОФИЛЬ"
+
+[node name="ProfileOption" type="OptionButton" parent="Toolbar"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="FieldLabel" type="Label" parent="Toolbar"]
+layout_mode = 2
+text = "ПОЛЕ"
+
+[node name="FieldOption" type="OptionButton" parent="Toolbar"]
+unique_name_in_owner = true
+layout_mode = 2
+
 [node name="GenerateButton" type="Button" parent="Toolbar"]
 unique_name_in_owner = true
 layout_mode = 2

@@ -2,10 +2,16 @@ extends Control
 
 var _model: SpatialCompositionModel
 var _draw_max_y := 0.0
+var _field_mode := "role"
 
 
 func set_composition(model: SpatialCompositionModel) -> void:
 	_model = model
+	queue_redraw()
+
+
+func set_field_mode(mode: String) -> void:
+	_field_mode = mode
 	queue_redraw()
 
 
@@ -75,6 +81,9 @@ func _draw_connectors(origin: Vector2, min_point: Vector2, scale_factor: float) 
 
 func _draw_regions(origin: Vector2, min_point: Vector2, scale_factor: float) -> void:
 	var font := get_theme_default_font()
+	var field_values: Dictionary = {}
+	if _model.fields.has(_field_mode):
+		field_values = _model.fields[_field_mode].get("values", {})
 	for region_id: String in _model.regions:
 		var region: Dictionary = _model.regions[region_id]
 		var raw_polygon: Array = region.get("polygon", [])
@@ -83,20 +92,29 @@ func _draw_regions(origin: Vector2, min_point: Vector2, scale_factor: float) -> 
 		var points := PackedVector2Array()
 		for point_value: Variant in raw_polygon:
 			points.append(_to_screen(_to_vector(point_value), origin, min_point, scale_factor))
-		var role := str(region.get("source_role", ""))
-		var fill := Color("#354657")
-		match role:
-			"entry": fill = Color("#315C4B")
-			"exit": fill = Color("#633F46")
-			"landmark": fill = Color("#665334")
-			"optional_area": fill = Color("#514568")
-			"functional_area": fill = Color("#31536B")
+		var fill := _region_role_color(str(region.get("source_role", "")))
+		if _field_mode == "tension" or _field_mode == "openness":
+			var value := clampf(float(field_values.get(region_id, 0.0)), 0.0, 1.0)
+			if _field_mode == "tension":
+				fill = Color("#2878B8").lerp(Color("#D84B45"), value)
+			else:
+				fill = Color("#334155").lerp(Color("#E8C66A"), value)
 		draw_colored_polygon(points, fill)
 		var outline := PackedVector2Array(points)
 		outline.append(points[0])
 		draw_polyline(outline, Color("#B8C6D6"), 1.8, true)
 		var center := _to_screen(_to_vector(region.get("center", [0.0, 0.0])), origin, min_point, scale_factor)
 		draw_string(font, center + Vector2(-55.0, 4.0), str(region.get("source_node_id", region_id)), HORIZONTAL_ALIGNMENT_CENTER, 110.0, 11, Color("#F1F5F9"))
+
+
+func _region_role_color(role: String) -> Color:
+	match role:
+		"entry": return Color("#315C4B")
+		"exit": return Color("#633F46")
+		"landmark": return Color("#665334")
+		"optional_area": return Color("#514568")
+		"functional_area": return Color("#31536B")
+		_: return Color("#354657")
 
 
 func _draw_ports(origin: Vector2, min_point: Vector2, scale_factor: float) -> void:

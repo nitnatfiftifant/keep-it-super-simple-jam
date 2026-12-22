@@ -2,9 +2,8 @@ extends RefCounted
 class_name SpatialCompositionLayoutRefiner
 
 ## Deterministic post-process for SpatialCompositionModel.
-## Separates overlapping regions while preserving the original graph and
-## approximate backbone/branch structure, then routes connectors around
-## unrelated regions on a coarse orthogonal visibility grid.
+## Separates overlapping regions while preserving semantic region dimensions,
+## approximate graph structure, and routes connectors around unrelated regions.
 
 const EPSILON := 0.0001
 const ITERATIONS := 140
@@ -79,8 +78,6 @@ static func _relax_centers(centers: Dictionary, original: Dictionary, radii: Dic
 		for id_value: Variant in ids:
 			forces[str(id_value)] = Vector2.ZERO
 
-		# Pairwise separation. Regions are conservatively represented by circles
-		# whose radii enclose their irregular polygons.
 		for i in range(ids.size()):
 			var a_id := str(ids[i])
 			for j in range(i + 1, ids.size()):
@@ -97,8 +94,6 @@ static func _relax_centers(centers: Dictionary, original: Dictionary, radii: Dic
 				forces[a_id] = force_a - direction * push
 				forces[b_id] = force_b + direction * push
 
-		# Keep connected spaces near their original edge length. This is a soft
-		# spring, not a coordinate lock, so detours remain possible.
 		for edge_value: Variant in edge_pairs:
 			var a_id := str(edge_value[0])
 			var b_id := str(edge_value[1])
@@ -116,8 +111,6 @@ static func _relax_centers(centers: Dictionary, original: Dictionary, radii: Dic
 			forces[a_id] = force_a + force
 			forces[b_id] = force_b - force
 
-		# Mild positional tether prevents the whole layout from drifting while
-		# allowing local rearrangement around collisions.
 		for id_value: Variant in ids:
 			var id := str(id_value)
 			var original_center: Vector2 = original[id]
@@ -221,11 +214,9 @@ static func _route_connector(start: Vector2, finish: Vector2, model: SpatialComp
 		if region_id == from_region_id or region_id == to_region_id:
 			continue
 		obstacles.append(model.regions[region_id].get("polygon", []))
-
 	if _segment_clear(start, finish, obstacles, ROUTE_CLEARANCE + width * 0.25):
 		return [start, finish]
 
-	var all_points: Array[Vector2] = [start, finish]
 	var bounds := Rect2(start, Vector2.ZERO).expand(finish)
 	for polygon_value: Variant in obstacles:
 		for point_value: Variant in polygon_value:
@@ -242,9 +233,6 @@ static func _route_connector(start: Vector2, finish: Vector2, model: SpatialComp
 
 	var start_cell := Vector2i(roundi(start.x / GRID_STEP), roundi(start.y / GRID_STEP))
 	var goal_cell := Vector2i(roundi(finish.x / GRID_STEP), roundi(finish.y / GRID_STEP))
-	# Binary min-heap. The previous implementation scanned the entire OPEN
-	# array on every expansion, making A* approach quadratic time on large
-	# search areas. Duplicate heap entries are cheap; stale entries are skipped.
 	var open_heap: Array = []
 	var came_from: Dictionary = {}
 	var g_score: Dictionary = {start_cell: 0.0}
@@ -402,6 +390,9 @@ static func _polygons_intersect(a: Array, b: Array) -> bool:
 
 
 static func _region_size(region: Dictionary) -> Vector2:
+	var configured_radius: Variant = region.get("geometry_radius", null)
+	if typeof(configured_radius) == TYPE_ARRAY and configured_radius.size() == 2:
+		return Vector2(float(configured_radius[0]), float(configured_radius[1]))
 	var type := str(region.get("region_type", ""))
 	return Vector2(4.4, 3.5) if type == "backbone_region" else Vector2(3.9, 3.1)
 
