@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "start_space_id": "atrium_ground",
+  "wall_height": 3.4,
+  "wall_thickness": 0.22,
+  "floor_thickness": 0.28,
+  "wall_height_by_space": {
+    "atrium_ground": 3.86,
+    "atrium_gallery": 3.4,
+    "east_overlook": 3.4
+  },
+  "spaces": [
+    {"space_id": "atrium_ground", "center": [0.0, 0.0, 0.0], "size": [18.0, 16.0]},
+    {"space_id": "atrium_gallery", "center": [0.0, 4.0, 0.0], "size": [18.0, 16.0]},
+    {"space_id": "east_overlook", "center": [13.0, 4.0, 0.0], "size": [8.0, 16.0]}
+  ],
+  "transitions": [
+    {"transition_id": "gallery_to_overlook", "from_side": "east", "to_side": "west", "from_offset": 0.0, "to_offset": 0.0, "width": 8.0, "height": 2.6}
+  ],
+  "vertical_transitions": [
+    {"transition_id": "main_stair", "start": [-5.2, 0.0, 4.7], "end": [-5.2, 4.0, -4.7], "width": 1.8, "steps": 24}
+  ],
+  "floor_openings": [
+    {"opening_id": "atrium_void", "space_id": "atrium_gallery", "center_xz": [1.0, 0.0], "size": [7.0, 7.0]},
+    {"opening_id": "stairwell_opening", "space_id": "atrium_gallery", "center_xz": [-5.2, 0.0], "size": [2.6, 9.8]}
+  ],
+  "player_spawn": [0.0, 0.0, 0.0],
+  "landmark_positions": {},
+  "anchor_positions": {}
+}

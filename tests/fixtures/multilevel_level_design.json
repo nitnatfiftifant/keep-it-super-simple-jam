@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "level_id": "architectural_atrium_test",
+  "display_name": "Architectural Synthesis Test",
+  "places": [],
+  "subplaces": [],
+  "spaces": [
+    {"id": "atrium_ground", "quest_location_id": "start", "role": "main_hall"},
+    {"id": "atrium_gallery", "quest_location_id": "upper", "role": "gallery"},
+    {"id": "east_overlook", "quest_location_id": "upper", "role": "overlook"}
+  ],
+  "transitions": [
+    {"id": "gallery_to_overlook", "from_space_id": "atrium_gallery", "to_space_id": "east_overlook", "directionality": "bidirectional", "kind": "open_passage"},
+    {"id": "main_stair", "from_space_id": "atrium_ground", "to_space_id": "atrium_gallery", "directionality": "bidirectional", "kind": "stair"}
+  ],
+  "routes": [],
+  "sequences": [],
+  "landmarks": [],
+  "anchors": [],
+  "event_placements": [],
+  "constraints": []
+}
