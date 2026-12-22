@@ -4,15 +4,5 @@
 
 [node name="ProceduralArchitecturalLevel" type="Node3D" unique_id=340760214]
 script = ExtResource("1")
-start_space_id = null
-start_location_id = null
-generate_on_ready = null
-allow_quest_location_bootstrap = null
-spatial_candidate_count = null
-spatial_layout_seed = null
-enable_room_composition = null
-room_composition_variant = null
-auto_build_on_ready = null
 design_path = "res://tests/fixtures/re2r_rpd.json"
 layout_path = "res://tests/fixtures/re2r_rpd.json"
-debug_geometry = null

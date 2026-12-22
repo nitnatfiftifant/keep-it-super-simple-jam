@@ -1230,25 +1230,8 @@ func _build_corridor_connectors(layout: Dictionary) -> void:
 				width * 0.5 + wall_thickness * 0.5
 			)
 
-			var wall_start = (
-				start
-				+ offset
-				+ Vector3(
-					0.0,
-					wall_height * 0.5,
-					0.0
-				)
-			)
-
-			var wall_end = (
-				finish
-				+ offset
-				+ Vector3(
-					0.0,
-					wall_height * 0.5,
-					0.0
-				)
-			)
+			var wall_start = start + offset
+			var wall_end = finish + offset
 
 			_build_connector_wall(
 				root,
