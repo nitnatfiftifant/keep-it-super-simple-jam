@@ -429,7 +429,7 @@ static func _candidate_score(p: Vector2, centers: Dictionary, placed: Dictionary
 
 
 static func _calculate_room_size(demand: Dictionary) -> Vector2:
-	var min_area := maxf(9.0, float(demand.get("min_area_m2", 25.0)))
+	var min_area := float(demand.get("min_area_m2", 25.0))
 	var target_area := float(demand.get("target_area_m2", 45.0))
 	var max_area := float(demand.get("max_area_m2", 85.0))
 
@@ -437,64 +437,94 @@ static func _calculate_room_size(demand: Dictionary) -> Vector2:
 	var min_depth := maxf(MIN_ROOM_SIZE, float(demand.get("min_depth_m", 4.5)))
 	var max_aspect := maxf(1.0, float(demand.get("max_aspect_ratio", 2.5)))
 
+	if min_area <= 0.0 or target_area <= 0.0 or max_area <= 0.0:
+		return Vector2.ZERO
+
 	if min_area > target_area or target_area > max_area:
 		return Vector2.ZERO
 
 	if min_width * min_depth > max_area:
 		return Vector2.ZERO
 
+	# Проверяем несколько площадей: целевую и обе границы.
+	# Это позволяет найти допустимую комнату, даже если target_area
+	# невозможно реализовать при заданных минимальных габаритах.
+	var area_candidates: Array[float] = [
+		target_area,
+		min_area,
+		max_area,
+		min_width * min_depth
+	]
+
 	var candidates: Array[Vector2] = []
 
-	# Candidate A: width-oriented.
-	var a := Vector2(
-		maxf(min_width, sqrt(target_area)),
-		maxf(min_depth, target_area / maxf(min_width, sqrt(target_area)))
-	)
+	for area: float in area_candidates:
+		area = clampf(area, min_area, max_area)
 
-	for _i in range(3):
-		if a.x / a.y > max_aspect:
-			a.y = a.x / max_aspect
-		if a.y / a.x > max_aspect:
-			a.x = a.y / max_aspect
+		# При d = area / w:
+		# w / d <= max_aspect
+		# d / w <= max_aspect
+		var lower_width := maxf(
+			min_width,
+			sqrt(area / max_aspect)
+		)
 
-	if a.x >= min_width and a.y >= min_depth:
-		candidates.append(a)
+		var upper_width := minf(
+			area / min_depth,
+			sqrt(area * max_aspect)
+		)
 
-	# Candidate B: depth-oriented.
-	var b := Vector2(
-		maxf(min_width, target_area / maxf(min_depth, sqrt(target_area))),
-		maxf(min_depth, sqrt(target_area))
-	)
+		if lower_width > upper_width + 0.001:
+			continue
 
-	for _i in range(3):
-		if b.x / b.y > max_aspect:
-			b.y = b.x / max_aspect
-		if b.y / b.x > max_aspect:
-			b.x = b.y / max_aspect
+		var width := clampf(
+			sqrt(area),
+			lower_width,
+			upper_width
+		)
 
-	if b.x >= min_width and b.y >= min_depth:
-		candidates.append(b)
+		var depth := area / width
+		var size := Vector2(width, depth)
 
-	var best := Vector2.ZERO
-	var best_area := INF
+		var actual_area := size.x * size.y
+		var actual_aspect := maxf(
+			size.x / size.y,
+			size.y / size.x
+		)
+
+		if actual_area < min_area - 0.001:
+			continue
+		if actual_area > max_area + 0.001:
+			continue
+		if actual_aspect > max_aspect + 0.001:
+			continue
+		if size.x < min_width - 0.001:
+			continue
+		if size.y < min_depth - 0.001:
+			continue
+
+		candidates.append(size)
+
+	if candidates.is_empty():
+		return Vector2.ZERO
+
+	var best := candidates[0]
+	var best_score := INF
 
 	for candidate: Vector2 in candidates:
-		var area := candidate.x * candidate.y
-		var aspect := maxf(candidate.x / candidate.y, candidate.y / candidate.x)
+		var area_error := absf(candidate.x * candidate.y - target_area)
+		var aspect := maxf(
+			candidate.x / candidate.y,
+			candidate.y / candidate.x
+		)
 
-		if area < min_area or area > max_area:
-			continue
+		var score := area_error + aspect * 0.001
 
-		if aspect > max_aspect + 0.001:
-			continue
-
-		if area < best_area:
+		if score < best_score:
+			best_score = score
 			best = candidate
-			best_area = area
 
 	return best
-
-
 
 static func _error(result: Dictionary, message: String) -> void:
 	result.issues.append(message)
