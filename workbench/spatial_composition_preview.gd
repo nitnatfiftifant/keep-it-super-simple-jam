@@ -18,7 +18,9 @@ func _ready() -> void:
 	%GenerateButton.pressed.connect(_generate)
 	var parent := get_parent()
 	if parent is TabContainer:
-		parent.set_tab_title(get_index(), "Пространство")
+		# TabContainer updates its internal tab list after child initialization.
+		# Defer the title assignment so the new tab is already registered.
+		parent.call_deferred("set_tab_title", get_index(), "Пространство")
 	_generate()
 
 
