@@ -19,6 +19,7 @@ var transition_ports: Dictionary = {}
 var _active_design: LevelDesignModel
 var _active_layout_spaces: Array = []
 var _generated_wall_records: Array[Dictionary] = []
+var last_geometry_audit: Dictionary = {}
 
 func build(quest_model: Variant, design: LevelDesignModel, layout: Dictionary) -> bool:
 	_clear_state()
@@ -80,6 +81,8 @@ func build(quest_model: Variant, design: LevelDesignModel, layout: Dictionary) -
 	_build_placed_entities(quest_model, design, layout)
 	if debug_geometry:
 		_audit_generated_geometry(layout, wall_height, wall_thickness)
+		if not bool(last_geometry_audit.get("valid", false)):
+			return false
 	return true
 
 func open_gate(gate_id: String, lift_height: float = 3.8, duration: float = 0.85) -> void:
@@ -119,6 +122,7 @@ func _clear_state() -> void:
 	space_quest_locations.clear()
 	transition_ports.clear()
 	_generated_wall_records.clear()
+	last_geometry_audit.clear()
 	_active_design = null
 	_active_layout_spaces.clear()
 
@@ -178,11 +182,14 @@ func _add_wall_line(target: Dictionary, axis: String, fixed: float, y_center: fl
 	var solid_ranges: Array[Vector2] = []
 	var sorted_openings: Array = openings.duplicate(true)
 	sorted_openings.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["offset"]) < float(b["offset"]))
+	var world_openings: Array[Vector2] = []
 	var cursor := range_start
 	for opening: Dictionary in sorted_openings:
 		var half_width := float(opening["width"]) * 0.5
 		var opening_start := clampf(local_origin + float(opening["offset"]) - half_width, range_start, range_end)
 		var opening_end := clampf(local_origin + float(opening["offset"]) + half_width, range_start, range_end)
+		if opening_end > opening_start + 0.001:
+			world_openings.append(Vector2(opening_start, opening_end))
 		if opening_start > cursor + 0.02:
 			solid_ranges.append(Vector2(cursor, opening_start))
 		cursor = maxf(cursor, opening_end)
@@ -190,11 +197,15 @@ func _add_wall_line(target: Dictionary, axis: String, fixed: float, y_center: fl
 		solid_ranges.append(Vector2(cursor, range_end))
 	var key := "%s|%.3f|%.3f|%.3f|%.3f" % [axis, fixed, y_center, height, thickness]
 	if not target.has(key):
-		target[key] = {"axis": axis, "fixed": fixed, "y": y_center, "height": height, "thickness": thickness, "ranges": [], "sources": []}
+		target[key] = {"axis": axis, "fixed": fixed, "y": y_center, "height": height, "thickness": thickness, "ranges": [], "openings": [], "sources": []}
 	var line: Dictionary = target[key]
+	var source := {"space_id": space_id, "side": side}
+	line["sources"].append(source)
+	for opening_range: Vector2 in world_openings:
+		line["openings"].append({"range": opening_range, "source": source.duplicate(true)})
 	for solid_range: Vector2 in solid_ranges:
-		line["ranges"].append(solid_range)
-	line["sources"].append({"space_id": space_id, "side": side})
+		line["ranges"].append({"range": solid_range, "source": source.duplicate(true)})
+	line["sources"] = _unique_sources(line["sources"])
 	target[key] = line
 	if debug_geometry:
 		print("[BLOCKOUT][WALL_INPUT] %s/%s axis=%s fixed=%.2f world_range=[%.2f, %.2f] openings=%s solids=%s" % [space_id, side, axis, fixed, range_start, range_end, _format_openings(sorted_openings, local_origin), _format_ranges(solid_ranges)])
@@ -202,16 +213,21 @@ func _add_wall_line(target: Dictionary, axis: String, fixed: float, y_center: fl
 func _build_merged_walls(wall_lines: Dictionary, color: Color) -> void:
 	for line_key: String in wall_lines:
 		var line: Dictionary = wall_lines[line_key]
-		var ranges: Array = line["ranges"]
-		ranges.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x < b.x)
-		var merged: Array[Vector2] = []
-		for current: Vector2 in ranges:
-			if merged.is_empty() or current.x > merged[merged.size() - 1].y + 0.02:
-				merged.append(current)
+		var ranges: Array = line["ranges"].duplicate(true)
+		ranges.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["range"].x < b["range"].x)
+		var merged: Array[Dictionary] = []
+		for entry: Dictionary in ranges:
+			var current: Vector2 = entry["range"]
+			if merged.is_empty() or current.x > merged[merged.size() - 1]["range"].y + 0.02:
+				merged.append({"range": current, "contributions": [entry.duplicate(true)]})
 			else:
-				var previous: Vector2 = merged.pop_back()
-				merged.append(Vector2(previous.x, maxf(previous.y, current.y)))
-		for segment: Vector2 in merged:
+				var previous: Dictionary = merged.pop_back()
+				var previous_range: Vector2 = previous["range"]
+				previous["range"] = Vector2(previous_range.x, maxf(previous_range.y, current.y))
+				previous["contributions"].append(entry.duplicate(true))
+				merged.append(previous)
+		for merged_entry: Dictionary in merged:
+			var segment: Vector2 = merged_entry["range"]
 			var length := segment.y - segment.x
 			if length <= 0.02:
 				continue
@@ -224,13 +240,19 @@ func _build_merged_walls(wall_lines: Dictionary, color: Color) -> void:
 				position = Vector3(float(line["fixed"]), float(line["y"]), (segment.x + segment.y) * 0.5)
 				wall_size = Vector3(float(line["thickness"]), float(line["height"]), length)
 			var wall := _add_static_box("Wall", position, wall_size, color)
+			var actual_sources: Array = []
+			for contribution: Dictionary in merged_entry["contributions"]:
+				actual_sources.append(contribution["source"])
+			actual_sources = _unique_sources(actual_sources)
 			wall.set_meta("wall_axis", str(line["axis"]))
 			wall.set_meta("wall_line_key", line_key)
 			wall.set_meta("wall_segment", segment)
-			wall.set_meta("wall_sources", line["sources"].duplicate(true))
-			_generated_wall_records.append({"node": wall, "position": position, "size": wall_size, "line_key": line_key, "segment": segment})
+			wall.set_meta("wall_sources", actual_sources.duplicate(true))
+			wall.set_meta("wall_contributions", merged_entry["contributions"].duplicate(true))
+			wall.set_meta("wall_openings", line["openings"].duplicate(true))
+			_generated_wall_records.append({"node": wall, "position": position, "size": wall_size, "line_key": line_key, "segment": segment, "contributions": merged_entry["contributions"].duplicate(true), "openings": line["openings"].duplicate(true)})
 			if debug_geometry:
-				print("[BLOCKOUT][WALL_BUILT] key=%s range=[%.2f, %.2f] center=%s size=%s sources=%s" % [line_key, segment.x, segment.y, _v3(position), _v3(wall_size), str(line["sources"])])
+				print("[BLOCKOUT][WALL_BUILT] key=%s range=[%.2f, %.2f] center=%s size=%s sources=%s contributions=%d" % [line_key, segment.x, segment.y, _v3(position), _v3(wall_size), str(actual_sources), merged_entry["contributions"].size()])
 
 func _build_space_area(space_id: String, center: Vector3, size: Vector2) -> void:
 	var area := Area3D.new()
@@ -278,6 +300,11 @@ func _build_gate(gate_id: String, transition: Dictionary, entry: Dictionary, wal
 	body.add_child(visual)
 	body.set_meta("is_open", false)
 	body.set_meta("transition_id", str(transition.get("transition_id", "")))
+	body.set_meta("expected_size", door_size)
+	body.set_meta("expected_position", body.position)
+	body.set_meta("port_position", port)
+	body.set_meta("opening_width", width)
+	body.set_meta("opening_side", side)
 	add_child(body)
 	gate_bodies[gate_id] = body
 	if debug_geometry:
@@ -438,23 +465,142 @@ func _print_wall_line_summary(wall_lines: Dictionary) -> void:
 	print("[BLOCKOUT][WALL_LINES] unique_lines=%d" % wall_lines.size())
 
 func _audit_generated_geometry(layout: Dictionary, wall_height: float, wall_thickness: float) -> void:
-	var errors := 0
+	var errors: Array[String] = []
+	var warnings: Array[String] = []
+	var checked_collisions := 0
+	var checked_visuals := 0
+	var checked_contributions := 0
+	var checked_openings := 0
 	print("[BLOCKOUT][AUDIT] generated_wall_segments=%d" % _generated_wall_records.size())
-	for record: Dictionary in _generated_wall_records:
-		var position: Vector3 = record["position"]
-		var size: Vector3 = record["size"]
-		if size.x <= 0.02 or size.y <= 0.02 or size.z <= 0.02:
-			errors += 1
-			push_error("[BLOCKOUT][AUDIT][INVALID_WALL_SIZE] %s size=%s" % [str(record["line_key"]), _v3(size)])
-		if absf(size.y - wall_height) > 0.01:
-			errors += 1
-			push_error("[BLOCKOUT][AUDIT][WALL_HEIGHT_MISMATCH] %s expected=%.2f actual=%.2f" % [str(record["line_key"]), wall_height, size.y])
-		var node: StaticBody3D = record["node"]
-		if not is_instance_valid(node) or not (node.get_node_or_null("CollisionShape3D") is CollisionShape3D):
-			errors += 1
-			push_error("[BLOCKOUT][AUDIT][WALL_COLLISION_MISSING] %s" % str(record["line_key"]))
-	print("[BLOCKOUT][AUDIT] result=%s errors=%d" % ["PASS" if errors == 0 else "FAIL", errors])
+	for index in range(_generated_wall_records.size()):
+		var record: Dictionary = _generated_wall_records[index]
+		var node: Variant = record.get("node", null)
+		var wall_label := "wall#%d[%s]" % [index, str(record.get("line_key", "?"))]
+		var expected_position: Vector3 = record["position"]
+		var expected_size: Vector3 = record["size"]
+		var expected_segment: Vector2 = record["segment"]
+		if not is_instance_valid(node):
+			_add_audit_error(errors, "WALL_NODE_INVALID", wall_label, "StaticBody3D reference is invalid.")
+			continue
+		if not node is StaticBody3D:
+			_add_audit_error(errors, "WALL_NODE_TYPE", wall_label, "Expected StaticBody3D, got %s." % node.get_class())
+			continue
+		if not node.is_inside_tree():
+			_add_audit_error(errors, "WALL_NOT_IN_TREE", wall_label, "Wall is not inside the scene tree after build.")
+		var position: Vector3 = node.position
+		if position.distance_to(expected_position) > 0.001:
+			_add_audit_error(errors, "WALL_POSITION_MISMATCH", wall_label, "expected=%s actual=%s" % [_v3(expected_position), _v3(position)])
+		var collision: CollisionShape3D = null
+		var visual: MeshInstance3D = null
+		for child in node.get_children():
+			if child is CollisionShape3D:
+				collision = child
+			elif child is MeshInstance3D:
+				visual = child
+		if collision == null:
+			_add_audit_error(errors, "WALL_COLLISION_MISSING", wall_label, "No direct CollisionShape3D child found.")
+		else:
+			checked_collisions += 1
+			if not collision.shape is BoxShape3D:
+				_add_audit_error(errors, "WALL_COLLISION_SHAPE_TYPE", wall_label, "Expected BoxShape3D collision, got %s." % (collision.shape.get_class() if collision.shape != null else "null"))
+			else:
+				var collision_size: Vector3 = (collision.shape as BoxShape3D).size
+				if collision_size.distance_to(expected_size) > 0.001:
+					_add_audit_error(errors, "WALL_COLLISION_SIZE_MISMATCH", wall_label, "expected=%s actual=%s" % [_v3(expected_size), _v3(collision_size)])
+				if collision.position.length() > 0.001 or collision.rotation.length() > 0.001:
+					_add_audit_error(errors, "WALL_COLLISION_TRANSFORM", wall_label, "CollisionShape3D local transform is not identity: pos=%s rot=%s" % [_v3(collision.position), _v3(collision.rotation)])
+		if visual == null:
+			_add_audit_error(errors, "WALL_VISUAL_MISSING", wall_label, "No direct MeshInstance3D child found.")
+		else:
+			checked_visuals += 1
+			if not visual.mesh is BoxMesh:
+				_add_audit_error(errors, "WALL_VISUAL_MESH_TYPE", wall_label, "Expected BoxMesh visual.")
+			else:
+				var mesh_size: Vector3 = (visual.mesh as BoxMesh).size
+				if mesh_size.distance_to(expected_size) > 0.001:
+					_add_audit_error(errors, "WALL_VISUAL_SIZE_MISMATCH", wall_label, "expected=%s actual=%s" % [_v3(expected_size), _v3(mesh_size)])
+				if visual.position.length() > 0.001 or visual.rotation.length() > 0.001:
+					_add_audit_error(errors, "WALL_VISUAL_TRANSFORM", wall_label, "MeshInstance3D local transform is not identity.")
+		if expected_size.x <= 0.02 or expected_size.y <= 0.02 or expected_size.z <= 0.02:
+			_add_audit_error(errors, "WALL_INVALID_SIZE", wall_label, "size=%s" % _v3(expected_size))
+		if absf(expected_size.y - wall_height) > 0.01:
+			_add_audit_error(errors, "WALL_HEIGHT_MISMATCH", wall_label, "expected=%.3f actual=%.3f" % [wall_height, expected_size.y])
+		var axis := "x" if expected_size.x >= expected_size.z else "z"
+		if axis == "x" and absf(expected_size.z - wall_thickness) > 0.01:
+			_add_audit_error(errors, "WALL_THICKNESS_MISMATCH", wall_label, "axis=x expected thickness=%.3f actual=%.3f" % [wall_thickness, expected_size.z])
+		elif axis == "z" and absf(expected_size.x - wall_thickness) > 0.01:
+			_add_audit_error(errors, "WALL_THICKNESS_MISMATCH", wall_label, "axis=z expected thickness=%.3f actual=%.3f" % [wall_thickness, expected_size.x])
+		var contributions: Array = record.get("contributions", [])
+		for contribution: Dictionary in contributions:
+			checked_contributions += 1
+			var source_range: Vector2 = contribution.get("range", Vector2.ZERO)
+			if source_range.x < expected_segment.x - 0.001 or source_range.y > expected_segment.y + 0.001:
+				_add_audit_error(errors, "WALL_SOURCE_RANGE_NOT_COVERED", wall_label, "source=%s/%s range=[%.3f, %.3f] merged=[%.3f, %.3f]" % [str(contribution.get("source", {}).get("space_id", "?")), str(contribution.get("source", {}).get("side", "?")), source_range.x, source_range.y, expected_segment.x, expected_segment.y])
+		for opening_entry: Dictionary in record.get("openings", []):
+			checked_openings += 1
+			var opening_range: Vector2 = opening_entry.get("range", Vector2.ZERO)
+			var overlap := minf(expected_segment.y, opening_range.y) - maxf(expected_segment.x, opening_range.x)
+			if overlap > 0.02:
+				var source: Dictionary = opening_entry.get("source", {})
+				_add_audit_error(errors, "WALL_COVERS_OPENING", wall_label, "opening from %s/%s range=[%.3f, %.3f] overlaps wall by %.3f m; wall=[%.3f, %.3f]" % [str(source.get("space_id", "?")), str(source.get("side", "?")), opening_range.x, opening_range.y, overlap, expected_segment.x, expected_segment.y])
+	var checked_gates := 0
+	for gate_id: String in gate_bodies:
+		var gate: Variant = gate_bodies[gate_id]
+		var gate_label := "gate[%s]" % gate_id
+		if not is_instance_valid(gate) or not gate is StaticBody3D:
+			_add_audit_error(errors, "GATE_NODE_INVALID", gate_label, "Gate StaticBody3D reference is invalid.")
+			continue
+		checked_gates += 1
+		var gate_collision: CollisionShape3D = null
+		var gate_visual: MeshInstance3D = null
+		for child in gate.get_children():
+			if child is CollisionShape3D:
+				gate_collision = child
+			elif child is MeshInstance3D:
+				gate_visual = child
+		var expected_gate_size: Vector3 = gate.get_meta("expected_size", Vector3.ZERO)
+		var expected_gate_position: Vector3 = gate.get_meta("expected_position", Vector3.ZERO)
+		if gate.position.distance_to(expected_gate_position) > 0.001:
+			_add_audit_error(errors, "GATE_POSITION_MISMATCH", gate_label, "expected=%s actual=%s" % [_v3(expected_gate_position), _v3(gate.position)])
+		if gate_collision == null or not gate_collision.shape is BoxShape3D:
+			_add_audit_error(errors, "GATE_COLLISION_INVALID", gate_label, "Gate has no BoxShape3D collision.")
+		else:
+			var actual_gate_size: Vector3 = (gate_collision.shape as BoxShape3D).size
+			if actual_gate_size.distance_to(expected_gate_size) > 0.001:
+				_add_audit_error(errors, "GATE_COLLISION_SIZE_MISMATCH", gate_label, "expected=%s actual=%s" % [_v3(expected_gate_size), _v3(actual_gate_size)])
+		if gate_visual == null or not gate_visual.mesh is BoxMesh:
+			_add_audit_error(errors, "GATE_VISUAL_INVALID", gate_label, "Gate has no BoxMesh visual.")
+		else:
+			var actual_gate_mesh_size: Vector3 = (gate_visual.mesh as BoxMesh).size
+			if actual_gate_mesh_size.distance_to(expected_gate_size) > 0.001:
+				_add_audit_error(errors, "GATE_VISUAL_SIZE_MISMATCH", gate_label, "expected=%s actual=%s" % [_v3(expected_gate_size), _v3(actual_gate_mesh_size)])
+		var gate_width := float(gate.get_meta("opening_width", 0.0))
+		var gate_side := str(gate.get_meta("opening_side", ""))
+		var measured_width := expected_gate_size.z if gate_side in ["east", "west"] else expected_gate_size.x
+		if absf(measured_width - gate_width) > 0.001:
+			_add_audit_error(errors, "GATE_OPENING_WIDTH_MISMATCH", gate_label, "opening=%.3f gate_width=%.3f" % [gate_width, measured_width])
+	var result := "PASS" if errors.is_empty() else "FAIL"
+	last_geometry_audit = {"valid": errors.is_empty(), "error_count": errors.size(), "warning_count": warnings.size(), "errors": errors.duplicate(), "warnings": warnings.duplicate(), "wall_segments": _generated_wall_records.size(), "gate_count": checked_gates, "checked_collisions": checked_collisions, "checked_visuals": checked_visuals, "checked_contributions": checked_contributions, "checked_openings": checked_openings}
+	for message: String in errors:
+		push_error("[BLOCKOUT][AUDIT][ERROR] " + message)
+	for message: String in warnings:
+		push_warning("[BLOCKOUT][AUDIT][WARNING] " + message)
+	print("[BLOCKOUT][AUDIT][SUMMARY] result=%s errors=%d warnings=%d collisions=%d visuals=%d source_ranges=%d openings=%d gates=%d" % [result, errors.size(), warnings.size(), checked_collisions, checked_visuals, checked_contributions, checked_openings, checked_gates])
 	print("========== BLOCKOUT GEOMETRY TRACE END ==========\n")
+
+func _add_audit_error(errors: Array[String], code: String, subject: String, details: String) -> void:
+	errors.append("code=%s subject=%s details=%s" % [code, subject, details])
+
+func _unique_sources(sources: Array) -> Array:
+	var result: Array = []
+	var seen: Dictionary = {}
+	for source: Dictionary in sources:
+		var key := "%s|%s" % [str(source.get("space_id", "")), str(source.get("side", ""))]
+		if seen.has(key):
+			continue
+		seen[key] = true
+		result.append(source.duplicate(true))
+	return result
 
 func _format_openings(openings: Array, origin: float) -> String:
 	var values: Array[String] = []

@@ -37,6 +37,29 @@ func _ready() -> void:
 		_fail("Стены records_storage не находятся на ожидаемых мировых координатах X=-25 и X=-20. west=%s east=%s" % [found_records_west, found_records_east])
 		return
 	print("[УСПЕХ] Стены смещённых пространств построены в мировых координатах, а не около мирового нуля.")
+
+	var audit: Dictionary = builder.last_geometry_audit
+	if audit.is_empty():
+		_fail("Builder не сохранил результат геометрического аудита.")
+		return
+	if not bool(audit.get("valid", false)):
+		for message: String in audit.get("errors", []):
+			print("[ОШИБКА АУДИТА] " + message)
+		_fail("Геометрический аудит обнаружил %d ошибок." % int(audit.get("error_count", -1)))
+		return
+	if int(audit.get("gate_count", 0)) != 1:
+		_fail("Аудит не проверил физическую дверь archive_gate.")
+		return
+	if int(audit.get("checked_collisions", 0)) != int(audit.get("wall_segments", -1)):
+		_fail("Аудит проверил не все коллизии стен.")
+		return
+	if int(audit.get("checked_visuals", 0)) != int(audit.get("wall_segments", -1)):
+		_fail("Аудит проверил не все визуальные меши стен.")
+		return
+	if int(audit.get("checked_contributions", 0)) <= 0 or int(audit.get("checked_openings", 0)) <= 0:
+		_fail("Аудит не проверил исходные сегменты или проёмы.")
+		return
+	print("[УСПЕХ] Геометрический аудит проверил все коллизии, меши, исходные сегменты и дверные проёмы.")
 	print("=== LEVEL DESIGN BLOCKOUT GEOMETRY REGRESSION TEST PASSED ===")
 	get_tree().quit(0)
 
