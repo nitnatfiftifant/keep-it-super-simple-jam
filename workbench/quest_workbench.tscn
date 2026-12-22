@@ -249,6 +249,12 @@ theme_override_font_sizes/normal_font_size = 11
 bbcode_enabled = true
 selection_enabled = true
 
+[node name="TopologyPreview" parent="Root/Margins/Content/MainSplit/InspectorPanel/InspectorColumn/InspectorTabs" instance=ExtResource("4")]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
 [node name="Footer" type="HBoxContainer" parent="Root/Margins/Content" unique_id=403518761]
 layout_mode = 2
 theme_override_constants/separation = 8

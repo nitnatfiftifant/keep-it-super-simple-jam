@@ -100,6 +100,7 @@ func _build_interface() -> void:
 	tabs.set_tab_title(1, "Состояние")
 	tabs.set_tab_title(2, "Выживание")
 	tabs.set_tab_title(3, "Аналитика")
+	tabs.set_tab_title(4, "Топология")
 	_analytics_tab = tabs.get_node("AnalyticsTab") as Control
 
 	for fixture: Dictionary in FIXTURES:
