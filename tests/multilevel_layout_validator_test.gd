@@ -17,6 +17,13 @@ func _ready() -> void:
 			push_error("[MULTILEVEL TEST] " + issue)
 		_fail("Эталонная многоуровневая композиция не прошла валидацию.")
 		return
+	var ground_space: Dictionary = {}
+	for space: Dictionary in data.get("spaces", []):
+		if str(space.get("space_id", "")) == "atrium_ground":
+			ground_space = space
+	if str(ground_space.get("open_side", "")) == "east":
+		_fail("Восточная стена нижнего атриума не должна быть открыта под east_overlook.")
+		return
 	if data.get("spaces", []).size() != 3:
 		_fail("Ожидалось три пространства: нижний атриум, верхняя галерея и восточный overlook.")
 		return
@@ -26,10 +33,15 @@ func _ready() -> void:
 	if data.get("vertical_transitions", []).size() != 1:
 		_fail("В композиции должна быть одна главная лестница.")
 		return
+	if data.get("horizontal_transitions", []).size() != 1:
+		_fail("Галерея должна иметь один явный горизонтальный проход в восточную зону.")
+		return
 	print("[УСПЕХ] Два этажа и три функциональных пространства корректно описаны.")
+	print("[УСПЕХ] Восточная стена нижнего атриума закрывает пространство под east_overlook.")
 	print("[УСПЕХ] Верхняя галерея имеет отдельные проёмы атриума и лестничной шахты.")
 	print("[УСПЕХ] Одна главная лестница соединяет этажи через собственную шахту.")
-	print("[УСПЕХ] Все пространства связаны явным вертикальным переходом.")
+	print("[УСПЕХ] Галерея и восточная зона соединены явным горизонтальным проходом.")
+	print("[УСПЕХ] Все пространства связаны явными горизонтальными и вертикальными переходами.")
 	var broken: Dictionary = data.duplicate(true)
 	broken["vertical_transitions"].clear()
 	var broken_issues := Validator.validate(broken)

@@ -82,6 +82,32 @@ static func validate(data: Dictionary) -> Array[String]:
 		if not _point_inside_space(finish, spaces[to_id], floors[str(spaces[to_id]["floor_id"])]) :
 			issues.append("Конец перехода %s находится вне пространства %s." % [id, to_id])
 
+	var horizontal_ids: Dictionary = {}
+	for raw: Variant in data.get("horizontal_transitions", []):
+		if typeof(raw) != TYPE_DICTIONARY:
+			issues.append("Некорректная запись horizontal_transitions.")
+			continue
+		var id := str(raw.get("transition_id", ""))
+		if id.is_empty() or horizontal_ids.has(id):
+			issues.append("Пустой или повторяющийся horizontal transition_id: %s." % id)
+			continue
+		horizontal_ids[id] = true
+		var a := str(raw.get("from_space_id", ""))
+		var b := str(raw.get("to_space_id", ""))
+		if not spaces.has(a) or not spaces.has(b):
+			issues.append("Горизонтальный переход %s ссылается на неизвестное пространство." % id)
+			continue
+		if str(spaces[a]["floor_id"]) != str(spaces[b]["floor_id"]):
+			issues.append("Горизонтальный переход %s соединяет разные этажи." % id)
+			continue
+		var from_side := str(raw.get("from_side", ""))
+		var to_side := str(raw.get("to_side", ""))
+		if not _horizontal_transition_is_valid(raw, spaces[a], spaces[b]):
+			issues.append("Горизонтальный переход %s не совпадает с общей границей пространств или проёмом." % id)
+			continue
+		if str(spaces[a].get("open_side", "")) != from_side or str(spaces[b].get("open_side", "")) != to_side:
+			issues.append("Горизонтальный переход %s не имеет соответствующих открытых сторон в обоих пространствах." % id)
+
 	for raw: Variant in data.get("floor_openings", []):
 		if typeof(raw) != TYPE_DICTIONARY:
 			issues.append("Некорректная запись floor_openings.")
@@ -110,7 +136,7 @@ static func validate(data: Dictionary) -> Array[String]:
 		if not contained:
 			issues.append("Проём на этаже %s не помещается внутри footprint ни одного пространства." % floor_id)
 
-	# Physical connectivity is explicit: only listed vertical transitions join floor spaces.
+	# Physical connectivity is explicit: only listed horizontal and vertical transitions join spaces.
 	var adjacency: Dictionary = {}
 	for id: String in spaces:
 		adjacency[id] = {}
@@ -120,6 +146,14 @@ static func validate(data: Dictionary) -> Array[String]:
 		var a := str(raw.get("from_space_id", ""))
 		var b := str(raw.get("to_space_id", ""))
 		if adjacency.has(a) and adjacency.has(b):
+			adjacency[a][b] = true
+			adjacency[b][a] = true
+	for raw: Variant in data.get("horizontal_transitions", []):
+		if typeof(raw) != TYPE_DICTIONARY:
+			continue
+		var a := str(raw.get("from_space_id", ""))
+		var b := str(raw.get("to_space_id", ""))
+		if spaces.has(a) and spaces.has(b) and _horizontal_transition_is_valid(raw, spaces[a], spaces[b]):
 			adjacency[a][b] = true
 			adjacency[b][a] = true
 	var start_space := str(data.get("start_space_id", ""))
@@ -140,6 +174,47 @@ static func validate(data: Dictionary) -> Array[String]:
 			if not seen.has(id):
 				issues.append("Пространство %s не связано со стартовым через явные переходы." % id)
 	return issues
+
+static func _horizontal_transition_is_valid(raw: Dictionary, a: Dictionary, b: Dictionary) -> bool:
+	var from_side := str(raw.get("from_side", ""))
+	var to_side := str(raw.get("to_side", ""))
+	var width := float(raw.get("width", 0.0))
+	var center: Variant = raw.get("center_xz", null)
+	if not _vector(center, 2) or width < 0.9:
+		return false
+	var ac: Array = a["center_xz"]
+	var az: Array = a["size"]
+	var bc: Array = b["center_xz"]
+	var bz: Array = b["size"]
+	var overlap_min: float
+	var overlap_max: float
+	var boundary: float
+	var expected_boundary: float
+	if from_side == "east" and to_side == "west":
+		boundary = float(ac[0]) + float(az[0]) * 0.5
+		expected_boundary = float(bc[0]) - float(bz[0]) * 0.5
+		overlap_min = maxf(float(ac[1]) - float(az[1]) * 0.5, float(bc[1]) - float(bz[1]) * 0.5)
+		overlap_max = minf(float(ac[1]) + float(az[1]) * 0.5, float(bc[1]) + float(bz[1]) * 0.5)
+		return absf(boundary - expected_boundary) <= EPS and absf(float(center[0]) - boundary) <= EPS and float(center[1]) - width * 0.5 >= overlap_min - EPS and float(center[1]) + width * 0.5 <= overlap_max + EPS
+	if from_side == "west" and to_side == "east":
+		boundary = float(ac[0]) - float(az[0]) * 0.5
+		expected_boundary = float(bc[0]) + float(bz[0]) * 0.5
+		overlap_min = maxf(float(ac[1]) - float(az[1]) * 0.5, float(bc[1]) - float(bz[1]) * 0.5)
+		overlap_max = minf(float(ac[1]) + float(az[1]) * 0.5, float(bc[1]) + float(bz[1]) * 0.5)
+		return absf(boundary - expected_boundary) <= EPS and absf(float(center[0]) - boundary) <= EPS and float(center[1]) - width * 0.5 >= overlap_min - EPS and float(center[1]) + width * 0.5 <= overlap_max + EPS
+	if from_side == "south" and to_side == "north":
+		boundary = float(ac[1]) + float(az[1]) * 0.5
+		expected_boundary = float(bc[1]) - float(bz[1]) * 0.5
+		overlap_min = maxf(float(ac[0]) - float(az[0]) * 0.5, float(bc[0]) - float(bz[0]) * 0.5)
+		overlap_max = minf(float(ac[0]) + float(az[0]) * 0.5, float(bc[0]) + float(bz[0]) * 0.5)
+		return absf(boundary - expected_boundary) <= EPS and absf(float(center[1]) - boundary) <= EPS and float(center[0]) - width * 0.5 >= overlap_min - EPS and float(center[0]) + width * 0.5 <= overlap_max + EPS
+	if from_side == "north" and to_side == "south":
+		boundary = float(ac[1]) - float(az[1]) * 0.5
+		expected_boundary = float(bc[1]) + float(bz[1]) * 0.5
+		overlap_min = maxf(float(ac[0]) - float(az[0]) * 0.5, float(bc[0]) - float(bz[0]) * 0.5)
+		overlap_max = minf(float(ac[0]) + float(az[0]) * 0.5, float(bc[0]) + float(bz[0]) * 0.5)
+		return absf(boundary - expected_boundary) <= EPS and absf(float(center[1]) - boundary) <= EPS and float(center[0]) - width * 0.5 >= overlap_min - EPS and float(center[0]) + width * 0.5 <= overlap_max + EPS
+	return false
 
 static func _point_inside_space(point: Array, space: Dictionary, floor: Dictionary) -> bool:
 	var center: Array = space["center_xz"]
