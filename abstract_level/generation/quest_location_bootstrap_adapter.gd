@@ -167,10 +167,14 @@ static func build(quest_model: Variant, options: Dictionary = {}) -> Dictionary:
 		var gate_id := str(edge.get("gate_id", ""))
 		var reverse_gate_id := str(reverse_edge.get("gate_id", ""))
 
-		var bidirectional := (
-			not reverse_edge.is_empty()
-			and gate_id == reverse_gate_id
-		)
+		# Physical topology is bidirectional whenever the reverse link exists.
+		# Gate metadata may be declared on only one side of the Quest connection.
+		# It still describes the same physical doorway and must not create
+		# a second Transition.
+		var bidirectional := not reverse_edge.is_empty()
+
+		if gate_id.is_empty():
+			gate_id = reverse_gate_id
 
 		var transition_id := _transition_id(
 			from_location_id,
@@ -180,7 +184,12 @@ static func build(quest_model: Variant, options: Dictionary = {}) -> Dictionary:
 
 		var from_space_id := str(result.location_to_space[from_location_id])
 		var to_space_id := str(result.location_to_space[to_location_id])
+
 		var segment_id := str(edge.get("segment_id", ""))
+
+		if segment_id.is_empty() and not reverse_edge.is_empty():
+			segment_id = str(reverse_edge.get("segment_id", ""))
+
 		var route_roles: Array = []
 
 		if not segment_id.is_empty():
@@ -198,9 +207,6 @@ static func build(quest_model: Variant, options: Dictionary = {}) -> Dictionary:
 				"to_location_id": to_location_id
 			},
 			"spatial_demand": {
-				# QuestModel describes logical links, not corridor geometry.
-				# For this provisional macro preview, use shared-wall portals.
-				# Authored LevelDesign transitions may use independent connectors.
 				"geometry_mode": "shared_wall",
 				"min_width_m": 1.2,
 				"preferred_width_m": 2.0
