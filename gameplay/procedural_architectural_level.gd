@@ -17,6 +17,10 @@ const RoomComposer = preload(
     "res://abstract_level/generation/level_design_room_composer.gd"
 )
 
+const CeilingBuilder = preload(
+	"res://gameplay/architectural_ceiling_builder.gd"
+)
+
 @export_group("Procedural Generation")
 @export var start_space_id := ""
 @export var start_location_id := ""
@@ -257,7 +261,8 @@ func generate_level() -> bool:
 		design,
 		layout
 	)
-
+	
+	
 	if not success:
 		_print_issues(
 			architecture_issues,
@@ -265,6 +270,7 @@ func generate_level() -> bool:
 		)
 		push_error("[PIPELINE] Architectural synthesis failed.")
 		return false
+	CeilingBuilder.build(self, layout)
 
 	var room_geometry_stats: Dictionary = RoomComposer.build_geometry(
 		self,
