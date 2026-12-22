@@ -7,7 +7,11 @@ const CEILING_COLOR := Color(0.27, 0.30, 0.32, 0.38)
 const EPSILON := 0.01
 
 
-static func build(root: Node3D, layout: Dictionary) -> Dictionary:
+static func build(
+	root: Node3D,
+	design: LevelDesignModel,
+	layout: Dictionary
+) -> Dictionary:
 	var stats := {
 		"room_panels": 0,
 		"connector_panels": 0,
@@ -22,22 +26,121 @@ static func build(root: Node3D, layout: Dictionary) -> Dictionary:
 		layout.get("wall_thickness", 0.22)
 	)
 
+	var wall_height_by_space: Dictionary = layout.get(
+		"wall_height_by_space",
+		{}
+	)
+
+	var spaces_by_id: Dictionary = {}
+
+	for raw_space: Variant in layout.get("spaces", []):
+		if typeof(raw_space) != TYPE_DICTIONARY:
+			continue
+
+		var space: Dictionary = raw_space
+		var sid := str(space.get("space_id", ""))
+
+		if not sid.is_empty():
+			spaces_by_id[sid] = space
+
+	# ---------------------------------------------------------
+	# Determine lower spaces for vertical transitions.
+	# ---------------------------------------------------------
+
+	var lower_space_by_upper: Dictionary = {}
+
+	for raw_vertical: Variant in layout.get(
+		"vertical_transitions",
+		[]
+	):
+		if typeof(raw_vertical) != TYPE_DICTIONARY:
+			continue
+
+		var vertical: Dictionary = raw_vertical
+		var tid := str(vertical.get("transition_id", ""))
+
+		var transition: Dictionary = design.transitions.get(
+			tid,
+			{}
+		)
+
+		if transition.is_empty():
+			continue
+
+		var from_id := str(
+			transition.get("from_space_id", "")
+		)
+		var to_id := str(
+			transition.get("to_space_id", "")
+		)
+
+		if not spaces_by_id.has(from_id):
+			continue
+
+		if not spaces_by_id.has(to_id):
+			continue
+
+		var from_space: Dictionary = spaces_by_id[from_id]
+		var to_space: Dictionary = spaces_by_id[to_id]
+
+		var from_center: Array = from_space.get("center", [])
+		var to_center: Array = to_space.get("center", [])
+
+		if from_center.size() != 3 or to_center.size() != 3:
+			continue
+
+		var from_y := float(from_center[1])
+		var to_y := float(to_center[1])
+
+		var lower_id := from_id if from_y < to_y else to_id
+		var upper_id := to_id if from_y < to_y else from_id
+
+		lower_space_by_upper[upper_id] = lower_id
+
+	# ---------------------------------------------------------
+	# Collect ceiling openings.
+	# ---------------------------------------------------------
+
 	var openings_by_space: Dictionary = {}
 
+	# Explicit ceiling openings, if provided by another system.
 	for raw: Variant in layout.get("ceiling_openings", []):
 		if typeof(raw) != TYPE_DICTIONARY:
 			continue
 
 		var opening: Dictionary = raw
-		var space_id := str(opening.get("space_id", ""))
+		var sid := str(opening.get("space_id", ""))
 
-		if space_id.is_empty():
+		if sid.is_empty():
 			continue
 
-		if not openings_by_space.has(space_id):
-			openings_by_space[space_id] = []
+		_add_opening(
+			openings_by_space,
+			sid,
+			opening
+		)
 
-		openings_by_space[space_id].append(opening)
+	# Floor openings are also ceiling openings for the room below.
+	# This includes stairwells and the main hall atrium.
+	for raw: Variant in layout.get("floor_openings", []):
+		if typeof(raw) != TYPE_DICTIONARY:
+			continue
+
+		var opening: Dictionary = raw
+		var upper_id := str(opening.get("space_id", ""))
+
+		if not lower_space_by_upper.has(upper_id):
+			continue
+
+		var lower_id := str(
+			lower_space_by_upper[upper_id]
+		)
+
+		_add_opening(
+			openings_by_space,
+			lower_id,
+			opening
+		)
 
 	# ---------------------------------------------------------
 	# ROOM CEILINGS
@@ -67,8 +170,13 @@ static func build(root: Node3D, layout: Dictionary) -> Dictionary:
 			float(size_data[1])
 		)
 
+		# center.y is the floor elevation, not the room midpoint.
+		# Use the actual per-room wall height from the Composer.
 		var wall_height := float(
-			space.get("wall_height", default_wall_height)
+			wall_height_by_space.get(
+				space_id,
+				default_wall_height
+			)
 		)
 
 		var ceiling_y := (
@@ -150,7 +258,10 @@ static func build(root: Node3D, layout: Dictionary) -> Dictionary:
 			continue
 
 		var wall_height := float(
-			connector.get("wall_height", default_wall_height)
+			connector.get(
+				"wall_height",
+				default_wall_height
+			)
 		)
 
 		var center := (start + finish) * 0.5
@@ -188,8 +299,19 @@ static func build(root: Node3D, layout: Dictionary) -> Dictionary:
 
 
 # =============================================================
-# OPENING SUBTRACTION
+# OPENING HELPERS
 # =============================================================
+
+static func _add_opening(
+	target: Dictionary,
+	space_id: String,
+	opening: Dictionary
+) -> void:
+	if not target.has(space_id):
+		target[space_id] = []
+
+	target[space_id].append(opening)
+
 
 static func _subtract_openings(
 	center: Vector3,

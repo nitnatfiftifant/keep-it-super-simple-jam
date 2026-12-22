@@ -1,22 +1,22 @@
+
 extends "res://gameplay/architectural_blockout_builder.gd"
 class_name ProceduralArchitecturalLevel
 
 const LevelModelScript = preload(
-    "res://abstract_level/model/level_model.gd"
+	"res://abstract_level/model/level_model.gd"
 )
 const SpatialDemand = preload(
-    "res://abstract_level/generation/level_design_spatial_demand.gd"
+	"res://abstract_level/generation/level_design_spatial_demand.gd"
 )
 const SpatialComposerV3 = preload(
-    "res://abstract_level/generation/level_design_spatial_composer_v3.gd"
+	"res://abstract_level/generation/level_design_spatial_composer_v3.gd"
 )
 const QuestBootstrapAdapter = preload(
-    "res://abstract_level/generation/quest_location_bootstrap_adapter.gd"
+	"res://abstract_level/generation/quest_location_bootstrap_adapter.gd"
 )
 const RoomComposer = preload(
-    "res://abstract_level/generation/level_design_room_composer.gd"
+	"res://abstract_level/generation/level_design_room_composer.gd"
 )
-
 const CeilingBuilder = preload(
 	"res://gameplay/architectural_ceiling_builder.gd"
 )
@@ -74,8 +74,7 @@ func generate_level() -> bool:
 		]
 	)
 
-	# 2. Use authored LevelDesign when available. Otherwise create a clearly
-	# marked provisional macro-space graph from Quest Locations.
+	# 2. Use authored LevelDesign when available.
 	var bootstrap_used := false
 
 	if package.level_design == null and package.level_id == "re2r_rpd":
@@ -87,15 +86,20 @@ func generate_level() -> bool:
 	if package.level_design == null:
 		if not allow_quest_location_bootstrap:
 			push_error(
-                "[PACKAGE] Missing 'level_design' layer and bootstrap fallback is disabled."
+				"[PACKAGE] Missing 'level_design' layer and bootstrap fallback is disabled."
 			)
 			return false
 
 		var bootstrap: Dictionary = QuestBootstrapAdapter.build(package)
 
 		if not bool(bootstrap.get("success", false)):
-			_print_issues(bootstrap.get("issues", []), "QUEST BOOTSTRAP")
-			push_error("[PACKAGE] Cannot derive provisional LevelDesignModel from QuestModel.")
+			_print_issues(
+				bootstrap.get("issues", []),
+				"QUEST BOOTSTRAP"
+			)
+			push_error(
+				"[PACKAGE] Cannot derive provisional LevelDesignModel from QuestModel."
+			)
 			return false
 
 		package.level_design = bootstrap.design
@@ -110,7 +114,7 @@ func generate_level() -> bool:
 
 	var design: LevelDesignModel = package.level_design
 
-	# 3. Validate LevelDesign independently of Quest/Survival loading.
+	# 3. Validate LevelDesign.
 	var design_issues: Array = package.validate_level_design()
 
 	if _has_errors(design_issues):
@@ -149,13 +153,13 @@ func generate_level() -> bool:
 	if _has_errors(demand.get("source_issues", [])):
 		_print_issues(
 			demand.get("source_issues", []),
-            "SPATIAL DEMAND"
+			"SPATIAL DEMAND"
 		)
 		return false
 
 	_print_issues(
 		demand.get("source_issues", []),
-        "SPATIAL DEMAND"
+		"SPATIAL DEMAND"
 	)
 
 	print(
@@ -165,8 +169,7 @@ func generate_level() -> bool:
 		]
 	)
 
-	# 6. Generate and rank several graph embeddings. The mission start is
-	# restored by V3 after each temporary embedding root has been evaluated.
+	# 6. Generate and rank spatial layouts.
 	var composition: Dictionary = SpatialComposerV3.compose_candidates(
 		design,
 		demand,
@@ -181,13 +184,19 @@ func generate_level() -> bool:
 	if not bool(composition.get("success", false)):
 		_print_issues(
 			composition.get("issues", []),
-            "SPATIAL COMPOSER V3"
+			"SPATIAL COMPOSER V3"
 		)
-		print("[COMPOSER V3] Diagnostics: %s" % str(composition.get("diagnostics", {})))
+		print(
+			"[COMPOSER V3] Diagnostics: %s" %
+			str(composition.get("diagnostics", {}))
+		)
 		return false
 
 	var layout: Dictionary = composition.layout
-	var composer_diagnostics: Dictionary = composition.get("diagnostics", {})
+	var composer_diagnostics: Dictionary = composition.get(
+		"diagnostics",
+		{}
+	)
 
 	print(
 		"[5] Spatial Composer V3: tested=%d valid=%d distinct=%d selected_root=%s seed=%d score=%.2f" % [
@@ -210,7 +219,7 @@ func generate_level() -> bool:
 		]
 	)
 
-	# 7. Build room-local compositions without changing the LevelSpace graph.
+	# 7. Build room-local compositions.
 	var room_composition_diagnostics: Dictionary = {
 		"room_count": 0,
 		"zone_count": 0,
@@ -232,7 +241,7 @@ func generate_level() -> bool:
 		if not bool(room_composition.get("success", false)):
 			_print_issues(
 				room_composition.get("issues", []),
-                "ROOM COMPOSITION"
+				"ROOM COMPOSITION"
 			)
 			return false
 
@@ -253,7 +262,7 @@ func generate_level() -> bool:
 		]
 	)
 
-	# 8. Build the architectural shell, then append room-internal geometry.
+	# 8. Build architectural shell.
 	print("[6] Calling ArchitecturalBlockoutBuilder...")
 
 	var success := build_architecture(
@@ -265,17 +274,27 @@ func generate_level() -> bool:
 	if not success:
 		_print_issues(
 			architecture_issues,
-	        "ARCHITECTURAL BUILDER"
+			"ARCHITECTURAL BUILDER"
 		)
 		push_error("[PIPELINE] Architectural synthesis failed.")
 		return false
 
-	# Ceiling geometry uses the same spatial layout and vertical transitions.
-	CeilingBuilder.build(self, design, layout)
+	# 9. Build ceilings only after successful architectural synthesis.
+	# Use a uniquely named method to avoid confusion with other build() methods.
+	var ceiling_stats: Dictionary = CeilingBuilder.build(self, design, layout)
 
+	# 10. Build room-internal geometry.
 	var room_geometry_stats: Dictionary = RoomComposer.build_geometry(
 		self,
 		layout.get("room_compositions", [])
+	)
+
+	print(
+		"[CEILING SYNTHESIS] rooms=%d connectors=%d openings=%d" % [
+			int(ceiling_stats.get("room_panels", 0)),
+			int(ceiling_stats.get("connector_panels", 0)),
+			int(ceiling_stats.get("cutouts", 0))
+		]
 	)
 
 	print(
@@ -314,7 +333,6 @@ func _resolve_start_space(
 	design: LevelDesignModel,
 	quest_start_location_id: String
 ) -> String:
-	# Explicit physical override.
 	if not start_space_id.is_empty():
 		if design.spaces.has(start_space_id):
 			return start_space_id
@@ -344,12 +362,10 @@ func _resolve_start_space(
 
 	matching_ids.sort()
 
-	# Prefer explicitly marked start LevelSpace.
 	for space_id: String in matching_ids:
 		if bool(design.spaces[space_id].get("is_start", false)):
 			return space_id
 
-	# Deterministic fallback if one Quest Location owns multiple spaces.
 	return matching_ids[0]
 
 
@@ -387,7 +403,6 @@ func _print_issues(issues: Array, source: String) -> void:
 				])
 		else:
 			print("[%s] %s" % [source, str(issue_value)])
-
 
 
 func _build_rpd_level_design() -> Dictionary:
@@ -453,8 +468,6 @@ func _build_rpd_level_design() -> Dictionary:
 			"main_hall", "stairwell"
 		),
 
-		# Дверной переход из верхней галереи главного холла в библиотеку.
-		# Обе зоны находятся на одном этаже.
 		_rpd_transition(
 			"hall_to_library",
 			"main_hall_gallery", "library_main",
@@ -522,7 +535,6 @@ func _build_rpd_level_design() -> Dictionary:
 		"schema_version": 1,
 		"level_id": "re2r_rpd",
 		"display_name": "RPD · Authored Spatial Structure",
-
 		"places": [{
 			"id": place_id,
 			"name": "Raccoon Police Department",
@@ -532,7 +544,6 @@ func _build_rpd_level_design() -> Dictionary:
 				"multi_level"
 			]
 		}],
-
 		"subplaces": [],
 		"spaces": spaces,
 		"transitions": transitions,
@@ -607,7 +618,6 @@ func _rpd_transition(
 		"kind": "stair" if is_vertical else "corridor",
 		"directionality": "bidirectional",
 		"route_roles": [],
-
 		"spatial_demand": {
 			"geometry_mode": "connector",
 			"min_width_m": 1.2 if is_vertical else 1.8,
