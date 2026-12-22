@@ -5,6 +5,7 @@ const TextSessionScript = preload("res://abstract_level/simulation/text_session.
 const LevelValidatorScript = preload("res://abstract_level/validation/level_validator.gd")
 const LayoutValidatorScript = preload("res://gameplay/level_design_layout_validator.gd")
 const BlockoutBuilderScript = preload("res://gameplay/level_design_blockout_builder.gd")
+const ConsoleReportScript = preload("res://gameplay/level_design_console_report.gd")
 
 @export_file("*.json") var quest_path := "res://tests/fixtures/sample_clinic.json"
 @export_file("*.json") var level_design_path := "res://tests/fixtures/sample_clinic_level_design.json"
@@ -44,6 +45,8 @@ func _ready() -> void:
 	if not builder.build(model, design, layout):
 		push_error("Не удалось построить Level Design Blockout.")
 		return
+	ConsoleReportScript.print_report(model, design, layout)
+
 	_build_player()
 	_build_hud()
 	for space_id: String in builder.space_areas:

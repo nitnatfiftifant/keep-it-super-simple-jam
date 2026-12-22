@@ -71,7 +71,25 @@ static func print_report(quest_model: Variant, design: LevelDesignModel, layout:
 		if not physical.is_empty():
 			_append(lines, "    From port: %s offset=%.2f | To port: %s offset=%.2f" % [str(physical.get("from_side", "")), float(physical.get("from_offset", 0.0)), str(physical.get("to_side", "")), float(physical.get("to_offset", 0.0))])
 			_append(lines, "    Opening: %.2f x %.2f m" % [float(physical.get("width", 0.0)), float(physical.get("height", 0.0))])
-			_append(lines, "    World ports: %s -> %s" % [_format_vector(_port_position(layout, str(transition.get("from_space_id", "")), str(physical.get("from_side", "")), float(physical.get("from_offset", 0.0))), _format_vector(_port_position(layout, str(transition.get("to_space_id", "")), str(physical.get("to_side", "")), float(physical.get("to_offset", 0.0))))])
+			var from_port := _port_position(
+				layout,
+				str(transition.get("from_space_id", "")),
+				str(physical.get("from_side", "")),
+				float(physical.get("from_offset", 0.0))
+			)
+			var to_port := _port_position(
+				layout,
+				str(transition.get("to_space_id", "")),
+				str(physical.get("to_side", "")),
+				float(physical.get("to_offset", 0.0))
+			)
+			_append(
+				lines,
+				"    World ports: %s -> %s" % [
+					_format_vector([from_port.x, from_port.y, from_port.z]),
+					_format_vector([to_port.x, to_port.y, to_port.z])
+				]
+			)
 		else:
 			_append(lines, "    Physical layout: MISSING")
 

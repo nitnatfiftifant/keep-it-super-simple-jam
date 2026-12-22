@@ -1,6 +1,9 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://djmd1p0s4x4cx"]
 
-[ext_resource type="Script" path="res://gameplay/level_design_blockout.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://b5ivkq4feasbb" path="res://gameplay/level_design_blockout.gd" id="1_script"]
 
-[node name="LevelDesignBlockout" type="Node3D"]
+[node name="LevelDesignBlockout" type="Node3D" unique_id=62733945]
 script = ExtResource("1_script")
+quest_path = null
+level_design_path = null
+spatial_layout_path = null
