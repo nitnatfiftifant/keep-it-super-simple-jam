@@ -13,12 +13,19 @@ const SpatialComposer = preload(
 const QuestBootstrapAdapter = preload(
 	"res://abstract_level/generation/quest_location_bootstrap_adapter.gd"
 )
+const RoomComposer = preload(
+	"res://abstract_level/generation/level_design_room_composer.gd"
+)
 
 @export_group("Procedural Generation")
 @export var start_space_id := ""
 @export var start_location_id := ""
 @export var generate_on_ready := true
 @export var allow_quest_location_bootstrap := true
+
+@export_group("Room Composition")
+@export var enable_room_composition := true
+@export_range(0, 2, 1) var room_composition_variant := 0
 
 
 func _ready() -> void:
@@ -144,7 +151,7 @@ func generate_level() -> bool:
         ]
     )
 
-    # 6. Compose the spatial layout.
+    # 6. Compose the macro spatial layout.
     var composition: Dictionary = SpatialComposer.compose(
         design,
         demand,
@@ -171,7 +178,50 @@ func generate_level() -> bool:
         ]
     )
 
-    # 7. Build geometry using the complete LevelModel as Quest context.
+    # 7. Build room-local compositions without changing the LevelSpace graph.
+    var room_composition_diagnostics: Dictionary = {
+        "room_count": 0,
+        "zone_count": 0,
+        "partition_count": 0,
+        "partition_segment_count": 0,
+        "fixture_count": 0,
+        "unpartitioned_room_count": 0,
+        "variant_index": room_composition_variant
+    }
+
+    if enable_room_composition:
+        var room_composition: Dictionary = RoomComposer.compose(
+            design,
+            demand,
+            layout,
+            {"variant_index": room_composition_variant}
+        )
+
+        if not bool(room_composition.get("success", false)):
+            _print_issues(
+                room_composition.get("issues", []),
+				"ROOM COMPOSITION"
+            )
+            return false
+
+        layout = room_composition.layout
+        room_composition_diagnostics = room_composition.diagnostics
+    else:
+        layout["room_compositions"] = []
+
+    print(
+        "[ROOM COMPOSITION] variant=%d | rooms=%d zones=%d partitions=%d partition_segments=%d fixtures=%d unpartitioned=%d" % [
+            int(room_composition_diagnostics.get("variant_index", room_composition_variant)),
+            int(room_composition_diagnostics.get("room_count", 0)),
+            int(room_composition_diagnostics.get("zone_count", 0)),
+            int(room_composition_diagnostics.get("partition_count", 0)),
+            int(room_composition_diagnostics.get("partition_segment_count", 0)),
+            int(room_composition_diagnostics.get("fixture_count", 0)),
+            int(room_composition_diagnostics.get("unpartitioned_room_count", 0))
+        ]
+    )
+
+    # 8. Build the architectural shell, then append room-internal geometry.
     print("[6] Calling ArchitecturalBlockoutBuilder...")
 
     var success := build_architecture(
@@ -188,19 +238,34 @@ func generate_level() -> bool:
         push_error("[PIPELINE] Architectural synthesis failed.")
         return false
 
+    var room_geometry_stats: Dictionary = RoomComposer.build_geometry(
+        self,
+        layout.get("room_compositions", [])
+    )
+
+    print(
+        "[ROOM SYNTHESIS] zones=%d partition_segments=%d fixtures=%d" % [
+            int(room_geometry_stats.get("zones", 0)),
+            int(room_geometry_stats.get("partition_segments", 0)),
+            int(room_geometry_stats.get("fixtures", 0))
+        ]
+    )
+
     print("")
     print("========================================")
     print(" GENERATION COMPLETE")
     print("========================================")
 
     print(
-        "Package: %s | Spaces: %d | Floors: %d | Horizontal: %d | Connectors: %d | Vertical: %d | Bootstrap: %s" % [
+        "Package: %s | Spaces: %d | Floors: %d | Horizontal: %d | Connectors: %d | Vertical: %d | RoomPartitions: %d | RoomFixtures: %d | Bootstrap: %s" % [
             package.level_id,
             layout.get("spaces", []).size(),
             int(composition.get("floor_count", 1)),
             layout.get("transitions", []).size(),
             layout.get("connectors", []).size(),
             layout.get("vertical_transitions", []).size(),
+            int(room_geometry_stats.get("partition_segments", 0)),
+            int(room_geometry_stats.get("fixtures", 0)),
             "yes" if bootstrap_used else "no"
         ]
     )
