@@ -124,6 +124,20 @@ static func compose(
 
 	var compositions: Array[Dictionary] = []
 
+	var floor_openings_by_space: Dictionary = {}
+
+	for raw_opening: Variant in layout.get("floor_openings", []):
+		if typeof(raw_opening) != TYPE_DICTIONARY:
+			continue
+
+		var opening: Dictionary = raw_opening
+		var opening_space_id := str(opening.get("space_id", ""))
+
+		if not floor_openings_by_space.has(opening_space_id):
+			floor_openings_by_space[opening_space_id] = []
+
+		floor_openings_by_space[opening_space_id].append(opening)
+
 	for raw_space: Variant in raw_layout_spaces:
 		if typeof(raw_space) != TYPE_DICTIONARY:
 			_error(result, "Некорректная запись Architectural Layout space.")
@@ -169,7 +183,8 @@ static func compose(
 			center,
 			size,
 			portals_by_space[space_id],
-			variant_index
+			variant_index,
+			floor_openings_by_space.get(space_id, [])
 		)
 
 		compositions.append(room_result)
@@ -270,7 +285,8 @@ static func _compose_room(
 	center: Vector3,
 	size: Vector2,
 	portals: Array,
-	variant_index: int
+	variant_index: int,
+	floor_openings: Array
 ) -> Dictionary:
 	var properties: Variant = source.get("target_properties", {})
 	if typeof(properties) != TYPE_DICTIONARY:
@@ -396,6 +412,12 @@ static func _compose_room(
 		settings
 	)
 
+	if not partition_data.is_empty():
+		_remove_partition_segments_over_floor_openings(
+	partition_data,
+	floor_openings,
+	partition_side)
+
 	if partition_data.is_empty():
 		composition.zones.append(
 			_zone_entry(
@@ -440,6 +462,125 @@ static func _compose_room(
 	)
 
 	return composition
+
+
+static func _remove_partition_segments_over_floor_openings(
+	partition: Dictionary,
+	openings: Array,
+	side: String
+) -> void:
+	var thickness := float(
+		partition.get("thickness", DEFAULT_PARTITION_THICKNESS)
+	)
+
+	var source_segments: Array = partition.get("segments", [])
+	var result_segments: Array[Dictionary] = []
+
+	for raw_segment: Variant in source_segments:
+		if typeof(raw_segment) != TYPE_DICTIONARY:
+			continue
+
+		var segment: Dictionary = raw_segment
+		var start := _to_vector3(segment.get("start", []))
+		var finish := _to_vector3(segment.get("end", []))
+
+		var tangent_start := (
+			start.x if side in ["north", "south"] else start.z
+		)
+		var tangent_end := (
+			finish.x if side in ["north", "south"] else finish.z
+		)
+
+		var fixed := (
+			start.z if side in ["north", "south"] else start.x
+		)
+
+		var ranges: Array[Vector2] = [
+			Vector2(
+				minf(tangent_start, tangent_end),
+				maxf(tangent_start, tangent_end)
+			)
+		]
+
+		for opening: Dictionary in openings:
+			var c: Array = opening.get("center_xz", [])
+			var s: Array = opening.get("size", [])
+
+			if c.size() != 2 or s.size() != 2:
+				continue
+
+			var opening_min_normal := (
+				float(c[1]) - float(s[1]) * 0.5
+				if side in ["north", "south"]
+				else float(c[0]) - float(s[0]) * 0.5
+			)
+
+			var opening_max_normal := (
+				float(c[1]) + float(s[1]) * 0.5
+				if side in ["north", "south"]
+				else float(c[0]) + float(s[0]) * 0.5
+			)
+
+			if (
+				fixed < opening_min_normal - thickness * 0.5
+				or fixed > opening_max_normal + thickness * 0.5
+			):
+				continue
+
+			var opening_min_tangent := (
+				float(c[0]) - float(s[0]) * 0.5
+				if side in ["north", "south"]
+				else float(c[1]) - float(s[1]) * 0.5
+			)
+
+			var opening_max_tangent := (
+				float(c[0]) + float(s[0]) * 0.5
+				if side in ["north", "south"]
+				else float(c[1]) + float(s[1]) * 0.5
+			)
+
+			var next_ranges: Array[Vector2] = []
+
+			for current: Vector2 in ranges:
+				if (
+					opening_max_tangent <= current.x
+					or opening_min_tangent >= current.y
+				):
+					next_ranges.append(current)
+					continue
+
+				if opening_min_tangent > current.x:
+					next_ranges.append(
+						Vector2(current.x, opening_min_tangent)
+					)
+
+				if opening_max_tangent < current.y:
+					next_ranges.append(
+						Vector2(opening_max_tangent, current.y)
+					)
+
+			ranges = next_ranges
+
+		for interval: Vector2 in ranges:
+			if interval.y - interval.x < 0.25:
+				continue
+
+			var new_start := start
+			var new_finish := finish
+
+			if side in ["north", "south"]:
+				new_start.x = interval.x
+				new_finish.x = interval.y
+			else:
+				new_start.z = interval.x
+				new_finish.z = interval.y
+
+			result_segments.append({
+				"start": _vector3_array(new_start),
+				"end": _vector3_array(new_finish)
+			})
+
+	partition["segments"] = result_segments
 
 
 static func _make_partition(

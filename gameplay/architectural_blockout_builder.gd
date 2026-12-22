@@ -1495,14 +1495,13 @@ func _add_cut(
 	values.append(value)
 
 
+
 func _build_floor_opening_rails(layout: Dictionary) -> void:
 	for opening: Dictionary in layout.get("floor_openings", []):
 		if str(opening.get("opening_id", "")) != "atrium_void":
 			continue
 
-		var space_id := str(
-			opening.get("space_id", "")
-		)
+		var space_id := str(opening.get("space_id", ""))
 
 		if not space_centers.has(space_id):
 			continue
@@ -1514,53 +1513,84 @@ func _build_floor_opening_rails(layout: Dictionary) -> void:
 
 		var x0 := float(c[0]) - float(s[0]) * 0.5
 		var x1 := float(c[0]) + float(s[0]) * 0.5
-
 		var z0 := float(c[1]) - float(s[1]) * 0.5
 		var z1 := float(c[1]) + float(s[1]) * 0.5
 
 		var rail_y := floor_y + 1.0
+		var post_height := 1.0
+		var post_spacing := 1.5
+		var thickness := 0.09
 
-		var color := Color(
-			0.20,
-			0.26,
-			0.28
-		)
+		var color := Color(0.20, 0.26, 0.28)
 
+		# Верхние поручни.
 		_add_arch_beam(
-			self,
-			"AtriumRail_N",
+			self, "AtriumRail_N",
 			Vector3(x0, rail_y, z0),
 			Vector3(x1, rail_y, z0),
-			0.09,
-			color
+			thickness, color
 		)
 
 		_add_arch_beam(
-			self,
-			"AtriumRail_S",
+			self, "AtriumRail_S",
 			Vector3(x0, rail_y, z1),
 			Vector3(x1, rail_y, z1),
-			0.09,
-			color
+			thickness, color
 		)
 
 		_add_arch_beam(
-			self,
-			"AtriumRail_W",
+			self, "AtriumRail_W",
 			Vector3(x0, rail_y, z0),
 			Vector3(x0, rail_y, z1),
-			0.09,
-			color
+			thickness, color
 		)
 
 		_add_arch_beam(
-			self,
-			"AtriumRail_E",
+			self, "AtriumRail_E",
 			Vector3(x1, rail_y, z0),
 			Vector3(x1, rail_y, z1),
-			0.09,
-			color
+			thickness, color
 		)
+
+		# Стойки на передней и задней сторонах.
+		var x_count := maxi(
+			1,
+			ceili((x1 - x0) / post_spacing)
+		)
+
+		for i in range(x_count + 1):
+			var t := float(i) / float(x_count)
+			var x := lerpf(x0, x1, t)
+
+			for z: float in [z0, z1]:
+				_add_static_box(
+					"AtriumPost_%s_X%d_Z%.2f" % [
+						space_id, i, z
+					],
+					Vector3(x, floor_y + post_height * 0.5, z),
+					Vector3(thickness, post_height, thickness),
+					color
+				)
+
+		# Боковые стороны, без повторного создания угловых стоек.
+		var z_count := maxi(
+			1,
+			ceili((z1 - z0) / post_spacing)
+		)
+
+		for i in range(1, z_count):
+			var t := float(i) / float(z_count)
+			var z := lerpf(z0, z1, t)
+
+			for x: float in [x0, x1]:
+				_add_static_box(
+					"AtriumPost_%s_Z%d_X%.2f" % [
+						space_id, i, x
+					],
+					Vector3(x, floor_y + post_height * 0.5, z),
+					Vector3(thickness, post_height, thickness),
+					color
+				)
 
 
 # =============================================================
