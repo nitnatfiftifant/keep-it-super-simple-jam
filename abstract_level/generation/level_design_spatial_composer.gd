@@ -386,8 +386,9 @@ static func compose(
 				})
 
 			else:
-				var parent_side := str(parent_side_by_space[child_id])
-				var child_side := _opposite(parent_side)
+				# parent_side_by_space stores the side of the CHILD room.
+				var child_side := str(parent_side_by_space[child_id])
+				var parent_side := _opposite(child_side)
 
 				var from_id := str(transition.from_space_id)
 				var parent_is_from := from_id == parent_id
