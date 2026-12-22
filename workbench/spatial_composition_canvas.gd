@@ -66,16 +66,14 @@ func _draw_connectors(origin: Vector2, min_point: Vector2, scale_factor: float) 
 			points.append(_to_screen(_to_vector(point_value), origin, min_point, scale_factor))
 		var role := str(connector.get("source_role", ""))
 		var color := Color("#8493A5")
-		var width := 2.0
 		match role:
-			"primary":
-				color = Color("#83C8F4")
-				width = 4.0
-			"loopback":
-				color = Color("#C2A3F2")
-				width = 3.2
-			"secondary":
-				color = Color("#8493A5")
+			"primary": color = Color("#83C8F4")
+			"loopback": color = Color("#C2A3F2")
+			"secondary": color = Color("#8493A5")
+		var connector_tension := clampf(float(connector.get("semantic_tension", 0.0)), 0.0, 1.0)
+		if _field_mode == "tension":
+			color = Color("#2878B8").lerp(Color("#F05A45"), connector_tension)
+		var width := clampf(float(connector.get("width", 2.0)) * 1.15, 0.8, 6.0)
 		draw_polyline(points, color, width, true)
 
 
@@ -93,18 +91,22 @@ func _draw_regions(origin: Vector2, min_point: Vector2, scale_factor: float) -> 
 		for point_value: Variant in raw_polygon:
 			points.append(_to_screen(_to_vector(point_value), origin, min_point, scale_factor))
 		var fill := _region_role_color(str(region.get("source_role", "")))
-		if _field_mode == "tension" or _field_mode == "openness":
-			var value := clampf(float(field_values.get(region_id, 0.0)), 0.0, 1.0)
-			if _field_mode == "tension":
-				fill = Color("#2878B8").lerp(Color("#D84B45"), value)
-			else:
-				fill = Color("#334155").lerp(Color("#E8C66A"), value)
+		var value := clampf(float(field_values.get(region_id, 0.0)), 0.0, 1.0)
+		if _field_mode == "tension":
+			fill = Color("#173A63").lerp(Color("#F05A45"), value)
+		elif _field_mode == "openness":
+			fill = Color("#334155").lerp(Color("#E8C66A"), value)
 		draw_colored_polygon(points, fill)
 		var outline := PackedVector2Array(points)
 		outline.append(points[0])
 		draw_polyline(outline, Color("#B8C6D6"), 1.8, true)
 		var center := _to_screen(_to_vector(region.get("center", [0.0, 0.0])), origin, min_point, scale_factor)
-		draw_string(font, center + Vector2(-55.0, 4.0), str(region.get("source_node_id", region_id)), HORIZONTAL_ALIGNMENT_CENTER, 110.0, 11, Color("#F1F5F9"))
+		var label := str(region.get("source_node_id", region_id))
+		if _field_mode == "tension":
+			label += "\nT %.2f" % value
+		elif _field_mode == "openness":
+			label += "\nO %.2f" % value
+		draw_string(font, center + Vector2(-58.0, 4.0), label, HORIZONTAL_ALIGNMENT_CENTER, 116.0, 10, Color("#F1F5F9"))
 
 
 func _region_role_color(role: String) -> Color:

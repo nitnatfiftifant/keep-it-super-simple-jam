@@ -249,11 +249,12 @@ theme_override_font_sizes/normal_font_size = 11
 bbcode_enabled = true
 selection_enabled = true
 
-[node name="TopologyPreview" parent="Root/Margins/Content/MainSplit/InspectorPanel/InspectorColumn/InspectorTabs" instance=ExtResource("4")]
+[node name="TopologyPreview" parent="Root/Margins/Content/MainSplit/InspectorPanel/InspectorColumn/InspectorTabs" unique_id=1249550065 instance=ExtResource("4")]
 visible = false
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+metadata/_tab_index = 4
 
 [node name="Footer" type="HBoxContainer" parent="Root/Margins/Content" unique_id=403518761]
 layout_mode = 2
@@ -351,6 +352,7 @@ show_percentage = false
 [node name="ValidationOutput" type="RichTextLabel" parent="Root/Margins/Content/BottomSplit/ValidationPanel/ValidationColumn" unique_id=1903399360]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 72)
+custom_maximum_size = Vector2(-1, 144)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3

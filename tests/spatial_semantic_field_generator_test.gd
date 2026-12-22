@@ -36,14 +36,23 @@ func _run_tests() -> void:
 	if open_area <= tense_area * 1.08:
 		_fail("Профили не дают заметно разную геометрию: tense=%.2f open=%.2f." % [tense_area, open_area])
 		return
+	if float(tense_report.get("average_connector_width", 0.0)) >= float(open_report.get("average_connector_width", 0.0)):
+		_fail("Высокое напряжение не сужает связи относительно открытого профиля.")
+		return
 	print("[УСПЕХ] Семантические поля создают разные значения tension/openness.")
+	print("[INFO] Средняя ширина связей: high_tension=%.2f, open_exploration=%.2f" % [float(tense_report.average_connector_width), float(open_report.average_connector_width)])
 	print("[INFO] Площадь регионов: high_tension=%.2f, balanced=%.2f, open_exploration=%.2f" % [tense_area, balanced_area, open_area])
 
 	var area_before_refine := _total_area(open)
+	var width_before_refine := _average_connector_width(open)
 	var refinement: Dictionary = RefinerScript.refine(open, topology)
 	var area_after_refine := _total_area(open)
+	var width_after_refine := _average_connector_width(open)
 	if absf(area_after_refine - area_before_refine) > maxf(0.5, area_before_refine * 0.015):
 		_fail("LayoutRefiner изменил размеры, заданные openness: до=%.2f после=%.2f." % [area_before_refine, area_after_refine])
+		return
+	if absf(width_after_refine - width_before_refine) > 0.001:
+		_fail("LayoutRefiner изменил семантическую ширину связей: до=%.3f после=%.3f." % [width_before_refine, width_after_refine])
 		return
 	if int(refinement.get("failed_routes", -1)) != 0:
 		_fail("После применения semantic fields LayoutRefiner не построил все маршруты.")
@@ -59,13 +68,14 @@ func _run_tests() -> void:
 
 
 func _check_fields(model: SpatialCompositionModel) -> bool:
-	for field_id in ["backbone_progress", "optional_branch", "tension", "openness"]:
+	for field_id in ["backbone_progress", "optional_branch", "tension", "openness", "connector_tension"]:
 		if not model.fields.has(field_id):
 			_fail("Отсутствует поле %s." % field_id)
 			return false
 		var values: Dictionary = model.fields[field_id].get("values", {})
-		if values.size() != model.regions.size():
-			_fail("Поле %s содержит %d значений для %d регионов." % [field_id, values.size(), model.regions.size()])
+		var expected_size := model.connectors.size() if field_id == "connector_tension" else model.regions.size()
+		if values.size() != expected_size:
+			_fail("Поле %s содержит %d значений, ожидалось %d." % [field_id, values.size(), expected_size])
 			return false
 	for region_id: String in model.regions:
 		var region: Dictionary = model.regions[region_id]
@@ -86,6 +96,15 @@ func _total_area(model: SpatialCompositionModel) -> float:
 			area += float(a[0]) * float(b[1]) - float(b[0]) * float(a[1])
 		total += absf(area) * 0.5
 	return total
+
+
+func _average_connector_width(model: SpatialCompositionModel) -> float:
+	if model.connectors.is_empty():
+		return 0.0
+	var total := 0.0
+	for connector_id: String in model.connectors:
+		total += float(model.connectors[connector_id].get("width", 0.0))
+	return total / float(model.connectors.size())
 
 
 func _format_issues(issues: Array) -> String:

@@ -9,30 +9,6 @@ script = ExtResource("1")
 
 [node name="Toolbar" type="HBoxContainer" parent="."]
 
-[node name="SeedLabel" type="Label" parent="Toolbar"]
-layout_mode = 2
-text = "SEED"
-
-[node name="SeedSpinBox" type="SpinBox" parent="Toolbar"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(110, 0)
-layout_mode = 2
-min_value = -99999999
-max_value = 99999999
-value = 42
-
-[node name="BranchLabel" type="Label" parent="Toolbar"]
-layout_mode = 2
-text = "ВЕТВИ"
-
-[node name="BranchCountSpinBox" type="SpinBox" parent="Toolbar"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(75, 0)
-layout_mode = 2
-min_value = 2
-max_value = 6
-value = 4
-
 [node name="ProfileLabel" type="Label" parent="Toolbar"]
 layout_mode = 2
 text = "ПРОФИЛЬ"
@@ -43,16 +19,17 @@ layout_mode = 2
 
 [node name="FieldLabel" type="Label" parent="Toolbar"]
 layout_mode = 2
-text = "ПОЛЕ"
+text = "СЛОЙ"
 
 [node name="FieldOption" type="OptionButton" parent="Toolbar"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="GenerateButton" type="Button" parent="Toolbar"]
+[node name="TopologySourceLabel" type="Label" parent="."]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Сгенерировать"
+theme_override_font_sizes/font_size = 10
+text = "Источник: ожидание топологии"
 
 [node name="StatusRow" type="HBoxContainer" parent="."]
 
@@ -86,10 +63,10 @@ layout_mode = 2
 text = "━ Loopback"
 theme_override_colors/font_color = Color(0.761, 0.639, 0.949, 1)
 
-[node name="LandmarkLegend" type="Label" parent="Legend"]
+[node name="FieldLegend" type="Label" parent="Legend"]
 layout_mode = 2
-text = "● Landmark / port"
-theme_override_colors/font_color = Color(0.953, 0.824, 0.541, 1)
+text = "Синий = низкое · красный = высокое напряжение"
+theme_override_font_sizes/font_size = 9
 
 [node name="CanvasPanel" type="PanelContainer" parent="."]
 layout_mode = 2
