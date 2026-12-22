@@ -4,5 +4,6 @@
 
 [node name="ProceduralArchitecturalLevel" type="Node3D" unique_id=340760214]
 script = ExtResource("1")
-design_path = "res://tests/fixtures/silent_hill_3_church_tarot.json"
-layout_path = "res://tests/fixtures/silent_hill_3_church_tarot.json"
+enable_room_composition = false
+design_path = "res://tests/fixtures/re1_remake_mansion.json"
+layout_path = "res://tests/fixtures/re1_remake_mansion.json"

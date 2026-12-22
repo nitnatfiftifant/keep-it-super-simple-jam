@@ -1,0 +1,121 @@
+SPATIAL METRICS + POLYGONAL GEOMETRY V4
+======================================
+
+Copy the new folders/files from this archive into the Godot project root, preserving paths.
+The archive does not overwrite existing project files. Apply the integration edits to the existing procedural scene manually as described below. No GitHub files or commits are changed by this archive.
+
+NEW FILES
+---------
+abstract_level/generation/level_design_spatial_profile_resolver.gd
+abstract_level/generation/level_design_spatial_composer_v4.gd
+gameplay/polygonal_architectural_blockout_builder.gd
+gameplay/polygonal_architectural_ceiling_builder.gd
+docs/spatial_geometry_v4_contract.md
+
+INTEGRATE gameplay/procedural_architectural_level.gd
+---------------------------------------------------
+
+1. Change the first line:
+
+FROM:
+extends "res://gameplay/architectural_blockout_builder.gd"
+
+TO:
+extends "res://gameplay/polygonal_architectural_blockout_builder.gd"
+
+2. Replace the SpatialComposerV3 preload with these two constants:
+
+const SpatialProfileResolver = preload(
+    "res://abstract_level/generation/level_design_spatial_profile_resolver.gd"
+)
+const SpatialComposerV4 = preload(
+    "res://abstract_level/generation/level_design_spatial_composer_v4.gd"
+)
+
+Keep the existing SpatialDemand preload.
+
+3. Replace the CeilingBuilder preload path:
+
+FROM:
+"res://gameplay/architectural_ceiling_builder.gd"
+
+TO:
+"res://gameplay/polygonal_architectural_ceiling_builder.gd"
+
+4. Add these exports under the existing Spatial Composition export group, or create a separate Actor Spatial Profile group:
+
+@export_group("Actor Spatial Profile")
+@export_range(0.1, 1.5, 0.01) var actor_capsule_radius_m := 0.32
+@export_range(0.5, 4.0, 0.01) var actor_height_m := 1.8
+@export_range(0.1, 2.0, 0.01) var actor_turning_radius_m := 0.48
+@export_range(0.0, 0.5, 0.01) var actor_side_clearance_m := 0.10
+@export_range(0.0, 0.5, 0.01) var actor_overhead_clearance_m := 0.15
+@export_range(0.0, 0.8, 0.01) var actor_step_height_m := 0.30
+@export_range(1.0, 89.0, 0.5) var actor_max_slope_degrees := 38.0
+@export var level_spatial_profile: Dictionary = {}
+
+These are starting values. Set them to the actual player collision capsule and movement controller dimensions.
+
+5. Immediately after the existing call to SpatialDemand.build(...), and before the subsequent `_has_errors(...)` check, add:
+
+demand = SpatialProfileResolver.apply(
+    design,
+    demand,
+    {
+        "actor_profile": {
+            "capsule_radius_m": actor_capsule_radius_m,
+            "height_m": actor_height_m,
+            "turning_radius_m": actor_turning_radius_m,
+            "side_clearance_m": actor_side_clearance_m,
+            "overhead_clearance_m": actor_overhead_clearance_m,
+            "step_height_m": actor_step_height_m,
+            "max_slope_degrees": actor_max_slope_degrees
+        },
+        "level_profile": level_spatial_profile
+    }
+)
+
+6. Replace the composer call:
+
+FROM:
+var composition: Dictionary = SpatialComposerV3.compose_candidates(
+
+TO:
+var composition: Dictionary = SpatialComposerV4.compose_candidates(
+
+Keep its existing arguments and options unchanged.
+
+7. For clarity, rename the Output labels `SPATIAL COMPOSER V3` / `Spatial Composer V3` to V4.
+
+8. For the first geometry smoke test, temporarily set `enable_room_composition = false` in the Inspector. The existing RoomComposer still places local partitions and fixtures using rectangular bounds; those objects are not yet clipped to the new polygon contours. Re-enable it only after checking the relevant rooms, or after its local geometry is adapted to polygon boundaries. Mission topology, routes, gates, stairs, and entity placement remain part of the existing pipeline.
+
+PROFILE AUTHORING
+-----------------
+Per-space profiles are authored inside the existing LevelDesign JSON. Example location:
+
+spaces[].target_properties.spatial_character_profile
+
+A profile may set `gameplay_intent`, `tension`, `shape`, `environment`, and `metrics`. The complete schema and examples are in docs/spatial_geometry_v4_contract.md.
+
+For transition geometry use:
+
+transitions[].spatial_profile
+
+The profile changes only geometric realization. Do not put routes, alternate paths, or new connections in these profiles. Those still belong in the existing Gameplay Structure / Transition graph.
+
+EDITOR VERIFICATION
+-------------------
+
+1. Open the project in Godot Editor and run the same generation scene with the same fixture and seed.
+2. Confirm the graph counts are unchanged: spaces, transitions, and vertical transitions must match the v3 run.
+3. Confirm `[POLYGONAL ARCHITECTURE]` is emitted, wall/floor generation completes, and gates/stairs still align with their ports.
+4. Inspect the generated polygon boundaries, floor openings, and connector footprints. Change `spatial_layout_seed` to compare deterministic contour variants.
+5. Give one existing LevelSpace an explicit open/vegetation profile and another an organic/natural profile to check the environmental boundary modes. Do not create additional graph nodes for the environment.
+6. Check vertical openings in floors and matching ceiling cutouts; the polygon synthesis splits the surrounding surface into simple pieces so the opening is not triangulated back into a solid floor.
+
+IMPORTANT LIMITATION
+-------------------
+
+This iteration is deliberately a compatibility bridge, not the final continuous graph solver. V3 still places macro spaces and uses cardinal ports; V4 adds polygonal room boundaries, protected legacy portals, smooth sampled connector footprints, polygon floor/ceiling synthesis, and metric-based candidate scoring. Exact circles/triangles, arbitrary-angle ports, continuous macro placement, variable-height cave ceilings, terrain slopes, and full forest scattering remain later work.
+
+Godot 4.8 beta2 is not installed in the packaging environment. The files are locally inspected, but have not been parsed or executed by Godot here. The first Editor run is required to confirm engine-level syntax and scene integration.
