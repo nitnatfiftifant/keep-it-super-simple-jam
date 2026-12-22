@@ -1,46 +1,34 @@
-Level Design Console Report
-===========================
+LEVEL DESIGN BLOCKOUT GEOMETRY FIX
 
-Добавляет подробный текстовый отчёт в Godot Output при запуске Level Design Blockout.
-Никаких окон, вкладок, UI или изменения игровой камеры.
+Replace:
+  gameplay/level_design_blockout_builder.gd
 
-Файлы в архиве:
-  gameplay/level_design_console_report.gd
+Add:
+  tests/level_design_blockout_geometry_regression_test.gd
+  tests/level_design_blockout_geometry_regression_test.tscn
 
-Установка:
-1. Скопируй gameplay/level_design_console_report.gd в одноимённую папку проекта.
-2. Открой gameplay/level_design_blockout.gd.
-3. Добавь preload рядом с остальными const:
+FIX
+The wall generator previously passed local ranges [-size/2, +size/2] into the merge/build stage,
+which interpreted them as world coordinates. Walls belonging to spaces whose centers were not
+near the origin were therefore built around world origin while floors remained at the correct
+positions. The builder now converts wall ranges and opening intervals to world coordinates before
+merging and instantiating wall segments.
 
-   const ConsoleReportScript = preload("res://gameplay/level_design_console_report.gd")
+DIAGNOSTICS
+The builder now prints a geometry trace to Godot Output by default:
+  SPACE bounds
+  OPENING ports and widths
+  WALL_INPUT local-to-world opening conversion and solid intervals
+  WALL_BUILT final segment center/size and source spaces
+  GATE center/size/port
+  AUDIT basic checks of generated wall dimensions and collision nodes
 
-4. В _ready(), сразу после успешного builder.build(...), добавь:
+Set builder.debug_geometry = false to disable the trace after diagnosis.
 
-   ConsoleReportScript.print_report(model, design, layout)
+TEST
+Open tests/level_design_blockout_geometry_regression_test.tscn and run it with F6.
+It checks that records_storage walls are generated at world X=-25 and X=-20, rather than near X=0.
 
-   То есть после:
-   if not builder.build(model, design, layout):
-       push_error("Не удалось построить Level Design Blockout.")
-       return
+Also run the existing tests/level_design_blockout_regression_test.tscn with F6.
 
-   и до _build_player().
-
-Отчёт печатается один раз при успешном построении Blockout.
-
-Содержимое:
-- стартовое пространство, Quest Location и точная позиция игрока;
-- Places -> Subplaces -> LevelSpaces;
-- геометрия LevelSpaces: центр и размер;
-- все Transition: логические связи, тип, gate, route roles, физические стороны/смещения,
-  ширина/высота проёма и вычисленные мировые координаты обоих портов;
-- Anchors и их физические координаты/размеры/поворот;
-- EventPlacements с Entity, Action, Space, Subplace, Anchor и физической позицией;
-- Landmarks, Routes, Sequences и Design Constraints;
-- диагностические сообщения LevelDesign и Spatial Layout validators;
-- итоговые счётчики.
-
-Отчёт строится из LevelDesignModel, QuestModel и Spatial Layout JSON, а не из мешей.
-
-Проверка:
-Архив проверен на целостность. GDScript не запускался в Godot Editor в этой среде.
-После установки запусти gameplay/level_design_blockout.tscn через F6 и смотри Output.
+This archive has not been run in Godot in this environment. The Editor/F6 tests must be run locally.
