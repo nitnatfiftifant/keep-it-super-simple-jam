@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "purpose": "Регрессионный набор для пространственной раскладки. Сценарии уже находятся в tests/fixtures проекта.",
+  "cases": [
+    {
+      "id": "re9_grace_basement",
+      "path": "res://tests/fixtures/re9_grace_basement.json",
+      "checks": [
+        "six_exit_hub",
+        "multiple_ports_per_wall",
+        "vertical_stair_links",
+        "gated_connection"
+      ],
+      "expected_locations": 7,
+      "expected_max_degree": 6
+    },
+    {
+      "id": "re9_grace_care_center",
+      "path": "res://tests/fixtures/re9_grace_care_center.json",
+      "checks": [
+        "five_exit_hub",
+        "loops",
+        "multiple_ports_per_wall"
+      ],
+      "expected_locations": 8,
+      "expected_max_degree": 5
+    },
+    {
+      "id": "re2r_rpd",
+      "path": "res://tests/fixtures/re2r_rpd.json",
+      "checks": [
+        "cyclic_graph",
+        "fallback_tree_embedding",
+        "non_tree_corridors"
+      ],
+      "expected_locations": 11,
+      "expected_max_degree": 5
+    },
+    {
+      "id": "re3_nemesis_clock_hospital",
+      "path": "res://tests/fixtures/re3_nemesis_clock_hospital.json",
+      "checks": [
+        "branched_graph",
+        "gate_links",
+        "long_linear_wings"
+      ],
+      "expected_locations": 13,
+      "expected_max_degree": 3
+    },
+    {
+      "id": "sample_clinic",
+      "path": "res://tests/fixtures/sample_clinic.json",
+      "checks": [
+        "baseline",
+        "gated_connection"
+      ],
+      "expected_locations": 4,
+      "expected_max_degree": 3
+    }
+  ],
+  "room_shape_cases": [
+    {
+      "id": "compact_room",
+      "size": [
+        6,
+        6
+      ],
+      "purpose": "проверка минимального помещения и двух дверных проёмов"
+    },
+    {
+      "id": "wide_hall",
+      "size": [
+        16,
+        10
+      ],
+      "purpose": "проверка нескольких портов на длинной стене"
+    },
+    {
+      "id": "long_room",
+      "size": [
+        18,
+        8
+      ],
+      "purpose": "проверка смещённых проходов и габаритов стен"
+    },
+    {
+      "id": "large_chamber",
+      "size": [
+        16,
+        16
+      ],
+      "purpose": "проверка большого узлового помещения"
+    }
+  ],
+  "spatial_layout_variants": [
+    {
+      "id": "compact_rooms",
+      "path": "res://tests/fixtures/spatial_rooms_compact.json",
+      "quest_path": "res://tests/fixtures/sample_clinic.json"
+    },
+    {
+      "id": "wide_hall",
+      "path": "res://tests/fixtures/spatial_rooms_wide_hall.json",
+      "quest_path": "res://tests/fixtures/sample_clinic.json"
+    },
+    {
+      "id": "long_archive",
+      "path": "res://tests/fixtures/spatial_rooms_long_archive.json",
+      "quest_path": "res://tests/fixtures/sample_clinic.json"
+    },
+    {
+      "id": "large_chamber",
+      "path": "res://tests/fixtures/spatial_rooms_large_chamber.json",
+      "quest_path": "res://tests/fixtures/sample_clinic.json"
+    }
+  ]
+}

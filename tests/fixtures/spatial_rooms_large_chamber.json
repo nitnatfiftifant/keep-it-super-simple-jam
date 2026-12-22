@@ -1,0 +1,87 @@
+{
+  "schema_version": 2,
+  "rooms": [
+    {
+      "id": "reception",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    {
+      "id": "records_office",
+      "position": [
+        -14,
+        0,
+        0
+      ],
+      "size": [
+        10,
+        10
+      ]
+    },
+    {
+      "id": "generator_room",
+      "position": [
+        14,
+        0,
+        0
+      ],
+      "size": [
+        10,
+        10
+      ]
+    },
+    {
+      "id": "archive",
+      "position": [
+        0,
+        0,
+        -14
+      ],
+      "size": [
+        10,
+        10
+      ]
+    }
+  ],
+  "corridor_width": 2.7,
+  "wall_height": 3.2,
+  "player_spawn": [
+    0,
+    0.95,
+    2
+  ],
+  "entity_positions": {
+    "staff_card": [
+      -13,
+      0.45,
+      1.5
+    ],
+    "fuse": [
+      13,
+      0.45,
+      1.5
+    ],
+    "power_panel": [
+      13,
+      1.15,
+      -2
+    ],
+    "archive_gate": [
+      0,
+      1,
+      -6
+    ],
+    "case_file": [
+      1,
+      0.5,
+      -13
+    ]
+  }
+}
