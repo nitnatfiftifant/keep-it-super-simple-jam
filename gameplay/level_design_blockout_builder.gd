@@ -6,6 +6,7 @@ const LayoutValidator = preload("res://gameplay/level_design_layout_validator.gd
 const DEFAULT_WALL_HEIGHT := 3.2
 const DEFAULT_WALL_THICKNESS := 0.22
 const DEFAULT_FLOOR_THICKNESS := 0.28
+const DEFAULT_DOOR_OPENING_HEIGHT := 2.5
 
 @export var debug_geometry := true
 
@@ -174,13 +175,19 @@ func _collect_openings(layout: Dictionary) -> Dictionary:
 			wall_height_by_space.get(to_id, DEFAULT_WALL_HEIGHT)
 		)
 
-		var opening_height := float(
-			connector_height_by_transition.get(
-				transition_id,
-				minf(from_height, to_height)
-			)
+		var opening_height := minf(
+			minf(
+				float(
+					transition.get(
+						"opening_height_m",
+						DEFAULT_DOOR_OPENING_HEIGHT
+					)
+				),
+				from_height
+			),
+			to_height
 		)
-
+		
 		var width := float(entry.get("width", 2.2))
 
 		_add_opening(
