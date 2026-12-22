@@ -184,6 +184,7 @@ func _remove_generated_view() -> void:
 			node.queue_free()
 
 
+
 func _create_view(model: SpatialCompositionModel) -> void:
 	var bounds := Rect2()
 	var has_bounds := false
@@ -200,6 +201,7 @@ func _create_view(model: SpatialCompositionModel) -> void:
 				bounds = bounds.expand(point)
 
 	if not has_bounds:
+		push_error("[VIEW] No geometry bounds.")
 		return
 
 	var center_2d := bounds.get_center()
@@ -208,18 +210,22 @@ func _create_view(model: SpatialCompositionModel) -> void:
 
 	var camera := Camera3D.new()
 	camera.name = "GeneratedCamera"
-	camera.current = true
-	camera.position = Vector3(
+	camera.fov = 55.0
+	add_child(camera)
+
+	var camera_position := Vector3(
 		center_2d.x + distance * 0.55,
 		distance * 0.9,
 		center_2d.y + distance * 0.75
 	)
-	camera.look_at(
-		Vector3(center_2d.x, 0.0, center_2d.y),
+	var target := Vector3(center_2d.x, 0.0, center_2d.y)
+
+	camera.look_at_from_position(
+		camera_position,
+		target,
 		Vector3.UP
 	)
-	camera.fov = 55.0
-	add_child(camera)
+	camera.current = true
 
 	var light := DirectionalLight3D.new()
 	light.name = "GeneratedLight"
@@ -227,13 +233,15 @@ func _create_view(model: SpatialCompositionModel) -> void:
 	light.light_energy = 1.2
 	add_child(light)
 
-	var environment := WorldEnvironment.new()
-	environment.name = "GeneratedEnvironment"
+	var environment_node := WorldEnvironment.new()
+	environment_node.name = "GeneratedEnvironment"
 
 	var env := Environment.new()
-	env.background_mode = Environment.BG_SKY
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color(0.055, 0.065, 0.075)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.55, 0.58, 0.62)
 	env.ambient_light_energy = 0.7
-	environment.environment = env
-	add_child(environment)
+
+	environment_node.environment = env
+	add_child(environment_node)

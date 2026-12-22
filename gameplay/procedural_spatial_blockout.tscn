@@ -1,7 +1,7 @@
+[gd_scene format=3 uid="uid://cbddnxgbqcm4b"]
 
-[gd_scene load_steps=2 format=3]
+[ext_resource type="Script" uid="uid://b2c4cp5wq7rc7" path="res://gameplay/procedural_spatial_blockout.gd" id="1"]
 
-[ext_resource type="Script" path="res://gameplay/procedural_spatial_blockout.gd" id="1"]
-
-[node name="ProceduralSpatialBlockout" type="Node3D"]
+[node name="ProceduralSpatialBlockout" type="Node3D" unique_id=1253052114]
 script = ExtResource("1")
+build_corridor_walls = false
