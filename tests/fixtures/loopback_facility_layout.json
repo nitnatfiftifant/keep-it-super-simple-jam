@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "start_space_id": "central_hub",
+  "wall_height": 3.4,
+  "wall_thickness": 0.22,
+  "floor_thickness": 0.28,
+  "spaces": [
+	{
+	  "space_id": "central_hub",
+	  "center": [0.0, 0.0, 0.0],
+	  "size": [10.0, 8.0]
+	},
+	{
+	  "space_id": "east_lab",
+	  "center": [10.0, 0.0, 0.0],
+	  "size": [10.0, 8.0]
+	},
+	{
+	  "space_id": "south_east_service",
+	  "center": [10.0, 0.0, 8.0],
+	  "size": [10.0, 8.0]
+	},
+	{
+	  "space_id": "south_wing",
+	  "center": [0.0, 0.0, 8.0],
+	  "size": [10.0, 8.0]
+	},
+	{
+	  "space_id": "north_archive",
+	  "center": [0.0, 0.0, -8.0],
+	  "size": [10.0, 8.0]
+	},
+	{
+	  "space_id": "west_maintenance",
+	  "center": [-10.0, 0.0, 8.0],
+	  "size": [10.0, 8.0]
+	}
+  ],
+  "transitions": [
+	{
+	  "transition_id": "hub_to_lab",
+	  "from_side": "east",
+	  "to_side": "west",
+	  "from_offset": 0.0,
+	  "to_offset": 0.0,
+	  "width": 3.2,
+	  "height": 2.7
+	},
+	{
+	  "transition_id": "lab_to_service",
+	  "from_side": "south",
+	  "to_side": "north",
+	  "from_offset": 0.0,
+	  "to_offset": 0.0,
+	  "width": 2.4,
+	  "height": 2.5
+	},
+	{
+	  "transition_id": "service_to_south",
+	  "from_side": "west",
+	  "to_side": "east",
+	  "from_offset": 0.0,
+	  "to_offset": 0.0,
+	  "width": 2.4,
+	  "height": 2.5
+	},
+	{
+	  "transition_id": "south_to_hub",
+	  "from_side": "north",
+	  "to_side": "south",
+	  "from_offset": 0.0,
+	  "to_offset": 0.0,
+	  "width": 2.8,
+	  "height": 2.6
+	},
+	{
+	  "transition_id": "hub_to_archive",
+	  "from_side": "north",
+	  "to_side": "south",
+	  "from_offset": 0.0,
+	  "to_offset": 0.0,
+	  "width": 2.2,
+	  "height": 2.4
+	},
+	{
+	  "transition_id": "south_to_maintenance",
+	  "from_side": "west",
+	  "to_side": "east",
+	  "from_offset": 0.0,
+	  "to_offset": 0.0,
+	  "width": 2.2,
+	  "height": 2.4
+	}
+  ],
+  "player_spawn": [0.0, 0.0, 0.0],
+  "landmark_positions": {},
+  "anchor_positions": {}
+}

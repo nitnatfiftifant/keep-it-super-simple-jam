@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://bnflhwlkcanf4"]
+
+[ext_resource type="Script" uid="uid://bxv4iu7ktn4hn" path="res://gameplay/architectural_blockout_builder.gd" id="1"]
+
+[node name="LoopbackFacilityBlockout" type="Node3D" unique_id=509842206]
+script = ExtResource("1")
+design_path = "res://tests/fixtures/loopback_facility_level_design.json"
+layout_path = "res://tests/fixtures/loopback_facility_layout.json"

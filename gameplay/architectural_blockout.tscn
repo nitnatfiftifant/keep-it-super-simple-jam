@@ -1,7 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://jebdjprkej27"]
 
-[ext_resource type="Script" path="res://gameplay/architectural_blockout_builder.gd" id="1"]
-[ext_resource type="Script" path="res://abstract_level/model/level_design_model.gd" id="2"]
+[ext_resource type="Script" uid="uid://bxv4iu7ktn4hn" path="res://gameplay/architectural_blockout_builder.gd" id="1"]
 
-[node name="ArchitecturalBlockout" type="Node3D"]
+[node name="ArchitecturalBlockout" type="Node3D" unique_id=1538507810]
 script = ExtResource("1")

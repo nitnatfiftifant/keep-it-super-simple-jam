@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "level_id": "loopback_facility",
+  "display_name": "Loopback Facility",
+  "places": [],
+  "subplaces": [],
+  "spaces": [
+	{
+	  "id": "central_hub",
+	  "quest_location_id": "start",
+	  "role": "hub"
+	},
+	{
+	  "id": "east_lab",
+	  "quest_location_id": "east",
+	  "role": "functional"
+	},
+	{
+	  "id": "south_east_service",
+	  "quest_location_id": "service",
+	  "role": "service"
+	},
+	{
+	  "id": "south_wing",
+	  "quest_location_id": "south",
+	  "role": "functional"
+	},
+	{
+	  "id": "north_archive",
+	  "quest_location_id": "north",
+	  "role": "branch"
+	},
+	{
+	  "id": "west_maintenance",
+	  "quest_location_id": "maintenance",
+	  "role": "branch"
+	}
+  ],
+  "transitions": [
+	{
+	  "id": "hub_to_lab",
+	  "from_space_id": "central_hub",
+	  "to_space_id": "east_lab",
+	  "directionality": "bidirectional",
+	  "kind": "open_passage"
+	},
+	{
+	  "id": "lab_to_service",
+	  "from_space_id": "east_lab",
+	  "to_space_id": "south_east_service",
+	  "directionality": "bidirectional",
+	  "kind": "open_passage"
+	},
+	{
+	  "id": "service_to_south",
+	  "from_space_id": "south_east_service",
+	  "to_space_id": "south_wing",
+	  "directionality": "bidirectional",
+	  "kind": "open_passage"
+	},
+	{
+	  "id": "south_to_hub",
+	  "from_space_id": "south_wing",
+	  "to_space_id": "central_hub",
+	  "directionality": "bidirectional",
+	  "kind": "open_passage"
+	},
+	{
+	  "id": "hub_to_archive",
+	  "from_space_id": "central_hub",
+	  "to_space_id": "north_archive",
+	  "directionality": "bidirectional",
+	  "kind": "open_passage"
+	},
+	{
+	  "id": "south_to_maintenance",
+	  "from_space_id": "south_wing",
+	  "to_space_id": "west_maintenance",
+	  "directionality": "bidirectional",
+	  "kind": "open_passage"
+	}
+  ],
+  "routes": [],
+  "sequences": [],
+  "landmarks": [],
+  "anchors": [],
+  "event_placements": [],
+  "constraints": []
+}
