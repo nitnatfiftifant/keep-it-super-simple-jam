@@ -1,7 +1,9 @@
 extends RefCounted
 class_name ReachabilitySolver
 
-static func solve(model: QuestModel, max_states: int = 10000) -> Dictionary:
+static func solve(model: QuestModel, max_states: int = 10000, cancellation_token: Variant = null) -> Dictionary:
+	if _is_cancelled(cancellation_token):
+		return _cancelled_result(0)
 	if model.goal_entity_ids.is_empty():
 		return {"status": "NO_GOAL", "explored_states": 0, "reason": "Не заданы цели в goal_entity_ids."}
 	if max_states <= 0:
@@ -21,6 +23,8 @@ static func solve(model: QuestModel, max_states: int = 10000) -> Dictionary:
 	var max_parallel_actions := 0
 
 	while queue_head < queue.size():
+		if _is_cancelled(cancellation_token):
+			return _cancelled_result(explored_states)
 		if explored_states >= max_states:
 			return {"status": "INCONCLUSIVE", "explored_states": explored_states, "reason": "Достигнут лимит полного перебора достижимых состояний; отсутствие софтлоков не доказано."}
 		var state_index: int = queue[queue_head]
@@ -31,13 +35,19 @@ static func solve(model: QuestModel, max_states: int = 10000) -> Dictionary:
 			goal_indices.append(state_index)
 			continue
 
-		var successors := _get_successors(model, state)
+		var successors := _get_successors(model, state, cancellation_token)
+		if _is_cancelled(cancellation_token):
+			return _cancelled_result(explored_states)
 		var available_action_ids: Dictionary = {}
 		for successor: Dictionary in successors:
+			if _is_cancelled(cancellation_token):
+				return _cancelled_result(explored_states)
 			if str(successor.get("kind", "")) == "action":
 				available_action_ids[str(successor.get("action_id", ""))] = true
 		max_parallel_actions = maxi(max_parallel_actions, available_action_ids.size())
 		for successor: Dictionary in successors:
+			if _is_cancelled(cancellation_token):
+				return _cancelled_result(explored_states)
 			var next_state: QuestState = successor["state"]
 			var fingerprint := _state_fingerprint(next_state)
 			var next_index: int
@@ -57,10 +67,16 @@ static func solve(model: QuestModel, max_states: int = 10000) -> Dictionary:
 		return {"status": "UNREACHABLE", "explored_states": states.size(), "reason": "Не найдено допустимое состояние, в котором выполнены все заданные условия цели.", "_states": states, "_edges": edges, "_goal_indices": goal_indices}
 
 	var reverse_edges: Array = []
-	for _index in range(states.size()):
+	for state_init_index in range(states.size()):
+		if (state_init_index % 128) == 0 and _is_cancelled(cancellation_token):
+			return _cancelled_result(explored_states)
 		reverse_edges.append([])
 	for from_index in range(edges.size()):
+		if _is_cancelled(cancellation_token):
+			return _cancelled_result(explored_states)
 		for edge: Dictionary in edges[from_index]:
+			if _is_cancelled(cancellation_token):
+				return _cancelled_result(explored_states)
 			reverse_edges[int(edge["to"])].append(from_index)
 	var can_reach_goal: Array[bool] = []
 	can_reach_goal.resize(states.size())
@@ -71,24 +87,36 @@ static func solve(model: QuestModel, max_states: int = 10000) -> Dictionary:
 		reverse_queue.append(goal_index)
 	var reverse_head := 0
 	while reverse_head < reverse_queue.size():
+		if _is_cancelled(cancellation_token):
+			return _cancelled_result(explored_states)
 		var current: int = reverse_queue[reverse_head]
 		reverse_head += 1
 		for predecessor: int in reverse_edges[current]:
+			if _is_cancelled(cancellation_token):
+				return _cancelled_result(explored_states)
 			if not can_reach_goal[predecessor]:
 				can_reach_goal[predecessor] = true
 				reverse_queue.append(predecessor)
 
 	var softlocks: Array = []
 	for index in range(states.size()):
+		if _is_cancelled(cancellation_token):
+			return _cancelled_result(explored_states)
 		if can_reach_goal[index] or _goal_reached(model, states[index]):
 			continue
 		var parent_index: int = parents[index]
 		if parent_index == -1 or can_reach_goal[parent_index]:
-			softlocks.append({"state_index": index, "state": states[index].to_dictionary(), "action_chain": _build_path(index, parents, via)})
+			softlocks.append({"state_index": index, "state": states[index].to_dictionary(), "action_chain": _build_path(index, parents, via, cancellation_token)})
+			if _is_cancelled(cancellation_token):
+				return _cancelled_result(explored_states)
 
 	var status := "SOFTLOCKS_FOUND" if not softlocks.is_empty() else "REACHABLE"
-	var goal_path := _build_path(goal_indices[0], parents, via)
-	var metrics := _calculate_metrics(states, parents, edges, goal_indices, max_parallel_actions)
+	var goal_path := _build_path(goal_indices[0], parents, via, cancellation_token)
+	if _is_cancelled(cancellation_token):
+		return _cancelled_result(explored_states)
+	var metrics := _calculate_metrics(states, parents, edges, goal_indices, max_parallel_actions, cancellation_token)
+	if _is_cancelled(cancellation_token):
+		return _cancelled_result(explored_states)
 	return {
 		"status": status,
 		"explored_states": states.size(),
@@ -102,13 +130,15 @@ static func solve(model: QuestModel, max_states: int = 10000) -> Dictionary:
 		"_goal_indices": goal_indices
 	}
 
-static func estimate_key_order_probability(model: QuestModel, key_id: String, gate_id: String, seed_value: int, trials: int = 1000, max_states: int = 10000) -> Dictionary:
-	var graph := solve(model, max_states)
-	return estimate_key_order_probability_from_graph(graph, key_id, gate_id, seed_value, trials)
+static func estimate_key_order_probability(model: QuestModel, key_id: String, gate_id: String, seed_value: int, trials: int = 1000, max_states: int = 10000, cancellation_token: Variant = null) -> Dictionary:
+	var graph := solve(model, max_states, cancellation_token)
+	return estimate_key_order_probability_from_graph(graph, key_id, gate_id, seed_value, trials, cancellation_token)
 
 ## Estimates D01 order probability from an already enumerated reachability graph.
 ## This lets LevelValidator reuse one graph for all probable key/gate pairs.
-static func estimate_key_order_probability_from_graph(graph: Dictionary, key_id: String, gate_id: String, seed_value: int, trials: int = 1000) -> Dictionary:
+static func estimate_key_order_probability_from_graph(graph: Dictionary, key_id: String, gate_id: String, seed_value: int, trials: int = 1000, cancellation_token: Variant = null) -> Dictionary:
+	if str(graph.get("status", "")) == "CANCELLED" or _is_cancelled(cancellation_token):
+		return {"status": "CANCELLED", "probability": 0.0, "samples": 0}
 	if str(graph.get("status", "")) == "INCONCLUSIVE" or not graph.has("_states"):
 		return {"status": "INCONCLUSIVE", "probability": 0.0, "samples": 0}
 	var states: Array = graph["_states"]
@@ -121,13 +151,17 @@ static func estimate_key_order_probability_from_graph(graph: Dictionary, key_id:
 	rng.seed = seed_value
 	var eligible := 0
 	var compliant := 0
-	for _trial in range(maxi(1, trials)):
+	for trial_index in range(maxi(1, trials)):
+		if (trial_index % 8) == 0 and _is_cancelled(cancellation_token):
+			return {"status": "CANCELLED", "probability": 0.0, "samples": eligible}
 		var current := 0
 		var seen: Dictionary = {}
 		var key_obtained := false
 		var reached_goal := false
 		var order_ok := true
-		for _step in range(maxi(1, states.size() * 2)):
+		for step_index in range(maxi(1, states.size() * 2)):
+			if (step_index % 32) == 0 and _is_cancelled(cancellation_token):
+				return {"status": "CANCELLED", "probability": 0.0, "samples": eligible}
 			var state: QuestState = states[current]
 			if state.has_item(key_id):
 				if not key_obtained:
@@ -153,13 +187,29 @@ static func estimate_key_order_probability_from_graph(graph: Dictionary, key_id:
 		return {"status": "NO_KEY_PATH_SAMPLED", "probability": 0.0, "samples": 0}
 	return {"status": "SAMPLED", "probability": float(compliant) / float(eligible), "samples": eligible, "seed": seed_value}
 
-static func _calculate_metrics(states: Array, parents: Array, edges: Array, goal_indices: Array, max_parallel_actions: int) -> Dictionary:
+static func _is_cancelled(cancellation_token: Variant) -> bool:
+	if cancellation_token == null:
+		return false
+	return bool(cancellation_token.call("is_cancelled"))
+
+static func _cancelled_result(explored_states: int) -> Dictionary:
+	return {
+		"status": "CANCELLED",
+		"explored_states": explored_states,
+		"reason": "Перебор состояний отменён пользователем."
+	}
+
+static func _calculate_metrics(states: Array, parents: Array, edges: Array, goal_indices: Array, max_parallel_actions: int, cancellation_token: Variant = null) -> Dictionary:
 	var action_ids: Dictionary = {}
 	var max_depth := 0
 	for index in range(states.size()):
+		if _is_cancelled(cancellation_token):
+			return {}
 		var depth := 0
 		var cursor := index
 		while parents[cursor] != -1:
+			if (depth % 64) == 0 and _is_cancelled(cancellation_token):
+				return {}
 			depth += 1
 			cursor = parents[cursor]
 		max_depth = maxi(max_depth, depth)
@@ -169,7 +219,9 @@ static func _calculate_metrics(states: Array, parents: Array, edges: Array, goal
 	var mandatory: Array[String] = []
 	var optional: Array[String] = []
 	for action_id: String in action_ids:
-		if not _goal_reachable_without_action(edges, goal_indices, action_id):
+		if _is_cancelled(cancellation_token):
+			return {}
+		if not _goal_reachable_without_action(edges, goal_indices, action_id, cancellation_token):
 			mandatory.append(action_id)
 		else:
 			optional.append(action_id)
@@ -184,7 +236,7 @@ static func _calculate_metrics(states: Array, parents: Array, edges: Array, goal
 		"goal_state_count": goal_indices.size()
 	}
 
-static func _goal_reachable_without_action(edges: Array, goal_indices: Array, excluded_action_id: String) -> bool:
+static func _goal_reachable_without_action(edges: Array, goal_indices: Array, excluded_action_id: String, cancellation_token: Variant = null) -> bool:
 	var reached: Dictionary = {0: true}
 	var queue: Array[int] = [0]
 	var head := 0
@@ -192,6 +244,8 @@ static func _goal_reachable_without_action(edges: Array, goal_indices: Array, ex
 	for goal_index: int in goal_indices:
 		goals[goal_index] = true
 	while head < queue.size():
+		if _is_cancelled(cancellation_token):
+			return false
 		var current: int = queue[head]
 		head += 1
 		if goals.has(current):
@@ -205,9 +259,11 @@ static func _goal_reachable_without_action(edges: Array, goal_indices: Array, ex
 				queue.append(target)
 	return false
 
-static func _get_successors(model: QuestModel, state: QuestState) -> Array:
+static func _get_successors(model: QuestModel, state: QuestState, cancellation_token: Variant = null) -> Array:
 	var result: Array = []
 	for entity: Dictionary in model.entities.values():
+		if _is_cancelled(cancellation_token):
+			return result
 		var entity_id := str(entity.get("id", ""))
 		if state.is_entity_revealed(entity_id):
 			continue
@@ -223,6 +279,8 @@ static func _get_successors(model: QuestModel, state: QuestState) -> Array:
 		var next_state := _copy_state(state)
 		next_state.reveal_entity(entity_id)
 		for revealed_id: String in entity.get("reveals", []):
+			if _is_cancelled(cancellation_token):
+				return result
 			next_state.reveal_entity(revealed_id)
 		next_state.event_log.append({"type": "ENTITY_INSPECTED", "entity_id": entity_id})
 		result.append({"state": next_state, "kind": "inspect", "label": "осмотреть %s" % entity_id})
@@ -230,6 +288,8 @@ static func _get_successors(model: QuestModel, state: QuestState) -> Array:
 	if model.is_spatialized():
 		var location: Dictionary = model.get_location(state.current_location)
 		for raw_connection: Variant in location.get("connections", []):
+			if _is_cancelled(cancellation_token):
+				return result
 			var connection: Dictionary = {}
 			if typeof(raw_connection) == TYPE_STRING:
 				connection = {"to": str(raw_connection)}
@@ -248,10 +308,14 @@ static func _get_successors(model: QuestModel, state: QuestState) -> Array:
 			result.append({"state": next_state, "kind": "move", "label": "перейти %s" % target_location})
 
 	for action_id: String in model.actions.keys():
+		if _is_cancelled(cancellation_token):
+			return result
 		var action: Dictionary = model.get_action(action_id)
 		var options: Array = action.get("allowed_options", [])
 		if str(action.get("verb", "")) == "solve" and not options.is_empty():
 			for option: Variant in options:
+				if _is_cancelled(cancellation_token):
+					return result
 				var option_state := _copy_state(state)
 				var option_result := ActionExecutor.execute(action_id, model, option_state, {"option": str(option)})
 				if bool(option_result.get("ok", false)):
@@ -277,10 +341,12 @@ static func _copy_state(source: QuestState) -> QuestState:
 	copy.restore(source.to_dictionary())
 	return copy
 
-static func _build_path(index: int, parents: Array, via: Array) -> Array[String]:
+static func _build_path(index: int, parents: Array, via: Array, cancellation_token: Variant = null) -> Array[String]:
 	var path: Array[String] = []
 	var cursor := index
 	while parents[cursor] != -1:
+		if _is_cancelled(cancellation_token):
+			return []
 		path.push_front(str(via[cursor]))
 		cursor = parents[cursor]
 	return path

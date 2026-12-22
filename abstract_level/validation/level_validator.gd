@@ -1,17 +1,27 @@
 extends RefCounted
 class_name LevelValidator
 
-static func validate(model: LevelModel, max_states: int = 10000) -> Dictionary:
+static func validate(model: LevelModel, max_states: int = 10000, cancellation_token: Variant = null) -> Dictionary:
+	if _is_cancelled(cancellation_token):
+		return _cancelled_report([], {"status": "CANCELLED", "explored_states": 0, "reason": "Проверка отменена до начала перебора."})
 	var issues: Array = model.validate_structure()
+	if _is_cancelled(cancellation_token):
+		return _cancelled_report(issues, {"status": "CANCELLED", "explored_states": 0, "reason": "Проверка отменена во время структурной проверки."})
 	issues.append_array(model.survival.validate_structure(model))
+	if _is_cancelled(cancellation_token):
+		return _cancelled_report(issues, {"status": "CANCELLED", "explored_states": 0, "reason": "Проверка отменена во время проверки survival-слоя."})
 	_check_unlock_relations(model, issues)
+	if _is_cancelled(cancellation_token):
+		return _cancelled_report(issues, {"status": "CANCELLED", "explored_states": 0, "reason": "Проверка отменена во время проверки связей ключей и замков."})
 
 	var has_structural_error := _has_errors(issues)
 	var reachability: Dictionary
 	if has_structural_error:
 		reachability = {"status": "SKIPPED_INVALID_MODEL", "explored_states": 0, "reason": "Проверка достижимости пропущена: сначала необходимо исправить структурные ошибки."}
 	else:
-		reachability = ReachabilitySolver.solve(model, max_states)
+		reachability = ReachabilitySolver.solve(model, max_states, cancellation_token)
+	if str(reachability.get("status", "")) == "CANCELLED":
+		return _cancelled_report(issues, reachability)
 	match str(reachability.get("status", "")):
 		"NO_GOAL":
 			issues.append(_issue("ERROR", "GOAL_NOT_DEFINED", str(reachability.get("reason", "Цель не задана.")), []))
@@ -25,8 +35,13 @@ static func validate(model: LevelModel, max_states: int = 10000) -> Dictionary:
 			issues.append(_issue("WARNING", "REACHABILITY_INCONCLUSIVE", str(reachability.get("reason", "Не удалось полностью проверить достижимость.")), []))
 
 	if reachability.has("_states"):
-		_check_key_reveal_policies(model, reachability, issues)
+		if _check_key_reveal_policies(model, reachability, issues, cancellation_token):
+			return _cancelled_report(issues, {"status": "CANCELLED", "explored_states": int(reachability.get("explored_states", 0)), "reason": "Проверка отменена во время анализа D01."})
+	if _is_cancelled(cancellation_token):
+		return _cancelled_report(issues, {"status": "CANCELLED", "explored_states": int(reachability.get("explored_states", 0)), "reason": "Проверка отменена перед формированием отчёта."})
 	var tension_report := _build_tension_report(model, issues)
+	if _is_cancelled(cancellation_token):
+		return _cancelled_report(issues, {"status": "CANCELLED", "explored_states": int(reachability.get("explored_states", 0)), "reason": "Проверка отменена во время формирования отчёта."})
 	var error_count := 0
 	var warning_count := 0
 	for issue: Dictionary in issues:
@@ -100,9 +115,11 @@ static func _check_unlock_relations(model: LevelModel, issues: Array) -> void:
 			var pair_data: Dictionary = action_pairs[pair]
 			issues.append(_issue("ERROR", "D01_ACTION_WITHOUT_RELATION", "Действие %s открывает замок ключом %s, но соответствующая связь unlocks отсутствует." % [pair_data.action_id, pair_data.key_id], [pair_data.key_id, pair_data.gate_id]))
 
-static func _check_key_reveal_policies(model: LevelModel, reachability: Dictionary, issues: Array) -> void:
+static func _check_key_reveal_policies(model: LevelModel, reachability: Dictionary, issues: Array, cancellation_token: Variant = null) -> bool:
 	var states: Array = reachability.get("_states", [])
 	for raw_pair: Variant in _get_action_key_pairs(model):
+		if _is_cancelled(cancellation_token):
+			return true
 		var pair: Dictionary = raw_pair
 		var key_id := str(pair.get("key_id", ""))
 		var gate_id := str(pair.get("gate_id", ""))
@@ -114,7 +131,10 @@ static func _check_key_reveal_policies(model: LevelModel, reachability: Dictiona
 			issues.append(_issue("ERROR", "D01_POLICY_INVALID", "Для пары ключ–замок %s / %s нужно явно задать reveal_policy: guaranteed, probable или ignore." % [key_id, gate_id], [key_id, gate_id]))
 			continue
 		if policy == "guaranteed":
-			for state: QuestState in states:
+			for state_index in range(states.size()):
+				if (state_index % 64) == 0 and _is_cancelled(cancellation_token):
+					return true
+				var state: QuestState = states[state_index]
 				if state.has_item(key_id) and not state.is_entity_revealed(gate_id):
 					issues.append(_issue("ERROR", "D01_GUARANTEED_ORDER_VIOLATION", "Существует достижимое состояние, в котором ключ %s уже получен, а замок %s ещё не раскрыт." % [key_id, gate_id], [key_id, gate_id]))
 					break
@@ -122,11 +142,15 @@ static func _check_key_reveal_policies(model: LevelModel, reachability: Dictiona
 			if target < 0.0 or target > 1.0:
 				issues.append(_issue("ERROR", "D01_TARGET_INVALID", "Целевая вероятность D01 для пары %s / %s должна быть от 0 до 1." % [key_id, gate_id], [key_id, gate_id]))
 				continue
-			var sample := ReachabilitySolver.estimate_key_order_probability_from_graph(reachability, key_id, gate_id, model.seed, 1000)
+			var sample := ReachabilitySolver.estimate_key_order_probability_from_graph(reachability, key_id, gate_id, model.seed, 1000, cancellation_token)
+			if str(sample.get("status", "")) == "CANCELLED":
+				return true
 			if str(sample.get("status", "")) != "SAMPLED":
 				issues.append(_issue("WARNING", "D01_PROBABILITY_NOT_MEASURED", "Не удалось получить выборку прохождений для пары %s / %s." % [key_id, gate_id], [key_id, gate_id]))
 			elif float(sample.get("probability", 0.0)) < target:
 				issues.append(_issue("WARNING", "D01_PROBABILITY_BELOW_TARGET", "Порядок раскрытия для %s / %s соблюдается в %.1f%% выборки, целевое значение %.1f%% (seed %d, %d прохождений)." % [key_id, gate_id, float(sample.probability) * 100.0, target * 100.0, int(sample.seed), int(sample.samples)], [key_id, gate_id]))
+
+	return false
 
 static func _get_action_key_pairs(model: LevelModel) -> Array:
 	var result_by_pair: Dictionary = {}
@@ -255,3 +279,23 @@ static func _has_errors(issues: Array) -> bool:
 
 static func _issue(severity: String, code: String, message: String, entity_ids: Array) -> Dictionary:
 	return {"severity": severity, "code": code, "message": message, "entity_ids": entity_ids}
+
+
+static func _is_cancelled(cancellation_token: Variant) -> bool:
+	if cancellation_token == null:
+		return false
+	return bool(cancellation_token.call("is_cancelled"))
+
+static func _cancelled_report(issues: Array, reachability: Dictionary) -> Dictionary:
+	return {
+		"valid": false,
+		"status": "CANCELLED",
+		"cancelled": true,
+		"error_count": 0,
+		"warning_count": 0,
+		"issues": issues,
+		"reachability": reachability,
+		"metrics": {},
+		"tension_report": {},
+		"reason": str(reachability.get("reason", "Проверка отменена пользователем."))
+	}
