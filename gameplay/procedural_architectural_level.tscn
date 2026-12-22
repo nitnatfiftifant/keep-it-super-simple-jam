@@ -1,0 +1,10 @@
+
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://gameplay/procedural_architectural_level.gd" id="1"]
+
+[node name="ProceduralArchitecturalLevel" type="Node3D"]
+script = ExtResource("1")
+design_path = "res://tests/fixtures/multilevel_level_design.json"
+start_location_id = "start"
+generate_on_ready = true
