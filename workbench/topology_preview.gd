@@ -23,7 +23,9 @@ func _ready() -> void:
 			var spatial_preview := SpatialPreviewScene.instantiate()
 			spatial_preview.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			spatial_preview.size_flags_vertical = Control.SIZE_EXPAND_FILL
-			parent.add_child(spatial_preview)
+			# TabContainer is still constructing its children while this node's
+			# _ready() runs. Defer insertion until the parent finishes setup.
+			parent.call_deferred("add_child", spatial_preview)
 	_generate()
 
 
