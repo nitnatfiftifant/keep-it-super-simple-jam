@@ -128,30 +128,128 @@ func _clear_state() -> void:
 
 func _collect_openings(layout: Dictionary) -> Dictionary:
 	var result: Dictionary = {}
+
+	var wall_height_by_space: Dictionary = layout.get(
+		"wall_height_by_space",
+		{}
+	)
+
+	var connector_height_by_transition: Dictionary = {}
+
+	for raw_connector: Variant in layout.get("connectors", []):
+		if typeof(raw_connector) != TYPE_DICTIONARY:
+			continue
+
+		var connector: Dictionary = raw_connector
+		var tid := str(connector.get("transition_id", ""))
+
+		if not tid.is_empty():
+			connector_height_by_transition[tid] = float(
+				connector.get("wall_height", 3.2)
+			)
+
 	for raw: Variant in layout.get("transitions", []):
 		if typeof(raw) != TYPE_DICTIONARY:
 			continue
+
 		var entry: Dictionary = raw
 		var transition_id := str(entry.get("transition_id", ""))
-		var transition: Dictionary = _active_design.transitions.get(transition_id, {})
+
+		var transition: Dictionary = _active_design.transitions.get(
+			transition_id,
+			{}
+		)
+
 		if transition.is_empty():
 			continue
+
 		var from_id := str(transition.get("from_space_id", ""))
 		var to_id := str(transition.get("to_space_id", ""))
+
+		var from_height := float(
+			wall_height_by_space.get(from_id, DEFAULT_WALL_HEIGHT)
+		)
+
+		var to_height := float(
+			wall_height_by_space.get(to_id, DEFAULT_WALL_HEIGHT)
+		)
+
+		var opening_height := float(
+			connector_height_by_transition.get(
+				transition_id,
+				minf(from_height, to_height)
+			)
+		)
+
 		var width := float(entry.get("width", 2.2))
-		_add_opening(result, from_id, str(entry.get("from_side", "")), float(entry.get("from_offset", 0.0)), width)
-		_add_opening(result, to_id, str(entry.get("to_side", "")), float(entry.get("to_offset", 0.0)), width)
+
+		_add_opening(
+			result,
+			from_id,
+			str(entry.get("from_side", "")),
+			float(entry.get("from_offset", 0.0)),
+			width,
+			opening_height
+		)
+
+		_add_opening(
+			result,
+			to_id,
+			str(entry.get("to_side", "")),
+			float(entry.get("to_offset", 0.0)),
+			width,
+			opening_height
+		)
+
 		if debug_geometry:
-			var from_port := _port_position(_find_space_layout(from_id), str(entry.get("from_side", "")), float(entry.get("from_offset", 0.0)))
-			var to_port := _port_position(_find_space_layout(to_id), str(entry.get("to_side", "")), float(entry.get("to_offset", 0.0)))
-			print("[BLOCKOUT][OPENING] %s | %s/%s -> %s/%s | width=%.2f | ports %s -> %s" % [transition_id, from_id, str(entry.get("from_side", "")), to_id, str(entry.get("to_side", "")), width, _v3(from_port), _v3(to_port)])
+			var from_port := _port_position(
+				_find_space_layout(from_id),
+				str(entry.get("from_side", "")),
+				float(entry.get("from_offset", 0.0))
+			)
+
+			var to_port := _port_position(
+				_find_space_layout(to_id),
+				str(entry.get("to_side", "")),
+				float(entry.get("to_offset", 0.0))
+			)
+
+			print(
+				"[BLOCKOUT][OPENING] %s | %s/%s -> %s/%s | width=%.2f height=%.2f | ports %s -> %s" % [
+					transition_id,
+					from_id,
+					str(entry.get("from_side", "")),
+					to_id,
+					str(entry.get("to_side", "")),
+					width,
+					opening_height,
+					_v3(from_port),
+					_v3(to_port)
+				]
+			)
+
 	return result
 
-func _add_opening(target: Dictionary, space_id: String, side: String, offset: float, width: float) -> void:
+
+func _add_opening(
+	target: Dictionary,
+	space_id: String,
+	side: String,
+	offset: float,
+	width: float,
+	height: float
+) -> void:
 	var key := "%s|%s" % [space_id, side]
+
 	if not target.has(key):
 		target[key] = []
-	target[key].append({"offset": offset, "width": width})
+
+	target[key].append({
+		"offset": offset,
+		"width": width,
+		"height": height
+	})
+
 
 func _build_floor(space_id: String, center: Vector3, size: Vector2, thickness: float, color: Color) -> void:
 	var body := StaticBody3D.new()
@@ -178,37 +276,120 @@ func _collect_space_walls(space_id: String, center: Vector3, size: Vector2, open
 	_add_wall_line(wall_lines, "z", center.x - size.x * 0.5, center.y + wall_height * 0.5, wall_height, wall_thickness, center.z - size.y * 0.5, center.z + size.y * 0.5, center.z, _get_openings(openings, space_id, "west"), space_id, "west")
 	_add_wall_line(wall_lines, "z", center.x + size.x * 0.5, center.y + wall_height * 0.5, wall_height, wall_thickness, center.z - size.y * 0.5, center.z + size.y * 0.5, center.z, _get_openings(openings, space_id, "east"), space_id, "east")
 
-func _add_wall_line(target: Dictionary, axis: String, fixed: float, y_center: float, height: float, thickness: float, range_start: float, range_end: float, local_origin: float, openings: Array, space_id: String, side: String) -> void:
+func _add_wall_line(
+	target: Dictionary,
+	axis: String,
+	fixed: float,
+	y_center: float,
+	height: float,
+	thickness: float,
+	range_start: float,
+	range_end: float,
+	local_origin: float,
+	openings: Array,
+	space_id: String,
+	side: String
+) -> void:
 	var solid_ranges: Array[Vector2] = []
 	var sorted_openings: Array = openings.duplicate(true)
-	sorted_openings.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["offset"]) < float(b["offset"]))
-	var world_openings: Array[Vector2] = []
+
+	sorted_openings.sort_custom(
+		func(a: Dictionary, b: Dictionary) -> bool:
+			return float(a["offset"]) < float(b["offset"])
+	)
+
+	var world_openings: Array[Dictionary] = []
 	var cursor := range_start
+
 	for opening: Dictionary in sorted_openings:
 		var half_width := float(opening["width"]) * 0.5
-		var opening_start := clampf(local_origin + float(opening["offset"]) - half_width, range_start, range_end)
-		var opening_end := clampf(local_origin + float(opening["offset"]) + half_width, range_start, range_end)
-		if opening_end > opening_start + 0.001:
-			world_openings.append(Vector2(opening_start, opening_end))
+
+		var opening_start := clampf(
+			local_origin + float(opening["offset"]) - half_width,
+			range_start,
+			range_end
+		)
+
+		var opening_end := clampf(
+			local_origin + float(opening["offset"]) + half_width,
+			range_start,
+			range_end
+		)
+
+		if opening_end <= opening_start + 0.001:
+			continue
+
+		world_openings.append({
+			"range": Vector2(opening_start, opening_end),
+			"height": minf(float(opening.get("height", height)), height)
+		})
+
 		if opening_start > cursor + 0.02:
 			solid_ranges.append(Vector2(cursor, opening_start))
+
 		cursor = maxf(cursor, opening_end)
+
 	if cursor < range_end - 0.02:
 		solid_ranges.append(Vector2(cursor, range_end))
-	var key := "%s|%.3f|%.3f|%.3f|%.3f" % [axis, fixed, y_center, height, thickness]
+
+	var key := "%s|%.3f|%.3f|%.3f|%.3f" % [
+		axis,
+		fixed,
+		y_center,
+		height,
+		thickness
+	]
+
 	if not target.has(key):
-		target[key] = {"axis": axis, "fixed": fixed, "y": y_center, "height": height, "thickness": thickness, "ranges": [], "openings": [], "sources": []}
+		target[key] = {
+			"axis": axis,
+			"fixed": fixed,
+			"y": y_center,
+			"height": height,
+			"thickness": thickness,
+			"ranges": [],
+			"openings": [],
+			"sources": []
+		}
+
 	var line: Dictionary = target[key]
-	var source := {"space_id": space_id, "side": side}
+	var source := {
+		"space_id": space_id,
+		"side": side
+	}
+
 	line["sources"].append(source)
-	for opening_range: Vector2 in world_openings:
-		line["openings"].append({"range": opening_range, "source": source.duplicate(true)})
+
+	for opening_data: Dictionary in world_openings:
+		line["openings"].append({
+			"range": opening_data["range"],
+			"height": opening_data["height"],
+			"source": source.duplicate(true)
+		})
+
 	for solid_range: Vector2 in solid_ranges:
-		line["ranges"].append({"range": solid_range, "source": source.duplicate(true)})
+		line["ranges"].append({
+			"range": solid_range,
+			"source": source.duplicate(true)
+		})
+
 	line["sources"] = _unique_sources(line["sources"])
 	target[key] = line
+
 	if debug_geometry:
-		print("[BLOCKOUT][WALL_INPUT] %s/%s axis=%s fixed=%.2f world_range=[%.2f, %.2f] openings=%s solids=%s" % [space_id, side, axis, fixed, range_start, range_end, _format_openings(sorted_openings, local_origin), _format_ranges(solid_ranges)])
+		print(
+			"[BLOCKOUT][WALL_INPUT] %s/%s axis=%s fixed=%.2f world_range=[%.2f, %.2f] openings=%s solids=%s" % [
+				space_id,
+				side,
+				axis,
+				fixed,
+				range_start,
+				range_end,
+				_format_openings(sorted_openings, local_origin),
+				_format_ranges(solid_ranges)
+			]
+		)
+
 
 func _build_merged_walls(wall_lines: Dictionary, color: Color) -> void:
 	for line_key: String in wall_lines:
@@ -253,6 +434,87 @@ func _build_merged_walls(wall_lines: Dictionary, color: Color) -> void:
 			_generated_wall_records.append({"node": wall, "position": position, "size": wall_size, "line_key": line_key, "segment": segment, "contributions": merged_entry["contributions"].duplicate(true), "openings": line["openings"].duplicate(true)})
 			if debug_geometry:
 				print("[BLOCKOUT][WALL_BUILT] key=%s range=[%.2f, %.2f] center=%s size=%s sources=%s contributions=%d" % [line_key, segment.x, segment.y, _v3(position), _v3(wall_size), str(actual_sources), merged_entry["contributions"].size()])
+		# -----------------------------------------------------
+		# Restore wall above openings when the room is taller
+		# than the connecting corridor.
+		# -----------------------------------------------------
+
+		var wall_base_y := (
+			float(line["y"])
+			- float(line["height"]) * 0.5
+		)
+
+		for opening_data: Dictionary in line["openings"]:
+			var opening_range: Vector2 = opening_data["range"]
+
+			var opening_height := clampf(
+				float(opening_data.get("height", line["height"])),
+				0.0,
+				float(line["height"])
+			)
+
+			var lintel_height := (
+				float(line["height"]) - opening_height
+			)
+
+			if lintel_height <= 0.02:
+				continue
+
+			var lintel_center_y := (
+				wall_base_y
+				+ opening_height
+				+ lintel_height * 0.5
+			)
+
+			var lintel_length := (
+				opening_range.y - opening_range.x
+			)
+
+			var lintel_position := Vector3.ZERO
+			var lintel_size := Vector3.ZERO
+
+			if str(line["axis"]) == "x":
+				lintel_position = Vector3(
+					(opening_range.x + opening_range.y) * 0.5,
+					lintel_center_y,
+					float(line["fixed"])
+				)
+
+				lintel_size = Vector3(
+					lintel_length,
+					lintel_height,
+					float(line["thickness"])
+				)
+			else:
+				lintel_position = Vector3(
+					float(line["fixed"]),
+					lintel_center_y,
+					(opening_range.x + opening_range.y) * 0.5
+				)
+
+				lintel_size = Vector3(
+					float(line["thickness"]),
+					lintel_height,
+					lintel_length
+				)
+
+			_add_static_box(
+				"WallLintel",
+				lintel_position,
+				lintel_size,
+				color
+			)
+
+			if debug_geometry:
+				print(
+					"[BLOCKOUT][LINTEL] height=%.2f position=%s size=%s" % [
+						lintel_height,
+						_v3(lintel_position),
+						_v3(lintel_size)
+					]
+				)
+
+
 
 func _build_space_area(space_id: String, center: Vector3, size: Vector2) -> void:
 	var area := Area3D.new()
