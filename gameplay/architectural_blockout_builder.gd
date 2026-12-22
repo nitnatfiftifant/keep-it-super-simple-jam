@@ -986,7 +986,8 @@ static func validate_architecture(
 					]
 				)
 
-		# Connector cannot cross another connector.
+		# Connector cannot cross another connector
+		# on the same floor.
 		for j in range(i + 1, connector_ids.size()):
 			var other_connector_id := str(connector_ids[j])
 			var other_connector: Dictionary = connector_layouts[other_connector_id]
@@ -995,6 +996,14 @@ static func validate_architecture(
 				not _valid_array(other_connector.get("start", null), 3)
 				or not _valid_array(other_connector.get("end", null), 3)
 			):
+				continue
+
+			# Соединители на разных этажах не пересекаются
+			# в физическом пространстве, даже если совпадают в XZ.
+			var connector_y := float(connector.start[1])
+			var other_y := float(other_connector.start[1])
+
+			if absf(connector_y - other_y) > 0.1:
 				continue
 
 			var other_rect := _connector_rect(
