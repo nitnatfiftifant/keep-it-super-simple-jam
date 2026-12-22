@@ -4,8 +4,9 @@ const LevelModelScript = preload("res://abstract_level/model/level_model.gd")
 const TextSessionScript = preload("res://abstract_level/simulation/text_session.gd")
 const SpatialBuilderScript = preload("res://gameplay/spatial_level_builder.gd")
 const SpatialLayoutValidatorScript = preload("res://gameplay/spatial_layout_validator.gd")
+const SpatialLayoutGeneratorScript = preload("res://gameplay/spatial_layout_generator.gd")
 @export_file("*.json") var quest_path := "res://tests/fixtures/sample_clinic.json"
-@export_file("*.json") var spatial_path := "res://tests/fixtures/sample_clinic_spatial.json"
+@export_file("*.json") var spatial_path := ""
 const PLAYER_SPEED := 4.2
 const MOUSE_SENSITIVITY := 0.0022
 
@@ -42,16 +43,31 @@ func _ready() -> void:
 	_set_message("ЦЕЛЬ: " + str(model.display_name))
 
 func _load_level() -> bool:
-	if not FileAccess.file_exists(quest_path) or not FileAccess.file_exists(spatial_path):
-		push_error("Не найдены данные сценария или пространственная раскладка.")
+	if not FileAccess.file_exists(quest_path):
+		push_error("Не найден JSON квестового сценария: " + quest_path)
 		return false
 	var quest_data: Variant = JSON.parse_string(FileAccess.get_file_as_string(quest_path))
-	var spatial_data: Variant = JSON.parse_string(FileAccess.get_file_as_string(spatial_path))
-	if typeof(quest_data) != TYPE_DICTIONARY or typeof(spatial_data) != TYPE_DICTIONARY:
-		push_error("Некорректный JSON сценария или пространственной раскладки.")
+	if typeof(quest_data) != TYPE_DICTIONARY:
+		push_error("Некорректный JSON квестового сценария.")
 		return false
 	model = LevelModelScript.from_dictionary(quest_data)
-	layout = spatial_data
+	if spatial_path.strip_edges().is_empty():
+		var generated: Dictionary = SpatialLayoutGeneratorScript.generate(model)
+		if not bool(generated.get("ok", false)):
+			push_error("Автоматическая пространственная раскладка: " + str(generated.get("error", "неизвестная ошибка")))
+			return false
+		layout = generated.get("layout", {})
+		for diagnostic: Variant in generated.get("diagnostics", []):
+			print("[Spatial] " + str(diagnostic))
+	else:
+		if not FileAccess.file_exists(spatial_path):
+			push_error("Не найден JSON пространственной раскладки: " + spatial_path)
+			return false
+		var spatial_data: Variant = JSON.parse_string(FileAccess.get_file_as_string(spatial_path))
+		if typeof(spatial_data) != TYPE_DICTIONARY:
+			push_error("Некорректный JSON пространственной раскладки.")
+			return false
+		layout = spatial_data
 	for issue: Dictionary in model.validate_structure():
 		if str(issue.get("severity", "")) == "ERROR":
 			push_error("Сценарий не прошёл валидацию: " + str(issue.get("message", "")))
