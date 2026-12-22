@@ -3,6 +3,7 @@ extends Node3D
 const LevelModelScript = preload("res://abstract_level/model/level_model.gd")
 const TextSessionScript = preload("res://abstract_level/simulation/text_session.gd")
 const SpatialBuilderScript = preload("res://gameplay/spatial_level_builder.gd")
+const SpatialLayoutValidatorScript = preload("res://gameplay/spatial_layout_validator.gd")
 @export_file("*.json") var quest_path := "res://tests/fixtures/sample_clinic.json"
 @export_file("*.json") var spatial_path := "res://tests/fixtures/sample_clinic_spatial.json"
 const PLAYER_SPEED := 4.2
@@ -55,6 +56,13 @@ func _load_level() -> bool:
 		if str(issue.get("severity", "")) == "ERROR":
 			push_error("Сценарий не прошёл валидацию: " + str(issue.get("message", "")))
 			return false
+	for issue: Dictionary in SpatialLayoutValidatorScript.validate(model, layout):
+		var severity := str(issue.get("severity", "ERROR"))
+		var message := "Пространственная раскладка: " + str(issue.get("message", ""))
+		if severity == "ERROR":
+			push_error(message)
+			return false
+		push_warning(message)
 	session = TextSessionScript.new(model)
 	return true
 

@@ -1,6 +1,6 @@
-[gd_scene format=3 uid="uid://ctgqp6wv6njfi"]
+[gd_scene format=3]
 
-[ext_resource type="Script" uid="uid://d0d5saykee5uh" path="res://gameplay/clinic_3d.gd" id="1"]
+[ext_resource type="Script" path="res://gameplay/clinic_3d.gd" id="1"]
 
-[node name="Clinic3D" type="Node3D" unique_id=1438853148]
+[node name="Clinic3D" type="Node3D"]
 script = ExtResource("1")
