@@ -4,7 +4,5 @@
 
 [node name="ProceduralArchitecturalLevel" type="Node3D" unique_id=340760214]
 script = ExtResource("1")
-spatial_candidate_count = 16
-spatial_layout_seed = 4
 design_path = "res://tests/fixtures/re2r_rpd.json"
 layout_path = "res://tests/fixtures/re2r_rpd.json"
