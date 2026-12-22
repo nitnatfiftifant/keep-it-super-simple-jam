@@ -148,9 +148,11 @@ func _build_corridor(edge: Dictionary, centers: Dictionary, sizes: Dictionary, w
 	var floor_size := Vector3(length, FLOOR_THICKNESS, width) if horizontal else Vector3(width, FLOOR_THICKNESS, length)
 	_add_box("CorridorFloor_" + str(edge["from"]) + "_" + str(edge["to"]), midpoint + Vector3(0, -FLOOR_THICKNESS * 0.5, 0), floor_size, floor_color.darkened(0.12), true)
 	var wall_size := Vector3(length, wall_height, WALL_THICKNESS) if horizontal else Vector3(WALL_THICKNESS, wall_height, length)
-	var offset := Vector3(0, wall_height * 0.5, width * 0.5) if horizontal else Vector3(width * 0.5, wall_height * 0.5, 0)
-	_add_box("CorridorWallA_" + str(edge["from"]) + "_" + str(edge["to"]), midpoint + offset, wall_size, wall_color.darkened(0.08), true)
-	_add_box("CorridorWallB_" + str(edge["from"]) + "_" + str(edge["to"]), midpoint - offset, wall_size, wall_color.darkened(0.08), true)
+	# Высота задаётся отдельно и одинаково для обеих стен. В offset остаётся только боковое смещение.
+	var side_offset := Vector3(0, 0, width * 0.5) if horizontal else Vector3(width * 0.5, 0, 0)
+	var wall_center := midpoint + Vector3(0, wall_height * 0.5, 0)
+	_add_box("CorridorWallA_" + str(edge["from"]) + "_" + str(edge["to"]), wall_center + side_offset, wall_size, wall_color.darkened(0.08), true)
+	_add_box("CorridorWallB_" + str(edge["from"]) + "_" + str(edge["to"]), wall_center - side_offset, wall_size, wall_color.darkened(0.08), true)
 
 func _build_gate(gate_id: String, edge: Dictionary, centers: Dictionary, sizes: Dictionary, width: float, wall_height: float) -> void:
 	var a: Vector3 = centers[edge["from"]]
