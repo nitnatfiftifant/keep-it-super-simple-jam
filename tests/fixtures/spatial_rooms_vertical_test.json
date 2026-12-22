@@ -1,0 +1,94 @@
+{
+  "schema_version": 3,
+  "rooms": [
+    {
+      "id": "reception",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        10,
+        10
+      ]
+    },
+    {
+      "id": "records_office",
+      "position": [
+        -18,
+        0,
+        0
+      ],
+      "size": [
+        10,
+        10
+      ]
+    },
+    {
+      "id": "generator_room",
+      "position": [
+        18,
+        0,
+        0
+      ],
+      "size": [
+        10,
+        10
+      ]
+    },
+    {
+      "id": "archive",
+      "position": [
+        0,
+        3.5,
+        -24
+      ],
+      "size": [
+        10,
+        10
+      ]
+    }
+  ],
+  "corridor_width": 2.7,
+  "wall_height": 3.2,
+  "player_spawn": [
+    0,
+    0.95,
+    2
+  ],
+  "entity_positions": {
+    "staff_card": [
+      -19,
+      0.45,
+      -1
+    ],
+    "fuse": [
+      19,
+      0.45,
+      -1
+    ],
+    "power_panel": [
+      15,
+      1.15,
+      -3
+    ],
+    "archive_gate": [
+      0,
+      1,
+      -6
+    ],
+    "case_file": [
+      1,
+      4.0,
+      -25
+    ]
+  },
+  "vertical_connections": [
+    {
+      "from": "reception",
+      "to": "archive",
+      "type": "stairwell"
+    }
+  ]
+}

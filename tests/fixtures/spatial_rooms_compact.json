@@ -1,5 +1,5 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "rooms": [
     {
       "id": "reception",
@@ -16,7 +16,7 @@
     {
       "id": "records_office",
       "position": [
-        -14,
+        -20,
         0,
         0
       ],
@@ -28,7 +28,7 @@
     {
       "id": "generator_room",
       "position": [
-        14,
+        20,
         0,
         0
       ],
@@ -42,7 +42,7 @@
       "position": [
         0,
         0,
-        -14
+        -20
       ],
       "size": [
         6,
@@ -59,29 +59,30 @@
   ],
   "entity_positions": {
     "staff_card": [
-      -13,
+      -21,
       0.45,
-      1.5
+      -1.0
     ],
     "fuse": [
-      13,
+      21,
       0.45,
-      1.5
+      -1.0
     ],
     "power_panel": [
-      13,
+      18,
       1.15,
       -2
     ],
     "archive_gate": [
       0,
-      1,
-      -6
+      1.0,
+      -6.0
     ],
     "case_file": [
       1,
       0.5,
-      -13
+      -21.0
     ]
-  }
+  },
+  "vertical_connections": []
 }

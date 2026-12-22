@@ -1,0 +1,135 @@
+{
+  "schema_version": 3,
+  "rooms": [
+    {
+      "id": "basement_access",
+      "position": [
+        0,
+        0,
+        -20
+      ],
+      "size": [
+        10,
+        10
+      ]
+    },
+    {
+      "id": "basement_hub",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        10,
+        10
+      ]
+    },
+    {
+      "id": "filing_room",
+      "position": [
+        -20,
+        0,
+        0
+      ],
+      "size": [
+        10,
+        10
+      ]
+    },
+    {
+      "id": "control_room",
+      "position": [
+        20,
+        0,
+        0
+      ],
+      "size": [
+        10,
+        10
+      ]
+    },
+    {
+      "id": "chemical_treatment",
+      "position": [
+        0,
+        0,
+        20
+      ],
+      "size": [
+        10,
+        10
+      ]
+    },
+    {
+      "id": "storage_area",
+      "position": [
+        -20,
+        0,
+        -20
+      ],
+      "size": [
+        10,
+        10
+      ]
+    },
+    {
+      "id": "roof_hatch",
+      "position": [
+        20,
+        3.5,
+        -20
+      ],
+      "size": [
+        10,
+        10
+      ]
+    }
+  ],
+  "corridor_width": 2.7,
+  "wall_height": 3.2,
+  "player_spawn": [
+    0,
+    0.95,
+    -18
+  ],
+  "entity_positions": {
+    "roof_hatch_gate": [
+      0,
+      1,
+      -6
+    ],
+    "crank_lever": [
+      -20,
+      0.45,
+      0
+    ],
+    "control_distribution": [
+      20,
+      1.15,
+      0
+    ],
+    "chemical_distribution": [
+      0,
+      1.15,
+      20
+    ],
+    "storage_distribution": [
+      -20,
+      1.15,
+      -20
+    ],
+    "basement_escape_goal": [
+      20,
+      4.0,
+      -20
+    ]
+  },
+  "vertical_connections": [
+    {
+      "from": "basement_hub",
+      "to": "roof_hatch",
+      "type": "stairwell"
+    }
+  ]
+}
