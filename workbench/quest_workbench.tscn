@@ -1,9 +1,10 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://difvs1mp0ctx6"]
 
-[ext_resource type="Script" path="res://workbench/quest_workbench.gd" id="1"]
-[ext_resource type="Theme" path="res://assets/default_theme.tres" id="2"]
+[ext_resource type="Script" uid="uid://o0neu1uaq80o" path="res://workbench/quest_workbench.gd" id="1"]
+[ext_resource type="Theme" uid="uid://cxwm14ws0p50f" path="res://assets/default_theme.tres" id="2"]
+[ext_resource type="Script" uid="uid://bbhfxcqt6fjgm" path="res://workbench/analytics_tab.gd" id="3"]
 
-[node name="QuestWorkbench" type="Control"]
+[node name="QuestWorkbench" type="Control" unique_id=1811466972]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -13,7 +14,7 @@ grow_vertical = 2
 theme = ExtResource("2")
 script = ExtResource("1")
 
-[node name="Root" type="VBoxContainer" parent="."]
+[node name="Root" type="VBoxContainer" parent="." unique_id=1930092110]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -22,7 +23,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 6
 
-[node name="Margins" type="MarginContainer" parent="Root"]
+[node name="Margins" type="MarginContainer" parent="Root" unique_id=137950384]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/margin_left = 12
@@ -30,50 +31,50 @@ theme_override_constants/margin_top = 10
 theme_override_constants/margin_right = 12
 theme_override_constants/margin_bottom = 10
 
-[node name="Content" type="VBoxContainer" parent="Root/Margins"]
+[node name="Content" type="VBoxContainer" parent="Root/Margins" unique_id=961718430]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_constants/separation = 6
 
-[node name="Header" type="HBoxContainer" parent="Root/Margins/Content"]
+[node name="Header" type="HBoxContainer" parent="Root/Margins/Content" unique_id=348885545]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Title" type="Label" parent="Root/Margins/Content/Header"]
+[node name="Title" type="Label" parent="Root/Margins/Content/Header" unique_id=1441506754]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 18
 text = "QUEST WORKBENCH"
 
-[node name="StatusLabel" type="Label" parent="Root/Margins/Content/Header"]
+[node name="StatusLabel" type="Label" parent="Root/Margins/Content/Header" unique_id=139398794]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
 text = "СЕССИЯ НЕ ЗАПУЩЕНА"
 
-[node name="Toolbar" type="HBoxContainer" parent="Root/Margins/Content"]
+[node name="Toolbar" type="HBoxContainer" parent="Root/Margins/Content" unique_id=959836706]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="FixturePicker" type="OptionButton" parent="Root/Margins/Content/Toolbar"]
+[node name="FixturePicker" type="OptionButton" parent="Root/Margins/Content/Toolbar" unique_id=1767247483]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(300, 0)
-size_flags_horizontal = 3
 layout_mode = 2
+size_flags_horizontal = 3
 
-[node name="ValidateButton" type="Button" parent="Root/Margins/Content/Toolbar"]
+[node name="ValidateButton" type="Button" parent="Root/Margins/Content/Toolbar" unique_id=2043394565]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Проверить"
 
-[node name="ValidateAllButton" type="Button" parent="Root/Margins/Content/Toolbar"]
+[node name="ValidateAllButton" type="Button" parent="Root/Margins/Content/Toolbar" unique_id=1155478617]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Проверить набор"
 
-[node name="ScenarioInfo" type="Label" parent="Root/Margins/Content"]
+[node name="ScenarioInfo" type="Label" parent="Root/Margins/Content" unique_id=826795725]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
@@ -81,250 +82,273 @@ theme_override_font_sizes/font_size = 10
 text = "Сведения о выбранном сценарии"
 clip_text = true
 
-[node name="MainSplit" type="HSplitContainer" parent="Root/Margins/Content"]
+[node name="MainSplit" type="HSplitContainer" parent="Root/Margins/Content" unique_id=2062932889]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+split_offsets = PackedInt32Array(-370)
 split_offset = -370
 
-[node name="BoardPanel" type="PanelContainer" parent="Root/Margins/Content/MainSplit"]
+[node name="BoardPanel" type="PanelContainer" parent="Root/Margins/Content/MainSplit" unique_id=1248245541]
 custom_minimum_size = Vector2(400, 0)
 layout_mode = 2
 
-[node name="BoardColumn" type="VBoxContainer" parent="Root/Margins/Content/MainSplit/BoardPanel"]
+[node name="BoardColumn" type="VBoxContainer" parent="Root/Margins/Content/MainSplit/BoardPanel" unique_id=1083856633]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="BoardHeader" type="HBoxContainer" parent="Root/Margins/Content/MainSplit/BoardPanel/BoardColumn"]
+[node name="BoardHeader" type="HBoxContainer" parent="Root/Margins/Content/MainSplit/BoardPanel/BoardColumn" unique_id=1020231758]
 layout_mode = 2
 
-[node name="BoardTitle" type="Label" parent="Root/Margins/Content/MainSplit/BoardPanel/BoardColumn/BoardHeader"]
+[node name="BoardTitle" type="Label" parent="Root/Margins/Content/MainSplit/BoardPanel/BoardColumn/BoardHeader" unique_id=243552194]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 12
 text = "СХЕМА ЛОКАЦИЙ"
 
-[node name="BoardHint" type="Label" parent="Root/Margins/Content/MainSplit/BoardPanel/BoardColumn/BoardHeader"]
+[node name="BoardHint" type="Label" parent="Root/Margins/Content/MainSplit/BoardPanel/BoardColumn/BoardHeader" unique_id=652496586]
 layout_mode = 2
 theme_override_font_sizes/font_size = 9
 text = "Выберите комнату или объект · колесо: масштаб"
 
-[node name="Board" type="GraphEdit" parent="Root/Margins/Content/MainSplit/BoardPanel/BoardColumn"]
+[node name="Board" type="GraphEdit" parent="Root/Margins/Content/MainSplit/BoardPanel/BoardColumn" unique_id=2040205636]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-show_grid = true
-show_menu = false
-show_grid_buttons = false
-show_zoom_buttons = false
-show_minimap_button = false
-show_zoom_label = true
-minimap_enabled = true
 minimap_size = Vector2(180, 110)
 minimap_opacity = 0.75
-snapping_enabled = true
-snapping_distance = 20
+show_menu = false
+show_zoom_label = true
+show_zoom_buttons = false
+show_grid_buttons = false
+show_minimap_button = false
 
-[node name="InspectorPanel" type="PanelContainer" parent="Root/Margins/Content/MainSplit"]
+[node name="InspectorPanel" type="PanelContainer" parent="Root/Margins/Content/MainSplit" unique_id=1555659361]
 custom_minimum_size = Vector2(320, 0)
 layout_mode = 2
 
-[node name="InspectorColumn" type="VBoxContainer" parent="Root/Margins/Content/MainSplit/InspectorPanel"]
+[node name="InspectorColumn" type="VBoxContainer" parent="Root/Margins/Content/MainSplit/InspectorPanel" unique_id=1990950563]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="InspectorTitle" type="Label" parent="Root/Margins/Content/MainSplit/InspectorPanel/InspectorColumn"]
+[node name="InspectorTitle" type="Label" parent="Root/Margins/Content/MainSplit/InspectorPanel/InspectorColumn" unique_id=261723997]
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "ИНСПЕКТОР"
 
-[node name="InspectorTabs" type="TabContainer" parent="Root/Margins/Content/MainSplit/InspectorPanel/InspectorColumn"]
+[node name="InspectorTabs" type="TabContainer" parent="Root/Margins/Content/MainSplit/InspectorPanel/InspectorColumn" unique_id=1375956771]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
+current_tab = 0
 
-[node name="SelectionTab" type="VBoxContainer" parent="Root/Margins/Content/MainSplit/InspectorPanel/InspectorColumn/InspectorTabs"]
+[node name="SelectionTab" type="VBoxContainer" parent="Root/Margins/Content/MainSplit/InspectorPanel/InspectorColumn/InspectorTabs" unique_id=1625462951]
 layout_mode = 2
 metadata/_tab_index = 0
 
-[node name="SelectionScroll" type="ScrollContainer" parent="Root/Margins/Content/MainSplit/InspectorPanel/InspectorColumn/InspectorTabs/SelectionTab"]
+[node name="SelectionScroll" type="ScrollContainer" parent="Root/Margins/Content/MainSplit/InspectorPanel/InspectorColumn/InspectorTabs/SelectionTab" unique_id=1871976016]
+custom_minimum_size = Vector2(0, 150)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 2
-custom_minimum_size = Vector2(0, 150)
 
-[node name="InspectorText" type="RichTextLabel" parent="Root/Margins/Content/MainSplit/InspectorPanel/InspectorColumn/InspectorTabs/SelectionTab/SelectionScroll"]
+[node name="InspectorText" type="RichTextLabel" parent="Root/Margins/Content/MainSplit/InspectorPanel/InspectorColumn/InspectorTabs/SelectionTab/SelectionScroll" unique_id=311237403]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+focus_mode = 2
+theme_override_font_sizes/normal_font_size = 11
+bbcode_enabled = true
 fit_content = true
 scroll_active = false
-theme_override_font_sizes/normal_font_size = 11
 selection_enabled = true
-bbcode_enabled = true
 
-[node name="ContextActionsTitle" type="Label" parent="Root/Margins/Content/MainSplit/InspectorPanel/InspectorColumn/InspectorTabs/SelectionTab"]
+[node name="ContextActionsTitle" type="Label" parent="Root/Margins/Content/MainSplit/InspectorPanel/InspectorColumn/InspectorTabs/SelectionTab" unique_id=1747676648]
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
 text = "ДЕЙСТВИЯ С ВЫБРАННЫМ ЭЛЕМЕНТОМ"
 
-[node name="ContextActionList" type="VBoxContainer" parent="Root/Margins/Content/MainSplit/InspectorPanel/InspectorColumn/InspectorTabs/SelectionTab"]
+[node name="ContextActionList" type="VBoxContainer" parent="Root/Margins/Content/MainSplit/InspectorPanel/InspectorColumn/InspectorTabs/SelectionTab" unique_id=445878400]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 4
 
-[node name="ActionSectionTitle" type="Label" parent="Root/Margins/Content/MainSplit/InspectorPanel/InspectorColumn/InspectorTabs/SelectionTab"]
+[node name="ActionSectionTitle" type="Label" parent="Root/Margins/Content/MainSplit/InspectorPanel/InspectorColumn/InspectorTabs/SelectionTab" unique_id=1323653401]
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
 text = "ДЕЙСТВИЯ В ЛОКАЦИИ"
 
-[node name="ActionScroll" type="ScrollContainer" parent="Root/Margins/Content/MainSplit/InspectorPanel/InspectorColumn/InspectorTabs/SelectionTab"]
+[node name="ActionScroll" type="ScrollContainer" parent="Root/Margins/Content/MainSplit/InspectorPanel/InspectorColumn/InspectorTabs/SelectionTab" unique_id=482439148]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="ActionList" type="VBoxContainer" parent="Root/Margins/Content/MainSplit/InspectorPanel/InspectorColumn/InspectorTabs/SelectionTab/ActionScroll"]
+[node name="ActionList" type="VBoxContainer" parent="Root/Margins/Content/MainSplit/InspectorPanel/InspectorColumn/InspectorTabs/SelectionTab/ActionScroll" unique_id=1751886273]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 5
 
-[node name="EmptyActionsLabel" type="Label" parent="Root/Margins/Content/MainSplit/InspectorPanel/InspectorColumn/InspectorTabs/SelectionTab/ActionScroll/ActionList"]
+[node name="EmptyActionsLabel" type="Label" parent="Root/Margins/Content/MainSplit/InspectorPanel/InspectorColumn/InspectorTabs/SelectionTab/ActionScroll/ActionList" unique_id=611382763]
 layout_mode = 2
 text = "В этой локации нет действий."
 autowrap_mode = 3
 
-[node name="StateTab" type="ScrollContainer" parent="Root/Margins/Content/MainSplit/InspectorPanel/InspectorColumn/InspectorTabs"]
+[node name="StateTab" type="ScrollContainer" parent="Root/Margins/Content/MainSplit/InspectorPanel/InspectorColumn/InspectorTabs" unique_id=657645265]
+visible = false
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 metadata/_tab_index = 1
 
-[node name="StateView" type="RichTextLabel" parent="Root/Margins/Content/MainSplit/InspectorPanel/InspectorColumn/InspectorTabs/StateTab"]
+[node name="StateView" type="RichTextLabel" parent="Root/Margins/Content/MainSplit/InspectorPanel/InspectorColumn/InspectorTabs/StateTab" unique_id=436299514]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+focus_mode = 2
 theme_override_font_sizes/normal_font_size = 11
-selection_enabled = true
 bbcode_enabled = true
+selection_enabled = true
 
-[node name="SurvivalTab" type="ScrollContainer" parent="Root/Margins/Content/MainSplit/InspectorPanel/InspectorColumn/InspectorTabs"]
+[node name="SurvivalTab" type="ScrollContainer" parent="Root/Margins/Content/MainSplit/InspectorPanel/InspectorColumn/InspectorTabs" unique_id=1566461040]
+visible = false
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 metadata/_tab_index = 2
 
-[node name="SurvivalView" type="RichTextLabel" parent="Root/Margins/Content/MainSplit/InspectorPanel/InspectorColumn/InspectorTabs/SurvivalTab"]
+[node name="SurvivalView" type="RichTextLabel" parent="Root/Margins/Content/MainSplit/InspectorPanel/InspectorColumn/InspectorTabs/SurvivalTab" unique_id=911077581]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+focus_mode = 2
 theme_override_font_sizes/normal_font_size = 11
-selection_enabled = true
 bbcode_enabled = true
+selection_enabled = true
 
-[node name="Footer" type="HBoxContainer" parent="Root/Margins/Content"]
+[node name="AnalyticsTab" type="ScrollContainer" parent="Root/Margins/Content/MainSplit/InspectorPanel/InspectorColumn/InspectorTabs" unique_id=2059457554]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("3")
+metadata/_tab_index = 3
+
+[node name="AnalyticsView" type="RichTextLabel" parent="Root/Margins/Content/MainSplit/InspectorPanel/InspectorColumn/InspectorTabs/AnalyticsTab" unique_id=1329125686]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+focus_mode = 2
+theme_override_font_sizes/normal_font_size = 11
+bbcode_enabled = true
+selection_enabled = true
+
+[node name="Footer" type="HBoxContainer" parent="Root/Margins/Content" unique_id=403518761]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="RouteLabel" type="Label" parent="Root/Margins/Content/Footer"]
+[node name="RouteLabel" type="Label" parent="Root/Margins/Content/Footer" unique_id=1715297673]
 layout_mode = 2
 text = "СИМУЛЯЦИЯ · МАРШРУТ"
 
-[node name="RoutePicker" type="OptionButton" parent="Root/Margins/Content/Footer"]
+[node name="RoutePicker" type="OptionButton" parent="Root/Margins/Content/Footer" unique_id=952212845]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(230, 0)
-size_flags_horizontal = 3
 layout_mode = 2
+size_flags_horizontal = 3
 tooltip_text = "Контрольный маршрут текущего сценария"
 
-[node name="RunDemoButton" type="Button" parent="Root/Margins/Content/Footer"]
+[node name="RunDemoButton" type="Button" parent="Root/Margins/Content/Footer" unique_id=613132377]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Демо-прохождение"
 
-[node name="NewSessionButton" type="Button" parent="Root/Margins/Content/Footer"]
+[node name="NewSessionButton" type="Button" parent="Root/Margins/Content/Footer" unique_id=1241278641]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Новая сессия"
 
-[node name="BottomSplit" type="HSplitContainer" parent="Root/Margins/Content"]
+[node name="BottomSplit" type="HSplitContainer" parent="Root/Margins/Content" unique_id=227575844]
 custom_minimum_size = Vector2(0, 184)
 layout_mode = 2
 size_flags_horizontal = 3
+split_offsets = PackedInt32Array(-1)
 split_offset = -1
 
-[node name="HistoryPanel" type="PanelContainer" parent="Root/Margins/Content/BottomSplit"]
+[node name="HistoryPanel" type="PanelContainer" parent="Root/Margins/Content/BottomSplit" unique_id=598363818]
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 
-[node name="HistoryColumn" type="VBoxContainer" parent="Root/Margins/Content/BottomSplit/HistoryPanel"]
+[node name="HistoryColumn" type="VBoxContainer" parent="Root/Margins/Content/BottomSplit/HistoryPanel" unique_id=1316085352]
 layout_mode = 2
 theme_override_constants/separation = 2
 
-[node name="HistoryTitle" type="Label" parent="Root/Margins/Content/BottomSplit/HistoryPanel/HistoryColumn"]
+[node name="HistoryTitle" type="Label" parent="Root/Margins/Content/BottomSplit/HistoryPanel/HistoryColumn" unique_id=675153779]
 layout_mode = 2
 theme_override_font_sizes/font_size = 9
 text = "ИСТОРИЯ ДЕЙСТВИЙ"
 
-[node name="HistoryView" type="RichTextLabel" parent="Root/Margins/Content/BottomSplit/HistoryPanel/HistoryColumn"]
+[node name="HistoryView" type="RichTextLabel" parent="Root/Margins/Content/BottomSplit/HistoryPanel/HistoryColumn" unique_id=527130576]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 140)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+focus_mode = 2
 theme_override_font_sizes/normal_font_size = 12
+bbcode_enabled = true
 scroll_following = true
 selection_enabled = true
-bbcode_enabled = true
 
-[node name="ValidationPanel" type="PanelContainer" parent="Root/Margins/Content/BottomSplit"]
+[node name="ValidationPanel" type="PanelContainer" parent="Root/Margins/Content/BottomSplit" unique_id=1341762593]
 custom_minimum_size = Vector2(460, 0)
 layout_mode = 2
 
-[node name="ValidationColumn" type="VBoxContainer" parent="Root/Margins/Content/BottomSplit/ValidationPanel"]
+[node name="ValidationColumn" type="VBoxContainer" parent="Root/Margins/Content/BottomSplit/ValidationPanel" unique_id=719598469]
 layout_mode = 2
 theme_override_constants/separation = 3
 
-[node name="ValidationHeader" type="HBoxContainer" parent="Root/Margins/Content/BottomSplit/ValidationPanel/ValidationColumn"]
+[node name="ValidationHeader" type="HBoxContainer" parent="Root/Margins/Content/BottomSplit/ValidationPanel/ValidationColumn" unique_id=1838175500]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="ValidationTitle" type="Label" parent="Root/Margins/Content/BottomSplit/ValidationPanel/ValidationColumn/ValidationHeader"]
+[node name="ValidationTitle" type="Label" parent="Root/Margins/Content/BottomSplit/ValidationPanel/ValidationColumn/ValidationHeader" unique_id=1749473854]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 9
 text = "РЕЗУЛЬТАТЫ ПРОВЕРКИ"
 
-[node name="ValidationProgressLabel" type="Label" parent="Root/Margins/Content/BottomSplit/ValidationPanel/ValidationColumn/ValidationHeader"]
+[node name="ValidationProgressLabel" type="Label" parent="Root/Margins/Content/BottomSplit/ValidationPanel/ValidationColumn/ValidationHeader" unique_id=482148725]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 9
 text = "Проверка не запущена"
 
-[node name="CancelValidationButton" type="Button" parent="Root/Margins/Content/BottomSplit/ValidationPanel/ValidationColumn/ValidationHeader"]
+[node name="CancelValidationButton" type="Button" parent="Root/Margins/Content/BottomSplit/ValidationPanel/ValidationColumn/ValidationHeader" unique_id=1394819278]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Отмена"
 
-[node name="ValidationProgress" type="ProgressBar" parent="Root/Margins/Content/BottomSplit/ValidationPanel/ValidationColumn"]
+[node name="ValidationProgress" type="ProgressBar" parent="Root/Margins/Content/BottomSplit/ValidationPanel/ValidationColumn" unique_id=1264442143]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 8)
 layout_mode = 2
 size_flags_horizontal = 3
 show_percentage = false
 
-[node name="ValidationOutput" type="RichTextLabel" parent="Root/Margins/Content/BottomSplit/ValidationPanel/ValidationColumn"]
+[node name="ValidationOutput" type="RichTextLabel" parent="Root/Margins/Content/BottomSplit/ValidationPanel/ValidationColumn" unique_id=1903399360]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+focus_mode = 2
 theme_override_font_sizes/normal_font_size = 11
+bbcode_enabled = true
 scroll_following = true
 selection_enabled = true
-bbcode_enabled = true
