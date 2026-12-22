@@ -5,6 +5,7 @@ const TextSessionScript = preload("res://abstract_level/simulation/text_session.
 const ConditionEvaluatorScript = preload("res://abstract_level/model/condition_evaluator.gd")
 const ActionExecutorScript = preload("res://abstract_level/model/action_executor.gd")
 const LevelValidatorScript = preload("res://abstract_level/validation/level_validator.gd")
+const LevelMetricsAnalyzerScript = preload("res://abstract_level/analysis/level_metrics_analyzer.gd")
 const ActionCardScene = preload("res://workbench/action_card.tscn")
 
 const FIXTURES := [
@@ -53,6 +54,7 @@ var _validation_progress: ProgressBar
 var _cancel_validation_button: Button
 var _route_picker: OptionButton
 var _scenario_info: Label
+var _analytics_tab: Control
 
 var _selected_id := ""
 var _selected_type := ""
@@ -97,6 +99,8 @@ func _build_interface() -> void:
 	tabs.set_tab_title(0, "Элемент")
 	tabs.set_tab_title(1, "Состояние")
 	tabs.set_tab_title(2, "Выживание")
+	tabs.set_tab_title(3, "Аналитика")
+	_analytics_tab = tabs.get_node("AnalyticsTab") as Control
 
 	for fixture: Dictionary in FIXTURES:
 		_fixture_picker.add_item(str(fixture["label"]))
@@ -147,6 +151,8 @@ func _start_session(index: int) -> void:
 	_history_cursor = 0
 	_history_view.clear()
 	_validation_output.clear()
+	if _analytics_tab != null:
+		_analytics_tab.call("clear_analysis", "Сначала выполните проверку уровня.")
 	_selected_type = "location"
 	_selected_id = _model.start_location_id
 
@@ -801,6 +807,10 @@ func _validate_model() -> void:
 	_validation_output.append_text("[color=%s][b]ПРОВЕРКА ВЫПОЛНЯЕТСЯ[/b][/color]\n[color=%s]Сценарий обрабатывается в фоновом потоке…[/color]\n\n" % [COLOR_ACCENT, COLOR_MUTED])
 	_set_validation_controls(true, 1, 1, "Проверка текущей модели: %s" % str(fixture["label"]))
 	var result: Dictionary = await _run_fixture_validation(parsed, str(fixture["label"]))
+	if _analytics_tab != null:
+		var metrics_value: Variant = result.get("structure_metrics", {})
+		var metrics: Dictionary = metrics_value if typeof(metrics_value) == TYPE_DICTIONARY else {}
+		_analytics_tab.call("set_analysis_result", metrics, result)
 	_validation_output.clear()
 	_validation_output.append_text(_format_validation_result(result) + "\n")
 	_record_event("Проверка модели: %s" % str(result.get("status", "ошибка")))
@@ -897,6 +907,18 @@ func _validate_fixture_worker(data: Dictionary, label: String) -> Dictionary:
 	var has_demo := demo_count > 0
 	var ok := bool(report.get("valid", false)) and (demo_ok or not has_demo)
 	var reachability: Dictionary = report.get("reachability", {})
+	var structure_metrics_value: Variant = report.get("structure_metrics", {})
+	var structure_metrics: Dictionary = (
+		structure_metrics_value
+		if typeof(structure_metrics_value) == TYPE_DICTIONARY
+		else {}
+	)
+	# Совместимость с локальными версиями LevelValidator, которые ещё
+	# возвращают reachability, но не пробрасывают structure_metrics наружу.
+	# В этом случае используем уже рассчитанный граф состояний и не запускаем
+	# повторно сам валидатор.
+	if structure_metrics.is_empty() and not reachability.is_empty():
+		structure_metrics = LevelMetricsAnalyzerScript.analyze(model, reachability)
 	return {
 		"label": label,
 		"ok": ok,
@@ -911,6 +933,7 @@ func _validate_fixture_worker(data: Dictionary, label: String) -> Dictionary:
 		"demo_status": ("OK × %d" % demo_count if demo_ok else "FAIL") if has_demo else "нет маршрута",
 		"demo_error": demo_error,
 		"issues": report.get("issues", []),
+		"structure_metrics": structure_metrics,
 		"reason": ""
 	}
 

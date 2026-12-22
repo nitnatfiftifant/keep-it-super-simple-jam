@@ -8,6 +8,9 @@ static func analyze(model: LevelModel, reachability: Dictionary) -> Dictionary:
 	var topology := _analyze_topology(model)
 	var progression := _analyze_progression(model, reachability)
 	var rhythm := _analyze_rhythm(model)
+	var route_mapping := _map_beats_to_route(rhythm, progression)
+	rhythm["route_mapping"] = route_mapping
+	rhythm["interpretation_note"] = "Порядок beats сопоставлен с одним из кратчайших маршрутов в графе состояний. При нескольких равных маршрутах выбран первый найденный BFS; это не единственный возможный порядок прохождения."
 	return {
 		"status": "ANALYZED",
 		"topology": topology,
@@ -218,37 +221,261 @@ static func _analyze_progression(model: LevelModel, reachability: Dictionary) ->
 		return str(a["segment_id"]) < str(b["segment_id"])
 	)
 
-	var shortest_goal_steps := -1
-	if not goal_indices.is_empty() and not states.is_empty():
-		var distances := _bfs_state_distances(edges)
-		for goal_index_value: Variant in goal_indices:
-			var goal_index := int(goal_index_value)
-			if distances.has(goal_index):
-				var candidate := int(distances[goal_index])
-				if shortest_goal_steps < 0 or candidate < shortest_goal_steps:
-					shortest_goal_steps = candidate
-
+	var route := _build_shortest_goal_route(edges, goal_indices)
+	var shortest_goal_steps := int(route.get("step_count", -1))
 	var unreachable_actions: Array[String] = []
 	for action_id: String in model.actions:
 		if not reachable_action_ids.has(action_id):
 			unreachable_actions.append(action_id)
 	unreachable_actions.sort()
 
+	var reachability_metrics_value: Variant = reachability.get("metrics", {})
+	var reachability_metrics: Dictionary = reachability_metrics_value if typeof(reachability_metrics_value) == TYPE_DICTIONARY else {}
+	var mandatory_value: Variant = reachability_metrics.get("mandatory_actions", [])
+	var optional_value: Variant = reachability_metrics.get("optional_actions", [])
+	var mandatory_action_ids: Array = mandatory_value if typeof(mandatory_value) == TYPE_ARRAY else []
+	var optional_action_ids: Array = optional_value if typeof(optional_value) == TYPE_ARRAY else []
+
 	return {
 		"reachability_status": str(reachability.get("status", "UNKNOWN")),
 		"reachable_state_count": states.size(),
 		"goal_state_count": goal_indices.size(),
 		"shortest_goal_steps": shortest_goal_steps,
+		"shortest_goal_route": route.get("edges", []),
+		"shortest_goal_state_index": route.get("goal_state_index", -1),
+		"shortest_goal_route_status": str(route.get("status", "NO_GOAL")),
+		"route_action_ids": route.get("action_ids", []),
+		"route_action_positions": route.get("action_positions", {}),
+		"mandatory_action_ids": mandatory_action_ids.duplicate(),
+		"optional_action_ids": optional_action_ids.duplicate(),
+		"mandatory_actions_available": reachability_metrics.has("mandatory_actions"),
 		"state_graph_edge_count": outgoing_edge_total,
 		"action_transition_count": action_edge_count,
 		"move_transition_count": move_edge_count,
 		"inspect_transition_count": inspect_edge_count,
 		"reachable_action_count": reachable_action_ids.size(),
+		"reachable_action_ids": reachable_action_ids.keys(),
 		"unreachable_action_ids": unreachable_actions,
 		"available_actions_peak_per_state": available_action_peak,
 		"average_available_actions_per_nonempty_state": float(available_action_total) / float(states_with_actions) if states_with_actions > 0 else 0.0,
 		"states_with_available_actions": states_with_actions,
 		"action_distribution_by_segment": segment_distribution
+	}
+
+static func _build_shortest_goal_route(edges: Array, goal_indices: Array) -> Dictionary:
+	if goal_indices.is_empty():
+		return {"status": "NO_GOAL", "step_count": -1, "goal_state_index": -1, "edges": [], "action_ids": [], "action_positions": {}}
+
+	var parents: Dictionary = {}
+	var via_edges: Dictionary = {}
+	var distances: Dictionary = {0: 0}
+	var queue: Array[int] = [0]
+	var head := 0
+	while head < queue.size():
+		var current := queue[head]
+		head += 1
+		if current < 0 or current >= edges.size():
+			continue
+		for edge_value: Variant in edges[current]:
+			if typeof(edge_value) != TYPE_DICTIONARY:
+				continue
+			var edge: Dictionary = edge_value
+			var next_index := int(edge.get("to", -1))
+			if next_index < 0 or next_index >= edges.size() or distances.has(next_index):
+				continue
+			distances[next_index] = int(distances[current]) + 1
+			parents[next_index] = current
+			via_edges[next_index] = edge.duplicate(true)
+			queue.append(next_index)
+
+	var selected_goal := -1
+	var selected_distance := -1
+	for goal_value: Variant in goal_indices:
+		var goal_index := int(goal_value)
+		if not distances.has(goal_index):
+			continue
+		var candidate_distance := int(distances[goal_index])
+		if selected_goal < 0 or candidate_distance < selected_distance:
+			selected_goal = goal_index
+			selected_distance = candidate_distance
+	if selected_goal < 0:
+		return {"status": "GOAL_UNREACHABLE", "step_count": -1, "goal_state_index": -1, "edges": [], "action_ids": [], "action_positions": {}}
+
+	var reversed_route: Array[Dictionary] = []
+	var cursor := selected_goal
+	while cursor != 0 and parents.has(cursor):
+		var edge: Dictionary = via_edges[cursor]
+		var parent_index := int(parents[cursor])
+		reversed_route.append({
+			"from_state": parent_index,
+			"to_state": cursor,
+			"kind": str(edge.get("kind", "")),
+			"action_id": str(edge.get("action_id", "")),
+			"label": str(edge.get("label", ""))
+		})
+		cursor = parent_index
+	reversed_route.reverse()
+
+	var route_action_ids: Array[String] = []
+	var action_positions: Dictionary = {}
+	for route_index in range(reversed_route.size()):
+		var route_edge: Dictionary = reversed_route[route_index]
+		var action_id := str(route_edge.get("action_id", ""))
+		if str(route_edge.get("kind", "")) != "action" or action_id.is_empty():
+			continue
+		if not route_action_ids.has(action_id):
+			route_action_ids.append(action_id)
+		if not action_positions.has(action_id):
+			action_positions[action_id] = []
+		var positions: Array = action_positions[action_id]
+		positions.append(route_index + 1)
+
+	return {
+		"status": "FOUND",
+		"step_count": reversed_route.size(),
+		"goal_state_index": selected_goal,
+		"edges": reversed_route,
+		"action_ids": route_action_ids,
+		"action_positions": action_positions
+	}
+
+static func _map_beats_to_route(rhythm: Dictionary, progression: Dictionary) -> Dictionary:
+	var beats: Array = rhythm.get("beat_profile", [])
+	var reachable_ids: Dictionary = {}
+	for action_id_value: Variant in progression.get("reachable_action_ids", []):
+		reachable_ids[str(action_id_value)] = true
+	var route_positions_value: Variant = progression.get("route_action_positions", {})
+	var route_positions: Dictionary = route_positions_value if typeof(route_positions_value) == TYPE_DICTIONARY else {}
+	var route_available := str(progression.get("shortest_goal_route_status", "")) == "FOUND"
+
+	# Для определения неоднозначности используем индекс объявления, а не только beat_id.
+	var action_beat_owners: Dictionary = {}
+	for beat_value: Variant in beats:
+		if typeof(beat_value) != TYPE_DICTIONARY:
+			continue
+		var beat: Dictionary = beat_value
+		var beat_index := int(beat.get("index", 0))
+		var seen_in_beat: Dictionary = {}
+		for action_value: Variant in beat.get("action_ids", []):
+			var action_id := str(action_value)
+			if action_id.is_empty() or seen_in_beat.has(action_id):
+				continue
+			seen_in_beat[action_id] = true
+			if not action_beat_owners.has(action_id):
+				action_beat_owners[action_id] = []
+			var owners: Array = action_beat_owners[action_id]
+			if not owners.has(beat_index):
+				owners.append(beat_index)
+
+	var duplicate_actions: Array = []
+	var ambiguous_action_ids: Dictionary = {}
+	for action_id: String in action_beat_owners:
+		var owners: Array = action_beat_owners[action_id]
+		if owners.size() > 1:
+			ambiguous_action_ids[action_id] = true
+			duplicate_actions.append({
+				"action_id": action_id,
+				"beat_indices": owners.duplicate()
+			})
+	duplicate_actions.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return str(a["action_id"]) < str(b["action_id"])
+	)
+
+	var beat_results: Array = []
+	var beat_route_order: Array = []
+	var unreachable_action_ids: Dictionary = {}
+	var not_on_route_action_ids: Dictionary = {}
+	for beat_value: Variant in beats:
+		if typeof(beat_value) != TYPE_DICTIONARY:
+			continue
+		var beat: Dictionary = beat_value
+		var beat_id := str(beat.get("id", ""))
+		var beat_index := int(beat.get("index", 0))
+		var matched_ids: Array[String] = []
+		var beat_not_on_route: Array[String] = []
+		var beat_unreachable: Array[String] = []
+		var ambiguous_ids: Array[String] = []
+		var first_route_position := -1
+		var seen_ids: Dictionary = {}
+		for action_value: Variant in beat.get("action_ids", []):
+			var action_id := str(action_value)
+			if action_id.is_empty() or seen_ids.has(action_id):
+				continue
+			seen_ids[action_id] = true
+			var is_ambiguous := ambiguous_action_ids.has(action_id)
+			if is_ambiguous:
+				ambiguous_ids.append(action_id)
+			if not reachable_ids.has(action_id):
+				beat_unreachable.append(action_id)
+				unreachable_action_ids[action_id] = true
+				continue
+			if not route_available:
+				continue
+			if not route_positions.has(action_id):
+				beat_not_on_route.append(action_id)
+				not_on_route_action_ids[action_id] = true
+				continue
+			if is_ambiguous:
+				continue
+			matched_ids.append(action_id)
+			var positions_value: Variant = route_positions[action_id]
+			if typeof(positions_value) == TYPE_ARRAY and not positions_value.is_empty():
+				var action_position := int(positions_value[0])
+				if first_route_position < 0 or action_position < first_route_position:
+					first_route_position = action_position
+
+		var beat_status := "MATCHED"
+		if not beat_unreachable.is_empty():
+			beat_status = "UNREACHABLE"
+		elif not beat_not_on_route.is_empty():
+			beat_status = "NOT_ON_SELECTED_ROUTE"
+		elif not ambiguous_ids.is_empty():
+			beat_status = "AMBIGUOUS"
+		elif matched_ids.is_empty() and not route_available and not seen_ids.is_empty():
+			beat_status = "NO_ROUTE"
+		elif matched_ids.is_empty():
+			beat_status = "NO_ACTIONS"
+		beat_results.append({
+			"index": beat_index,
+			"beat_id": beat_id,
+			"matched_action_ids": matched_ids,
+			"unreachable_action_ids": beat_unreachable,
+			"not_on_selected_route_action_ids": beat_not_on_route,
+			"ambiguous_action_ids": ambiguous_ids,
+			"first_route_position": first_route_position,
+			"status": beat_status
+		})
+		# Не используем неоднозначные ссылки при восстановлении порядка beats.
+		if first_route_position >= 0:
+			beat_route_order.append({"index": beat_index, "beat_id": beat_id, "position": first_route_position})
+
+	var order_conflicts: Array = []
+	for i in range(beat_route_order.size()):
+		var earlier: Dictionary = beat_route_order[i]
+		for j in range(i + 1, beat_route_order.size()):
+			var later: Dictionary = beat_route_order[j]
+			if int(earlier["position"]) > int(later["position"]):
+				order_conflicts.append({
+					"earlier_declared_beat": str(earlier["beat_id"]),
+					"later_declared_beat": str(later["beat_id"]),
+					"earlier_route_position": int(earlier["position"]),
+					"later_route_position": int(later["position"])
+				})
+
+	var unreachable_list: Array = unreachable_action_ids.keys()
+	var not_on_route_list: Array = not_on_route_action_ids.keys()
+	unreachable_list.sort()
+	not_on_route_list.sort()
+	return {
+		"status": "ANALYZED",
+		"route_available": route_available,
+		"selected_route_step_count": int(progression.get("shortest_goal_steps", -1)),
+		"beat_results": beat_results,
+		"duplicate_action_references": duplicate_actions,
+		"order_conflicts": order_conflicts,
+		"unreachable_action_ids": unreachable_list,
+		"not_on_selected_route_action_ids": not_on_route_list,
+		"note": "Статусы показывают соответствие деклараций beats одному из кратчайших маршрутов, а не всем возможным прохождениям. Повторное использование одного action_id в нескольких beats отмечается как неоднозначность и не используется для проверки порядка."
 	}
 
 static func _bfs_state_distances(edges: Array) -> Dictionary:
