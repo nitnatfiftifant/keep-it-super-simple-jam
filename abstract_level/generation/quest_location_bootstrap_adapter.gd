@@ -217,17 +217,20 @@ static func build(quest_model: Variant, options: Dictionary = {}) -> Dictionary:
 			"id": transition_id,
 			"from_space_id": from_space_id,
 			"to_space_id": to_space_id,
-			"kind": "corridor",
-			"directionality": "bidirectional" if bidirectional else "one_way",
-			"route_roles": route_roles,
+			"directionality": "bidirectional",
+			"geometry_mode": "connector",
 			"quest_connection": {
 				"from_location_id": from_location_id,
 				"to_location_id": to_location_id
 			},
-			"spatial_demand": {
-				"geometry_mode": "shared_wall",
-				"min_width_m": 1.2,
-				"preferred_width_m": 2.0
+			"target_properties": {
+				"spatial_demand": {
+					"geometry_mode": "connector",
+					"min_width_m": 1.2,
+					"preferred_width_m": 2.0,
+					"min_connector_length_m": 2.0,
+					"preferred_connector_length_m": 3.0
+				}
 			}
 		}
 
