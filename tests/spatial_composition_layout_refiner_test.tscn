@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://dmvfdhjjmaume"]
+
+[ext_resource type="Script" uid="uid://dd83apqdci0a5" path="res://tests/spatial_composition_layout_refiner_test.gd" id="1"]
+
+[node name="SpatialCompositionLayoutRefinerTest" type="Node" unique_id=833555572]
+script = ExtResource("1")
