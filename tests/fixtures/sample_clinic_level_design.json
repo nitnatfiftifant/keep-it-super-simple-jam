@@ -1,0 +1,272 @@
+{
+  "schema_version": 1,
+  "level_id": "sample_clinic_spatialized",
+  "display_name": "Level Design Spec — Test Clinic",
+  "places": [
+    {
+      "id": "place_public_reception",
+      "name": "Общественная зона приёма",
+      "function_tags": ["public_service", "orientation"],
+      "context_tags": ["medical_facility"]
+    },
+    {
+      "id": "place_administration",
+      "name": "Административная зона",
+      "function_tags": ["administration", "documentation"],
+      "context_tags": ["medical_facility"]
+    },
+    {
+      "id": "place_infrastructure",
+      "name": "Техническая инфраструктура",
+      "function_tags": ["technical_service", "power"],
+      "context_tags": ["medical_facility"]
+    },
+    {
+      "id": "place_archive",
+      "name": "Хранилище материалов",
+      "function_tags": ["storage", "restricted_access"],
+      "context_tags": ["medical_facility", "objective_area"]
+    }
+  ],
+  "subplaces": [
+    { "id": "sub_public_lobby", "place_id": "place_public_reception", "role": "orientation_area", "affordances": ["move", "orient", "observe"] },
+    { "id": "sub_reception_counter", "place_id": "place_public_reception", "role": "service_counter", "affordances": ["inspect", "interact"] },
+    { "id": "sub_records_approach", "place_id": "place_administration", "role": "approach_area", "affordances": ["move", "observe"] },
+    { "id": "sub_records_workstations", "place_id": "place_administration", "role": "work_area", "affordances": ["inspect", "interact", "search"] },
+    { "id": "sub_records_storage", "place_id": "place_administration", "role": "storage_area", "affordances": ["search", "take"] },
+    { "id": "sub_generator_entrance", "place_id": "place_infrastructure", "role": "threshold", "affordances": ["move", "observe"] },
+    { "id": "sub_generator_bay", "place_id": "place_infrastructure", "role": "technical_work_area", "affordances": ["inspect", "interact", "repair"] },
+    { "id": "sub_archive_threshold", "place_id": "place_archive", "role": "controlled_threshold", "affordances": ["observe", "interact"] },
+    { "id": "sub_archive_storage", "place_id": "place_archive", "role": "document_storage", "affordances": ["search", "take"] }
+  ],
+  "spaces": [
+    {
+      "id": "space_reception_lobby",
+      "name": "Входной холл",
+      "quest_location_id": "reception",
+      "place_ids": ["place_public_reception"],
+      "subplace_ids": ["sub_public_lobby", "sub_reception_counter"],
+      "spatial_role": "hub",
+      "affordances": ["move", "orient", "observe", "interact"],
+      "target_properties": { "openness": "high", "scale": "large", "visibility": "high" }
+    },
+    {
+      "id": "space_records_approach",
+      "name": "Подход к архиву документов",
+      "quest_location_id": "records_office",
+      "place_ids": ["place_administration"],
+      "subplace_ids": ["sub_records_approach"],
+      "spatial_role": "approach",
+      "affordances": ["move", "observe"],
+      "target_properties": { "openness": "medium", "scale": "small" }
+    },
+    {
+      "id": "space_records_workroom",
+      "name": "Рабочая зона документации",
+      "quest_location_id": "records_office",
+      "place_ids": ["place_administration"],
+      "subplace_ids": ["sub_records_workstations"],
+      "spatial_role": "work_area",
+      "affordances": ["search", "inspect", "interact"],
+      "target_properties": { "openness": "medium", "density": "medium" }
+    },
+    {
+      "id": "space_records_storage",
+      "name": "Хранилище документов",
+      "quest_location_id": "records_office",
+      "place_ids": ["place_administration"],
+      "subplace_ids": ["sub_records_storage"],
+      "spatial_role": "storage",
+      "affordances": ["search", "take"],
+      "target_properties": { "openness": "low", "density": "high", "containment": "high" }
+    },
+    {
+      "id": "space_generator_approach",
+      "name": "Входная зона генераторной",
+      "quest_location_id": "generator_room",
+      "place_ids": ["place_infrastructure"],
+      "subplace_ids": ["sub_generator_entrance"],
+      "spatial_role": "threshold",
+      "affordances": ["move", "observe"],
+      "target_properties": { "openness": "medium", "visibility": "limited" }
+    },
+    {
+      "id": "space_generator_bay",
+      "name": "Рабочая зона генераторной",
+      "quest_location_id": "generator_room",
+      "place_ids": ["place_infrastructure"],
+      "subplace_ids": ["sub_generator_bay"],
+      "spatial_role": "technical_work_area",
+      "affordances": ["inspect", "interact", "repair"],
+      "target_properties": { "openness": "medium", "vertical_clearance": "high" }
+    },
+    {
+      "id": "space_archive_threshold",
+      "name": "Контролируемый проход в архив",
+      "quest_location_id": "reception",
+      "place_ids": ["place_archive"],
+      "subplace_ids": ["sub_archive_threshold"],
+      "spatial_role": "gated_threshold",
+      "affordances": ["observe", "interact"],
+      "target_properties": { "visibility": "high", "access": "gated" }
+    },
+    {
+      "id": "space_archive_storage",
+      "name": "Хранилище архива",
+      "quest_location_id": "archive",
+      "place_ids": ["place_archive"],
+      "subplace_ids": ["sub_archive_storage"],
+      "spatial_role": "objective_storage",
+      "affordances": ["search", "take"],
+      "target_properties": { "openness": "low", "density": "high", "access": "restricted" }
+    }
+  ],
+  "transitions": [
+    {
+      "id": "tr_lobby_records",
+      "from_space_id": "space_reception_lobby",
+      "to_space_id": "space_records_approach",
+      "kind": "doorway",
+      "directionality": "bidirectional",
+      "route_roles": ["primary", "exploration"],
+      "quest_connection": { "from_location_id": "reception", "to_location_id": "records_office" }
+    },
+    {
+      "id": "tr_records_approach_workroom",
+      "from_space_id": "space_records_approach",
+      "to_space_id": "space_records_workroom",
+      "kind": "open_passage",
+      "directionality": "bidirectional",
+      "route_roles": ["primary"]
+    },
+    {
+      "id": "tr_records_workroom_storage",
+      "from_space_id": "space_records_workroom",
+      "to_space_id": "space_records_storage",
+      "kind": "narrow_passage",
+      "directionality": "bidirectional",
+      "route_roles": ["exploration", "optional"]
+    },
+    {
+      "id": "tr_lobby_generator",
+      "from_space_id": "space_reception_lobby",
+      "to_space_id": "space_generator_approach",
+      "kind": "doorway",
+      "directionality": "bidirectional",
+      "route_roles": ["secondary", "objective"],
+      "quest_connection": { "from_location_id": "reception", "to_location_id": "generator_room" }
+    },
+    {
+      "id": "tr_generator_approach_bay",
+      "from_space_id": "space_generator_approach",
+      "to_space_id": "space_generator_bay",
+      "kind": "open_passage",
+      "directionality": "bidirectional",
+      "route_roles": ["objective"]
+    },
+    {
+      "id": "tr_lobby_archive_threshold",
+      "from_space_id": "space_reception_lobby",
+      "to_space_id": "space_archive_threshold",
+      "kind": "visual_threshold",
+      "directionality": "bidirectional",
+      "route_roles": ["preview", "objective"]
+    },
+    {
+      "id": "tr_archive_gate",
+      "from_space_id": "space_archive_threshold",
+      "to_space_id": "space_archive_storage",
+      "kind": "locked_doorway",
+      "directionality": "bidirectional",
+      "route_roles": ["gated", "objective"],
+      "gate_id": "archive_gate",
+      "quest_connection": { "from_location_id": "reception", "to_location_id": "archive" }
+    }
+  ],
+  "routes": [
+    {
+      "id": "route_records_exploration",
+      "role": "primary",
+      "space_ids": ["space_reception_lobby", "space_records_approach", "space_records_workroom", "space_records_storage"],
+      "transition_ids": ["tr_lobby_records", "tr_records_approach_workroom", "tr_records_workroom_storage"]
+    },
+    {
+      "id": "route_generator_objective",
+      "role": "secondary",
+      "space_ids": ["space_reception_lobby", "space_generator_approach", "space_generator_bay"],
+      "transition_ids": ["tr_lobby_generator", "tr_generator_approach_bay"]
+    },
+    {
+      "id": "route_archive_gated",
+      "role": "gated",
+      "space_ids": ["space_reception_lobby", "space_archive_threshold", "space_archive_storage"],
+      "transition_ids": ["tr_lobby_archive_threshold", "tr_archive_gate"]
+    },
+    {
+      "id": "route_records_return",
+      "role": "return",
+      "space_ids": ["space_records_storage", "space_records_workroom", "space_records_approach", "space_reception_lobby"],
+      "transition_ids": ["tr_records_workroom_storage", "tr_records_approach_workroom", "tr_lobby_records"]
+    }
+  ],
+  "sequences": [
+    {
+      "id": "sequence_gated_preview",
+      "pattern": "gated_preview",
+      "purpose": "Игрок замечает архив до получения доступа к нему.",
+      "space_ids": ["space_reception_lobby", "space_archive_threshold", "space_archive_storage"],
+      "beat_ids": ["b04_gate"]
+    },
+    {
+      "id": "sequence_power_recovery",
+      "pattern": "objective_and_recovery",
+      "purpose": "Техническая задача локализована в функционально подходящей зоне.",
+      "space_ids": ["space_generator_approach", "space_generator_bay"],
+      "beat_ids": ["b03_power"]
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "landmark_reception_counter",
+      "space_id": "space_reception_lobby",
+      "kind": "functional",
+      "visible_from_space_ids": ["space_records_approach", "space_generator_approach"]
+    },
+    {
+      "id": "landmark_archive_gate",
+      "space_id": "space_archive_threshold",
+      "kind": "progression",
+      "visible_from_space_ids": ["space_reception_lobby"]
+    }
+  ],
+  "anchors": [
+    { "id": "anchor_records_shelf", "subplace_id": "sub_records_storage", "kind": "shelf_surface", "accepted_entity_types": ["item_key", "item_tool", "document"], "requirements": { "reachable": true, "inspectable": true } },
+    { "id": "anchor_generator_shelf", "subplace_id": "sub_generator_bay", "kind": "equipment_surface", "accepted_entity_types": ["item_tool"], "requirements": { "reachable": true } },
+    { "id": "anchor_generator_panel", "subplace_id": "sub_generator_bay", "kind": "wall_mount", "accepted_entity_types": ["mechanism"], "requirements": { "interactable": true, "wall_access": true } },
+    { "id": "anchor_archive_gate", "subplace_id": "sub_archive_threshold", "kind": "doorway", "accepted_entity_types": ["gate"], "requirements": { "blocks_traversal_until_unlocked": true } },
+    { "id": "anchor_archive_shelf", "subplace_id": "sub_archive_storage", "kind": "shelf_surface", "accepted_entity_types": ["objective", "document"], "requirements": { "reachable": true, "inspectable": true } }
+  ],
+  "event_placements": [
+    { "id": "placement_staff_card", "action_id": "take_staff_card", "entity_id": "staff_card", "space_id": "space_records_storage", "subplace_id": "sub_records_storage", "anchor_id": "anchor_records_shelf" },
+    { "id": "placement_fuse", "action_id": "take_fuse", "entity_id": "fuse", "space_id": "space_generator_bay", "subplace_id": "sub_generator_bay", "anchor_id": "anchor_generator_shelf" },
+    { "id": "placement_power_panel", "action_id": "restore_power", "entity_id": "power_panel", "space_id": "space_generator_bay", "subplace_id": "sub_generator_bay", "anchor_id": "anchor_generator_panel" },
+    { "id": "placement_archive_gate", "action_id": "open_archive_gate", "entity_id": "archive_gate", "space_id": "space_archive_threshold", "subplace_id": "sub_archive_threshold", "anchor_id": "anchor_archive_gate" },
+    { "id": "placement_case_file", "action_id": "take_case_file", "entity_id": "case_file", "space_id": "space_archive_storage", "subplace_id": "sub_archive_storage", "anchor_id": "anchor_archive_shelf" }
+  ],
+  "constraints": [
+    {
+      "id": "constraint_archive_preview",
+      "rule_id": "gated_preview",
+      "strength": "hard",
+      "target_ids": ["space_reception_lobby", "space_archive_threshold", "tr_archive_gate"],
+      "parameters": { "visible_before_access": true, "traversable_before_access": false }
+    },
+    {
+      "id": "constraint_reception_hub",
+      "rule_id": "hub_with_functional_branches",
+      "strength": "soft",
+      "target_ids": ["space_reception_lobby", "route_records_exploration", "route_generator_objective"],
+      "parameters": { "preferred_branch_count": 2 }
+    }
+  ]
+}
