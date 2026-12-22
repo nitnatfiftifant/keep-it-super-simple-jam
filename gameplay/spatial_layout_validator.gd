@@ -1,8 +1,6 @@
 extends RefCounted
 class_name SpatialLayoutValidator
 
-const CorridorRouter = preload("res://gameplay/spatial_corridor_router.gd")
-
 const MIN_ROOM_SIZE := 4.0
 const EPSILON := 0.01
 const WALL_HEIGHT := 3.2
@@ -73,14 +71,11 @@ static func validate(model: Variant, layout: Dictionary) -> Array:
 			if overlap_x and overlap_z and overlap_y:
 				_add(issues, "ERROR", "ROOMS_OVERLAP", "Помещения %s и %s пересекаются в 3D." % [a_id, b_id])
 
-	var routing: Dictionary = CorridorRouter.plan(model, layout)
-	for route_issue: Dictionary in routing.get("issues", []):
-		_add(
-			issues,
-			str(route_issue.get("severity", "ERROR")),
-			str(route_issue.get("code", "ROUTE_INVALID")),
-			str(route_issue.get("message", "Ошибка маршрутизации коридора."))
-		)
+	# Corridor routing is performed by SpatialLevelBuilder using the current
+	# SpatialCorridorRouter.route() API. The old Router.plan() preflight call
+	# belonged to a previous router interface and is intentionally removed.
+	# If a physical route cannot be built, SpatialLevelBuilder reports the
+	# failing connection and aborts scene assembly instead of using stale logic.
 
 	var positions: Variant = layout.get("entity_positions", {})
 	if typeof(positions) != TYPE_DICTIONARY:
