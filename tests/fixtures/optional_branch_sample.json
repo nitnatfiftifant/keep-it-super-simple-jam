@@ -316,6 +316,9 @@
               }
             }
           }
+        ],
+        "reveals": [
+          "staff_card"
         ]
       },
       "generator_room": {
@@ -333,6 +336,10 @@
               }
             }
           }
+        ],
+        "reveals": [
+          "fuse",
+          "power_panel"
         ]
       },
       "archive": {
@@ -351,6 +358,9 @@
               }
             }
           }
+        ],
+        "reveals": [
+          "case_file"
         ]
       },
       "storage": {
@@ -368,6 +378,9 @@
               }
             }
           }
+        ],
+        "reveals": [
+          "cache_item"
         ]
       }
     },

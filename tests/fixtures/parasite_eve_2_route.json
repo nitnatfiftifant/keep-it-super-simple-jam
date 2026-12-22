@@ -1,0 +1,953 @@
+{
+  "quest": {
+    "level_id": "parasite_eve_2_route",
+    "display_name": "Akropolis · Dryfield · Shelter · Parasite Eve II",
+    "schema_version": 1,
+    "seed": 20261222,
+    "profile_id": "survival_horror_benchmark",
+    "start_location_id": "akropolis_roof",
+    "goal_entity_ids": [
+      "pe2_goal"
+    ],
+    "goal_mode": "ALL",
+    "state_flags": [
+      "dryfield_route_known"
+    ],
+    "entities": [
+      {
+        "id": "cafeteria_door",
+        "type": "gate",
+        "name": "Дверь кафетерия",
+        "location_id": "elevator_hall",
+        "is_lead": true
+      },
+      {
+        "id": "water_tower_gate",
+        "type": "gate",
+        "name": "Запертая дверь водонапорной башни",
+        "location_id": "main_street",
+        "is_lead": true
+      },
+      {
+        "id": "shelter_gate",
+        "type": "gate",
+        "name": "Дверь убежища",
+        "location_id": "mine_entrance",
+        "is_lead": true
+      },
+      {
+        "id": "cafeteria_key",
+        "type": "item_key",
+        "name": "Ключ кафетерия",
+        "location_id": "elevator_hall"
+      },
+      {
+        "id": "water_tower_key",
+        "type": "item_key",
+        "name": "Ключ башни",
+        "location_id": "gas_station"
+      },
+      {
+        "id": "mine_access_card",
+        "type": "item_tool",
+        "name": "Карта доступа в шахту",
+        "location_id": "water_tower"
+      },
+      {
+        "id": "pierce_signal",
+        "type": "event",
+        "name": "Сигнал Пирса",
+        "location_id": "gas_station",
+        "is_lead": true
+      },
+      {
+        "id": "repopulation_event",
+        "type": "event",
+        "name": "Повторное появление угроз",
+        "location_id": "main_street",
+        "is_lead": true
+      },
+      {
+        "id": "pe2_goal",
+        "type": "objective",
+        "name": "Открыть лабораторию убежища",
+        "location_id": "shelter_lab",
+        "is_lead": true
+      }
+    ],
+    "actions": [
+      {
+        "id": "take_cafeteria_key",
+        "verb": "take",
+        "name": "Получить: cafeteria_key",
+        "success_message": "Получить: cafeteria_key выполнено.",
+        "target_id": "cafeteria_key",
+        "location_id": "elevator_hall",
+        "effects": [
+          {
+            "op": "ADD_ITEM",
+            "item_id": "cafeteria_key"
+          }
+        ],
+        "segment_id": "entry",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true,
+        "prerequisite": {}
+      },
+      {
+        "id": "open_cafeteria",
+        "verb": "use",
+        "name": "Открыть кафетерий",
+        "success_message": "Открыть кафетерий выполнено.",
+        "target_id": "cafeteria_door",
+        "location_id": "elevator_hall",
+        "item_id": "cafeteria_key",
+        "effects": [
+          {
+            "op": "OPEN_GATE",
+            "gate_id": "cafeteria_door"
+          }
+        ],
+        "segment_id": "akropolis",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true,
+        "prerequisite": {},
+        "reveal_policy": "guaranteed"
+      },
+      {
+        "id": "receive_dryfield_objective",
+        "verb": "act",
+        "name": "Получить координаты Dryfield",
+        "success_message": "Получить координаты Dryfield выполнено.",
+        "target_id": "pierce_signal",
+        "location_id": "gas_station",
+        "effects": [
+          {
+            "op": "SET_FLAG",
+            "flag_id": "dryfield_route_known",
+            "value": true
+          }
+        ],
+        "segment_id": "dryfield",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true,
+        "prerequisite": {}
+      },
+      {
+        "id": "take_water_tower_key",
+        "verb": "take",
+        "name": "Получить: water_tower_key",
+        "success_message": "Получить: water_tower_key выполнено.",
+        "target_id": "water_tower_key",
+        "location_id": "gas_station",
+        "prerequisite": {
+          "op": "FLAG",
+          "flag_id": "dryfield_route_known"
+        },
+        "effects": [
+          {
+            "op": "ADD_ITEM",
+            "item_id": "water_tower_key"
+          }
+        ],
+        "segment_id": "shelter",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true
+      },
+      {
+        "id": "open_water_tower",
+        "verb": "use",
+        "name": "Открыть водонапорную башню",
+        "success_message": "Открыть водонапорную башню выполнено.",
+        "target_id": "water_tower_gate",
+        "location_id": "main_street",
+        "item_id": "water_tower_key",
+        "effects": [
+          {
+            "op": "OPEN_GATE",
+            "gate_id": "water_tower_gate"
+          }
+        ],
+        "segment_id": "shelter",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true,
+        "prerequisite": {},
+        "reveal_policy": "guaranteed"
+      },
+      {
+        "id": "take_mine_card",
+        "verb": "take",
+        "name": "Получить: mine_access_card",
+        "success_message": "Получить: mine_access_card выполнено.",
+        "target_id": "mine_access_card",
+        "location_id": "water_tower",
+        "effects": [
+          {
+            "op": "ADD_ITEM",
+            "item_id": "mine_access_card"
+          }
+        ],
+        "segment_id": "shelter",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true,
+        "prerequisite": {}
+      },
+      {
+        "id": "trigger_repopulation",
+        "verb": "act",
+        "name": "Активировать повторное появление угроз",
+        "success_message": "Активировать повторное появление угроз выполнено.",
+        "target_id": "repopulation_event",
+        "location_id": "main_street",
+        "effects": [
+          {
+            "op": "TRIGGER_EVENT",
+            "event_id": "repopulation_event"
+          }
+        ],
+        "segment_id": "shelter",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true,
+        "prerequisite": {}
+      },
+      {
+        "id": "open_shelter",
+        "verb": "use",
+        "name": "Активировать доступ в убежище",
+        "success_message": "Активировать доступ в убежище выполнено.",
+        "target_id": "shelter_gate",
+        "location_id": "mine_entrance",
+        "item_id": "mine_access_card",
+        "effects": [
+          {
+            "op": "OPEN_GATE",
+            "gate_id": "shelter_gate"
+          }
+        ],
+        "segment_id": "shelter",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true,
+        "prerequisite": {}
+      },
+      {
+        "id": "enter_shelter",
+        "verb": "act",
+        "name": "Войти в лабораторию убежища",
+        "success_message": "Войти в лабораторию убежища выполнено.",
+        "target_id": "pe2_goal",
+        "location_id": "shelter_lab",
+        "prerequisite": {
+          "op": "GATE_OPEN",
+          "gate_id": "shelter_gate"
+        },
+        "effects": [
+          {
+            "op": "COMPLETE_TASK",
+            "task_id": "pe2_goal"
+          }
+        ],
+        "segment_id": "shelter",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true
+      }
+    ],
+    "locations": {
+      "akropolis_roof": {
+        "name": "Крыша Akropolis Tower",
+        "connections": [
+          {
+            "to": "elevator_hall",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "garage",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ]
+      },
+      "elevator_hall": {
+        "name": "Лифтовый холл",
+        "reveals": [
+          "cafeteria_door",
+          "cafeteria_key"
+        ],
+        "connections": [
+          {
+            "to": "akropolis_roof",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "cafeteria",
+            "segment_id": "akropolis",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            },
+            "gate_id": "cafeteria_door"
+          }
+        ]
+      },
+      "cafeteria": {
+        "name": "Кафетерий",
+        "connections": [
+          {
+            "to": "elevator_hall",
+            "segment_id": "akropolis",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            },
+            "gate_id": "cafeteria_door"
+          }
+        ]
+      },
+      "garage": {
+        "name": "Гараж и точка эвакуации",
+        "connections": [
+          {
+            "to": "akropolis_roof",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "dryfield_gate",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ]
+      },
+      "dryfield_gate": {
+        "name": "Въезд в Dryfield",
+        "connections": [
+          {
+            "to": "garage",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "main_street",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ]
+      },
+      "main_street": {
+        "name": "Главная улица Dryfield",
+        "reveals": [
+          "water_tower_gate",
+          "shelter_gate",
+          "repopulation_event"
+        ],
+        "connections": [
+          {
+            "to": "dryfield_gate",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "gas_station",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "water_tower",
+            "segment_id": "dryfield",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            },
+            "gate_id": "water_tower_gate"
+          }
+        ]
+      },
+      "gas_station": {
+        "name": "Заправка",
+        "connections": [
+          {
+            "to": "main_street",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "motel",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ],
+        "reveals": [
+          "water_tower_key",
+          "pierce_signal"
+        ]
+      },
+      "motel": {
+        "name": "Мотель",
+        "connections": [
+          {
+            "to": "gas_station",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "water_tower",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ]
+      },
+      "water_tower": {
+        "name": "Водонапорная башня",
+        "connections": [
+          {
+            "to": "main_street",
+            "segment_id": "dryfield",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            },
+            "gate_id": "water_tower_gate"
+          },
+          {
+            "to": "motel",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "mine_entrance",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ],
+        "reveals": [
+          "mine_access_card"
+        ]
+      },
+      "mine_entrance": {
+        "name": "Вход в шахту",
+        "connections": [
+          {
+            "to": "water_tower",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "shelter_entry",
+            "gate_id": "shelter_gate",
+            "segment_id": "shelter",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ],
+        "reveals": [
+          "shelter_gate"
+        ]
+      },
+      "shelter_lab": {
+        "name": "Лаборатория убежища",
+        "connections": [
+          {
+            "to": "shelter_entry",
+            "segment_id": "shelter",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ],
+        "reveals": [
+          "pe2_goal"
+        ]
+      },
+      "shelter_entry": {
+        "name": "Входной шлюз убежища",
+        "connections": [
+          {
+            "to": "mine_entrance",
+            "gate_id": "shelter_gate",
+            "segment_id": "shelter",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "shelter_lab",
+            "segment_id": "shelter",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ]
+      }
+    },
+    "relations": [
+      {
+        "id": "rel_cafeteria_key_cafeteria_door",
+        "type": "unlocks",
+        "source": "cafeteria_key",
+        "target": "cafeteria_door"
+      },
+      {
+        "id": "rel_water_tower_key_water_tower_gate",
+        "type": "unlocks",
+        "source": "water_tower_key",
+        "target": "water_tower_gate"
+      }
+    ],
+    "beats": [
+      {
+        "id": "b01_take_cafeteria_key",
+        "type": "quest",
+        "purpose": "Получить: cafeteria_key",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "take_cafeteria_key"
+        ]
+      },
+      {
+        "id": "b02_open_cafeteria",
+        "type": "quest",
+        "purpose": "Открыть кафетерий",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "open_cafeteria"
+        ]
+      },
+      {
+        "id": "b03_receive_dryfield_objective",
+        "type": "quest",
+        "purpose": "Получить координаты Dryfield",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "receive_dryfield_objective"
+        ]
+      },
+      {
+        "id": "b04_take_water_tower_key",
+        "type": "quest",
+        "purpose": "Получить: water_tower_key",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "take_water_tower_key"
+        ]
+      },
+      {
+        "id": "b05_open_water_tower",
+        "type": "quest",
+        "purpose": "Открыть водонапорную башню",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "open_water_tower"
+        ]
+      },
+      {
+        "id": "b06_take_mine_card",
+        "type": "quest",
+        "purpose": "Получить: mine_access_card",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "take_mine_card"
+        ]
+      },
+      {
+        "id": "b07_trigger_repopulation",
+        "type": "quest",
+        "purpose": "Активировать повторное появление угроз",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "trigger_repopulation"
+        ]
+      },
+      {
+        "id": "b08_open_shelter",
+        "type": "quest",
+        "purpose": "Активировать доступ в убежище",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "open_shelter"
+        ]
+      },
+      {
+        "id": "b09_enter_shelter",
+        "type": "quest",
+        "purpose": "Войти в лабораторию убежища",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "enter_shelter"
+        ]
+      }
+    ],
+    "expected_length_actions": 15,
+    "tension_budget": {
+      "channels": [
+        "head",
+        "pressure"
+      ],
+      "segments": [
+        {
+          "id": "entry",
+          "budget": {
+            "head": 12.0,
+            "pressure": 10.0
+          }
+        },
+        {
+          "id": "akropolis",
+          "budget": {
+            "head": 12.0,
+            "pressure": 10.0
+          }
+        },
+        {
+          "id": "dryfield",
+          "budget": {
+            "head": 12.0,
+            "pressure": 10.0
+          }
+        },
+        {
+          "id": "shelter",
+          "budget": {
+            "head": 12.0,
+            "pressure": 10.0
+          }
+        }
+      ]
+    },
+    "reserve_slots": [
+      {
+        "id": "slot_pe2_repopulation",
+        "type": "return_threat",
+        "from_location_id": "water_tower",
+        "to_location_id": "main_street",
+        "segment_id": "dryfield",
+        "limit": 1
+      }
+    ],
+    "metadata": {
+      "benchmark_game": "Parasite Eve II",
+      "summary": "Три крупные зоны с телефонными/сюжетными триггерами, возвратом в поселение, отдельным ключевым маршрутом и событием повторного появления противников.",
+      "sources": [
+        "https://shrines.rpgclassics.com/psx/pe2/walkthrough.shtml"
+      ],
+      "scope": "Структурная реконструкция выбранного участка; не полная копия игры.",
+      "playthrough_route": "см. demo_commands"
+    }
+  },
+  "survival": {
+    "threats": [
+      {
+        "id": "dryfield_anmc",
+        "name": "ANMC на главной улице",
+        "quest_refs": [
+          "repopulation_event"
+        ],
+        "pressure": 3.0
+      }
+    ],
+    "resources": [
+      {
+        "id": "pe2_ammo",
+        "name": "Боеприпасы",
+        "amount": 24,
+        "quest_refs": [
+          "pierce_signal"
+        ]
+      }
+    ],
+    "healing": [
+      {
+        "id": "pe2_medicine",
+        "name": "Медицинский препарат",
+        "amount": 2,
+        "quest_refs": [
+          "water_tower_key"
+        ]
+      }
+    ],
+    "encounters": [
+      {
+        "id": "dryfield_repopulation",
+        "name": "Повторное заселение зоны угрозами",
+        "quest_refs": [
+          "repopulation_event"
+        ]
+      }
+    ],
+    "saves": [
+      {
+        "id": "dryfield_phone",
+        "name": "Телефон сохранения",
+        "quest_refs": [
+          "pierce_signal"
+        ]
+      }
+    ],
+    "placements": []
+  },
+  "demo_commands": [
+    "перейти elevator_hall",
+    "взять cafeteria_key",
+    "использовать cafeteria_key на cafeteria_door",
+    "перейти akropolis_roof",
+    "перейти garage",
+    "перейти dryfield_gate",
+    "перейти main_street",
+    "перейти gas_station",
+    "действие receive_dryfield_objective",
+    "взять water_tower_key",
+    "перейти main_street",
+    "использовать water_tower_key на water_tower_gate",
+    "перейти water_tower",
+    "взять mine_access_card",
+    "перейти main_street",
+    "действие trigger_repopulation",
+    "перейти water_tower",
+    "перейти main_street",
+    "перейти water_tower",
+    "перейти mine_entrance",
+    "действие open_shelter",
+    "перейти shelter_entry",
+    "перейти shelter_lab",
+    "действие enter_shelter"
+  ]
+}

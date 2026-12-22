@@ -1,0 +1,885 @@
+{
+  "quest": {
+    "level_id": "prey_break_out",
+    "display_name": "Break Out · Prey (2017)",
+    "schema_version": 1,
+    "seed": 20261222,
+    "profile_id": "benchmark",
+    "start_location_id": "apartment",
+    "goal_entity_ids": [
+      "talos_goal"
+    ],
+    "goal_mode": "ALL",
+    "state_flags": [
+      "apartment_exit_used",
+      "research_route_used"
+    ],
+    "entities": [
+      {
+        "id": "aquarium_exit_gate",
+        "type": "gate",
+        "name": "Выход через разбитый аквариум",
+        "location_id": "apartment"
+      },
+      {
+        "id": "window_exit_gate",
+        "type": "gate",
+        "name": "Выход через окно",
+        "location_id": "apartment"
+      },
+      {
+        "id": "simulation_lab_door",
+        "type": "gate",
+        "name": "Запертая дверь Research and Design",
+        "location_id": "research_design"
+      },
+      {
+        "id": "vent_route_gate",
+        "type": "gate",
+        "name": "Доступ к вентиляционному обходу",
+        "location_id": "research_design"
+      },
+      {
+        "id": "simulation_lab_keycard",
+        "type": "item_key",
+        "name": "Карта Simulation Lab",
+        "location_id": "bellamy_office"
+      },
+      {
+        "id": "vent_shaft_entity",
+        "type": "mechanism",
+        "name": "Вентиляционная шахта",
+        "location_id": "research_design"
+      },
+      {
+        "id": "gloo_cannon",
+        "type": "item_tool",
+        "name": "GLOO Cannon",
+        "location_id": "neuromod_lobby"
+      },
+      {
+        "id": "talos_goal",
+        "type": "objective",
+        "name": "Достичь главного холла Talos I",
+        "location_id": "talos_lobby"
+      }
+    ],
+    "actions": [
+      {
+        "id": "break_aquarium",
+        "verb": "act",
+        "name": "Разбить аквариум",
+        "success_message": "Разбить аквариум выполнено.",
+        "prerequisite": {
+          "op": "NOT",
+          "child": {
+            "op": "FLAG",
+            "flag_id": "apartment_exit_used"
+          }
+        },
+        "effects": [
+          {
+            "op": "OPEN_GATE",
+            "gate_id": "aquarium_exit_gate"
+          },
+          {
+            "op": "SET_FLAG",
+            "flag_id": "apartment_exit_used",
+            "value": true
+          }
+        ],
+        "segment_id": "apartment",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        },
+        "target_id": "aquarium_exit_gate",
+        "location_id": "apartment"
+      },
+      {
+        "id": "break_window",
+        "verb": "act",
+        "name": "Разбить окно",
+        "success_message": "Разбить окно выполнено.",
+        "prerequisite": {
+          "op": "NOT",
+          "child": {
+            "op": "FLAG",
+            "flag_id": "apartment_exit_used"
+          }
+        },
+        "effects": [
+          {
+            "op": "OPEN_GATE",
+            "gate_id": "window_exit_gate"
+          },
+          {
+            "op": "SET_FLAG",
+            "flag_id": "apartment_exit_used",
+            "value": true
+          }
+        ],
+        "segment_id": "apartment",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        },
+        "target_id": "window_exit_gate",
+        "location_id": "apartment"
+      },
+      {
+        "id": "take_sim_keycard",
+        "verb": "take",
+        "name": "Получить: simulation_lab_keycard",
+        "success_message": "Получить: simulation_lab_keycard выполнено.",
+        "prerequisite": {},
+        "effects": [
+          {
+            "op": "ADD_ITEM",
+            "item_id": "simulation_lab_keycard"
+          }
+        ],
+        "segment_id": "research",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        },
+        "target_id": "simulation_lab_keycard",
+        "location_id": "bellamy_office"
+      },
+      {
+        "id": "open_simlab_door",
+        "verb": "use",
+        "name": "Открыть дверь картой Simulation Lab",
+        "success_message": "Открыть дверь картой Simulation Lab выполнено.",
+        "prerequisite": {
+          "op": "NOT",
+          "child": {
+            "op": "FLAG",
+            "flag_id": "research_route_used"
+          }
+        },
+        "effects": [
+          {
+            "op": "OPEN_GATE",
+            "gate_id": "simulation_lab_door"
+          },
+          {
+            "op": "SET_FLAG",
+            "flag_id": "research_route_used",
+            "value": true
+          }
+        ],
+        "segment_id": "research",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        },
+        "target_id": "simulation_lab_door",
+        "location_id": "research_design",
+        "item_id": "simulation_lab_keycard",
+        "reveal_policy": "guaranteed"
+      },
+      {
+        "id": "open_vent_route",
+        "verb": "act",
+        "name": "Пролезть через вентиляционную шахту",
+        "success_message": "Пролезть через вентиляционную шахту выполнено.",
+        "prerequisite": {
+          "op": "NOT",
+          "child": {
+            "op": "FLAG",
+            "flag_id": "research_route_used"
+          }
+        },
+        "effects": [
+          {
+            "op": "OPEN_GATE",
+            "gate_id": "vent_route_gate"
+          },
+          {
+            "op": "SET_FLAG",
+            "flag_id": "research_route_used",
+            "value": true
+          }
+        ],
+        "segment_id": "research",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        },
+        "target_id": "vent_shaft_entity",
+        "location_id": "research_design"
+      },
+      {
+        "id": "take_gloo",
+        "verb": "take",
+        "name": "Получить: gloo_cannon",
+        "success_message": "Получить: gloo_cannon выполнено.",
+        "prerequisite": {},
+        "effects": [
+          {
+            "op": "ADD_ITEM",
+            "item_id": "gloo_cannon"
+          }
+        ],
+        "segment_id": "lobby",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        },
+        "target_id": "gloo_cannon",
+        "location_id": "neuromod_lobby"
+      },
+      {
+        "id": "reach_talos_lobby",
+        "verb": "act",
+        "name": "Выйти в главный холл Talos I",
+        "success_message": "Выйти в главный холл Talos I выполнено.",
+        "prerequisite": {},
+        "effects": [
+          {
+            "op": "COMPLETE_TASK",
+            "task_id": "talos_goal"
+          }
+        ],
+        "segment_id": "lobby",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        },
+        "target_id": "talos_goal",
+        "location_id": "talos_lobby"
+      }
+    ],
+    "locations": {
+      "apartment": {
+        "name": "Квартира-симуляция",
+        "reveals": [
+          "aquarium_exit_gate",
+          "window_exit_gate"
+        ],
+        "connections": [
+          {
+            "to": "corridor_aquarium",
+            "segment_id": "apartment",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            },
+            "gate_id": "aquarium_exit_gate"
+          },
+          {
+            "to": "corridor_window",
+            "segment_id": "apartment",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            },
+            "gate_id": "window_exit_gate"
+          }
+        ]
+      },
+      "corridor_aquarium": {
+        "name": "Коридор через аквариум",
+        "connections": [
+          {
+            "to": "apartment",
+            "segment_id": "apartment",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            },
+            "gate_id": "aquarium_exit_gate"
+          },
+          {
+            "to": "simulation_lab",
+            "segment_id": "simulation",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          }
+        ]
+      },
+      "corridor_window": {
+        "name": "Коридор через окно",
+        "connections": [
+          {
+            "to": "apartment",
+            "segment_id": "apartment",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            },
+            "gate_id": "window_exit_gate"
+          },
+          {
+            "to": "simulation_lab",
+            "segment_id": "simulation",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          }
+        ]
+      },
+      "simulation_lab": {
+        "name": "Simulation Lab",
+        "connections": [
+          {
+            "to": "corridor_aquarium",
+            "segment_id": "simulation",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          },
+          {
+            "to": "corridor_window",
+            "segment_id": "simulation",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          },
+          {
+            "to": "decontamination",
+            "segment_id": "simulation",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          }
+        ]
+      },
+      "decontamination": {
+        "name": "Деконтаминационная",
+        "connections": [
+          {
+            "to": "simulation_lab",
+            "segment_id": "simulation",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          },
+          {
+            "to": "research_design",
+            "segment_id": "research",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          }
+        ]
+      },
+      "research_design": {
+        "name": "Research and Design",
+        "reveals": [
+          "simulation_lab_door",
+          "vent_route_gate",
+          "vent_shaft_entity"
+        ],
+        "connections": [
+          {
+            "to": "decontamination",
+            "segment_id": "research",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          },
+          {
+            "to": "bellamy_office",
+            "segment_id": "research",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          },
+          {
+            "to": "vent_shaft",
+            "segment_id": "research",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          },
+          {
+            "to": "neuromod_lobby",
+            "segment_id": "lobby",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            },
+            "gate_id": "simulation_lab_door"
+          }
+        ]
+      },
+      "bellamy_office": {
+        "name": "Кабинет Беллами",
+        "connections": [
+          {
+            "to": "research_design",
+            "segment_id": "research",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          }
+        ],
+        "reveals": [
+          "simulation_lab_keycard"
+        ]
+      },
+      "vent_shaft": {
+        "name": "Вентиляционный обход",
+        "connections": [
+          {
+            "to": "research_design",
+            "segment_id": "research",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          },
+          {
+            "to": "neuromod_lobby",
+            "segment_id": "lobby",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            },
+            "gate_id": "vent_route_gate"
+          }
+        ]
+      },
+      "neuromod_lobby": {
+        "name": "Холл Neuromod Division",
+        "connections": [
+          {
+            "to": "research_design",
+            "segment_id": "lobby",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            },
+            "gate_id": "simulation_lab_door"
+          },
+          {
+            "to": "vent_shaft",
+            "segment_id": "lobby",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            },
+            "gate_id": "vent_route_gate"
+          },
+          {
+            "to": "talos_lobby",
+            "segment_id": "lobby",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          }
+        ],
+        "reveals": [
+          "gloo_cannon"
+        ]
+      },
+      "talos_lobby": {
+        "name": "Главный холл Talos I",
+        "connections": [
+          {
+            "to": "neuromod_lobby",
+            "segment_id": "lobby",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          }
+        ],
+        "reveals": [
+          "talos_goal"
+        ]
+      }
+    },
+    "relations": [
+      {
+        "id": "rel_simulation_lab_keycard_simulation_lab_door",
+        "type": "unlocks",
+        "source": "simulation_lab_keycard",
+        "target": "simulation_lab_door"
+      }
+    ],
+    "beats": [
+      {
+        "id": "beat_break_aquarium",
+        "type": "quest",
+        "purpose": "Разбить аквариум",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "break_aquarium"
+        ]
+      },
+      {
+        "id": "beat_break_window",
+        "type": "quest",
+        "purpose": "Разбить окно",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "break_window"
+        ]
+      },
+      {
+        "id": "beat_take_sim_keycard",
+        "type": "quest",
+        "purpose": "Получить: simulation_lab_keycard",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "take_sim_keycard"
+        ]
+      },
+      {
+        "id": "beat_open_simlab_door",
+        "type": "quest",
+        "purpose": "Открыть дверь картой Simulation Lab",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "open_simlab_door"
+        ]
+      },
+      {
+        "id": "beat_open_vent_route",
+        "type": "quest",
+        "purpose": "Пролезть через вентиляционную шахту",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "open_vent_route"
+        ]
+      },
+      {
+        "id": "beat_take_gloo",
+        "type": "quest",
+        "purpose": "Получить: gloo_cannon",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "take_gloo"
+        ]
+      },
+      {
+        "id": "beat_reach_talos_lobby",
+        "type": "quest",
+        "purpose": "Выйти в главный холл Talos I",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "reach_talos_lobby"
+        ]
+      }
+    ],
+    "expected_length_actions": 12,
+    "tension_budget": {
+      "channels": [
+        "head",
+        "pressure"
+      ],
+      "segments": [
+        {
+          "id": "apartment",
+          "budget": {
+            "head": 12.0,
+            "pressure": 10.0
+          }
+        },
+        {
+          "id": "simulation",
+          "budget": {
+            "head": 12.0,
+            "pressure": 10.0
+          }
+        },
+        {
+          "id": "research",
+          "budget": {
+            "head": 12.0,
+            "pressure": 10.0
+          }
+        },
+        {
+          "id": "lobby",
+          "budget": {
+            "head": 12.0,
+            "pressure": 10.0
+          }
+        }
+      ]
+    },
+    "reserve_slots": [
+      {
+        "id": "slot_mimic_lab",
+        "type": "transition_encounter",
+        "from_location_id": "simulation_lab",
+        "to_location_id": "decontamination",
+        "segment_id": "simulation",
+        "limit": 1
+      }
+    ],
+    "metadata": {
+      "benchmark_game": "Prey (2017)",
+      "summary": "Два выхода из квартиры-симуляции и два независимых способа пройти закрытую дверь Research and Design: карта из кабинета Беллами или вентиляционная шахта.",
+      "sources": [
+        "https://www.gamepressure.com/prey/break-out/z59be5",
+        "https://twinfinite.net/guides/prey-security-station-keycard-where/"
+      ],
+      "scope": "Структурная реконструкция выбранного сегмента, не полная копия игры."
+    }
+  },
+  "survival": {
+    "threats": [
+      {
+        "id": "mimics",
+        "name": "Мимики в Simulation Lab",
+        "quest_refs": [
+          "simulation_lab_door"
+        ],
+        "pressure": 2.0
+      },
+      {
+        "id": "phantom",
+        "name": "Фантом после деконтаминационной",
+        "quest_refs": [
+          "vent_route_gate"
+        ],
+        "pressure": 3.5
+      }
+    ],
+    "resources": [
+      {
+        "id": "wrench",
+        "name": "Гаечный ключ",
+        "amount": 1,
+        "quest_refs": [
+          "talos_goal"
+        ]
+      }
+    ],
+    "healing": [
+      {
+        "id": "medkit_prey",
+        "name": "Аптечка",
+        "amount": 1,
+        "quest_refs": [
+          "simulation_lab_keycard"
+        ]
+      }
+    ],
+    "encounters": [
+      {
+        "id": "mimic_encounter",
+        "name": "Первая встреча с мимиками",
+        "quest_refs": [
+          "simulation_lab_door"
+        ]
+      }
+    ],
+    "saves": [
+      {
+        "id": "prey_save",
+        "name": "Точка сохранения холла",
+        "quest_refs": [
+          "talos_goal"
+        ]
+      }
+    ],
+    "placements": []
+  },
+  "demo_commands": [
+    "действие break_aquarium",
+    "перейти corridor_aquarium",
+    "перейти simulation_lab",
+    "перейти decontamination",
+    "перейти research_design",
+    "перейти bellamy_office",
+    "взять simulation_lab_keycard",
+    "перейти research_design",
+    "использовать simulation_lab_keycard на simulation_lab_door",
+    "перейти neuromod_lobby",
+    "взять gloo_cannon",
+    "перейти talos_lobby",
+    "действие reach_talos_lobby"
+  ],
+  "demo_routes": [
+    {
+      "label": "Карта Simulation Lab",
+      "commands": [
+        "действие break_aquarium",
+        "перейти corridor_aquarium",
+        "перейти simulation_lab",
+        "перейти decontamination",
+        "перейти research_design",
+        "перейти bellamy_office",
+        "взять simulation_lab_keycard",
+        "перейти research_design",
+        "использовать simulation_lab_keycard на simulation_lab_door",
+        "перейти neuromod_lobby",
+        "взять gloo_cannon",
+        "перейти talos_lobby",
+        "действие reach_talos_lobby"
+      ]
+    },
+    {
+      "label": "Вентиляция + окно",
+      "commands": [
+        "действие break_window",
+        "перейти corridor_window",
+        "перейти simulation_lab",
+        "перейти decontamination",
+        "перейти research_design",
+        "действие open_vent_route",
+        "перейти vent_shaft",
+        "перейти neuromod_lobby",
+        "перейти talos_lobby",
+        "действие reach_talos_lobby"
+      ]
+    }
+  ]
+}

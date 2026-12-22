@@ -1,0 +1,1035 @@
+{
+  "quest": {
+    "level_id": "silent_hill_3_church_tarot",
+    "display_name": "Church · Tarot Door · Silent Hill 3",
+    "schema_version": 1,
+    "seed": 20261222,
+    "profile_id": "benchmark",
+    "start_location_id": "church_entry",
+    "goal_entity_ids": [
+      "sh3_goal"
+    ],
+    "goal_mode": "ALL",
+    "state_flags": [
+      "tarot_pattern_known"
+    ],
+    "entities": [
+      {
+        "id": "eye_of_night",
+        "type": "item_tool",
+        "name": "Таро «Око Ночи»",
+        "location_id": "chapel"
+      },
+      {
+        "id": "moon_card",
+        "type": "item_tool",
+        "name": "Таро «Луна»",
+        "location_id": "library"
+      },
+      {
+        "id": "hanged_man",
+        "type": "item_tool",
+        "name": "Таро «Повешенный»",
+        "location_id": "mortuary"
+      },
+      {
+        "id": "fool_card",
+        "type": "item_tool",
+        "name": "Таро «Шут»",
+        "location_id": "hidden_hospital_room"
+      },
+      {
+        "id": "high_priestess",
+        "type": "item_tool",
+        "name": "Таро «Верховная Жрица»",
+        "location_id": "priestess_room"
+      },
+      {
+        "id": "brass_key",
+        "type": "item_key",
+        "name": "Латунный ключ",
+        "location_id": "alessa_bedroom"
+      },
+      {
+        "id": "priestess_gate",
+        "type": "gate",
+        "name": "Дверь в южную спальню",
+        "location_id": "upper_level_corridor"
+      },
+      {
+        "id": "hidden_wall_gate",
+        "type": "gate",
+        "name": "Скрытая дверь за картиной",
+        "location_id": "lower_hall"
+      },
+      {
+        "id": "tarot_gate",
+        "type": "gate",
+        "name": "Дверь с пятью картами Таро",
+        "location_id": "alessa_bedroom"
+      },
+      {
+        "id": "footprints",
+        "type": "clue",
+        "name": "Следы плачущей девочки",
+        "location_id": "lower_hall"
+      },
+      {
+        "id": "sketchbook",
+        "type": "document",
+        "name": "Скетчбук с расположением карт",
+        "location_id": "alessa_bedroom"
+      },
+      {
+        "id": "tarot_door",
+        "type": "puzzle",
+        "name": "Дверь с девятью ячейками",
+        "location_id": "alessa_bedroom"
+      },
+      {
+        "id": "sh3_goal",
+        "type": "objective",
+        "name": "Открыть путь за дверью Таро",
+        "location_id": "final_church_room"
+      }
+    ],
+    "actions": [
+      {
+        "id": "take_eye",
+        "verb": "take",
+        "name": "Получить: eye_of_night",
+        "success_message": "Получить: eye_of_night выполнено.",
+        "prerequisite": {},
+        "effects": [
+          {
+            "op": "ADD_ITEM",
+            "item_id": "eye_of_night"
+          }
+        ],
+        "segment_id": "church_entry",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        },
+        "target_id": "eye_of_night",
+        "location_id": "chapel"
+      },
+      {
+        "id": "take_moon",
+        "verb": "take",
+        "name": "Получить: moon_card",
+        "success_message": "Получить: moon_card выполнено.",
+        "prerequisite": {},
+        "effects": [
+          {
+            "op": "ADD_ITEM",
+            "item_id": "moon_card"
+          }
+        ],
+        "segment_id": "church_wings",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        },
+        "target_id": "moon_card",
+        "location_id": "library"
+      },
+      {
+        "id": "take_hanged",
+        "verb": "take",
+        "name": "Получить: hanged_man",
+        "success_message": "Получить: hanged_man выполнено.",
+        "prerequisite": {},
+        "effects": [
+          {
+            "op": "ADD_ITEM",
+            "item_id": "hanged_man"
+          }
+        ],
+        "segment_id": "church_wings",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        },
+        "target_id": "hanged_man",
+        "location_id": "mortuary"
+      },
+      {
+        "id": "follow_footsteps",
+        "verb": "solve",
+        "name": "Следовать за следами",
+        "success_message": "Следовать за следами выполнено.",
+        "prerequisite": {},
+        "effects": [
+          {
+            "op": "OPEN_GATE",
+            "gate_id": "hidden_wall_gate"
+          }
+        ],
+        "segment_id": "lower_level",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        },
+        "target_id": "footprints",
+        "location_id": "lower_hall",
+        "allowed_options": [
+          "открыть_скрытый_проход"
+        ]
+      },
+      {
+        "id": "take_fool",
+        "verb": "take",
+        "name": "Получить: fool_card",
+        "success_message": "Получить: fool_card выполнено.",
+        "prerequisite": {},
+        "effects": [
+          {
+            "op": "ADD_ITEM",
+            "item_id": "fool_card"
+          }
+        ],
+        "segment_id": "lower_level",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        },
+        "target_id": "fool_card",
+        "location_id": "hidden_hospital_room"
+      },
+      {
+        "id": "take_brass_key",
+        "verb": "take",
+        "name": "Получить: brass_key",
+        "success_message": "Получить: brass_key выполнено.",
+        "prerequisite": {},
+        "effects": [
+          {
+            "op": "ADD_ITEM",
+            "item_id": "brass_key"
+          }
+        ],
+        "segment_id": "lower_level",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        },
+        "target_id": "brass_key",
+        "location_id": "alessa_bedroom"
+      },
+      {
+        "id": "read_sketchbook",
+        "verb": "act",
+        "name": "Изучить расположение карт в скетчбуке",
+        "success_message": "Изучить расположение карт в скетчбуке выполнено.",
+        "prerequisite": {},
+        "effects": [
+          {
+            "op": "SET_FLAG",
+            "flag_id": "tarot_pattern_known",
+            "value": true
+          }
+        ],
+        "segment_id": "lower_level",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        },
+        "target_id": "sketchbook",
+        "location_id": "alessa_bedroom"
+      },
+      {
+        "id": "open_priestess_room",
+        "verb": "use",
+        "name": "Открыть южную спальню",
+        "success_message": "Открыть южную спальню выполнено.",
+        "prerequisite": {},
+        "effects": [
+          {
+            "op": "OPEN_GATE",
+            "gate_id": "priestess_gate"
+          }
+        ],
+        "segment_id": "church_wings",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        },
+        "target_id": "priestess_gate",
+        "location_id": "upper_level_corridor",
+        "item_id": "brass_key",
+        "reveal_policy": "guaranteed"
+      },
+      {
+        "id": "take_priestess",
+        "verb": "take",
+        "name": "Получить: high_priestess",
+        "success_message": "Получить: high_priestess выполнено.",
+        "prerequisite": {},
+        "effects": [
+          {
+            "op": "ADD_ITEM",
+            "item_id": "high_priestess"
+          }
+        ],
+        "segment_id": "church_wings",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        },
+        "target_id": "high_priestess",
+        "location_id": "priestess_room"
+      },
+      {
+        "id": "solve_tarot_door",
+        "verb": "solve",
+        "name": "Разместить пять карт по скетчбуку",
+        "success_message": "Разместить пять карт по скетчбуку выполнено.",
+        "prerequisite": {
+          "op": "ALL",
+          "children": [
+            {
+              "op": "HAS_ITEM",
+              "item_id": "eye_of_night"
+            },
+            {
+              "op": "HAS_ITEM",
+              "item_id": "moon_card"
+            },
+            {
+              "op": "HAS_ITEM",
+              "item_id": "hanged_man"
+            },
+            {
+              "op": "HAS_ITEM",
+              "item_id": "fool_card"
+            },
+            {
+              "op": "HAS_ITEM",
+              "item_id": "high_priestess"
+            },
+            {
+              "op": "FLAG",
+              "flag_id": "tarot_pattern_known"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "OPEN_GATE",
+            "gate_id": "tarot_gate"
+          }
+        ],
+        "segment_id": "final",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        },
+        "target_id": "tarot_door",
+        "location_id": "alessa_bedroom",
+        "allowed_options": [
+          "easy_pattern",
+          "normal_pattern",
+          "hard_pattern"
+        ]
+      },
+      {
+        "id": "complete_sh3_church",
+        "verb": "act",
+        "name": "Пройти за дверь Таро",
+        "success_message": "Пройти за дверь Таро выполнено.",
+        "prerequisite": {
+          "op": "GATE_OPEN",
+          "gate_id": "tarot_gate"
+        },
+        "effects": [
+          {
+            "op": "COMPLETE_TASK",
+            "task_id": "sh3_goal"
+          }
+        ],
+        "segment_id": "final",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        },
+        "target_id": "sh3_goal",
+        "location_id": "final_church_room"
+      }
+    ],
+    "locations": {
+      "church_entry": {
+        "name": "Вход в церковь",
+        "connections": [
+          {
+            "to": "chapel",
+            "segment_id": "church_entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          }
+        ]
+      },
+      "chapel": {
+        "name": "Часовня",
+        "reveals": [
+          "eye_of_night"
+        ],
+        "connections": [
+          {
+            "to": "church_entry",
+            "segment_id": "church_entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          },
+          {
+            "to": "library",
+            "segment_id": "church_wings",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          },
+          {
+            "to": "mortuary",
+            "segment_id": "church_wings",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          },
+          {
+            "to": "lower_hall",
+            "segment_id": "lower_level",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          },
+          {
+            "to": "upper_level_corridor",
+            "segment_id": "church_wings",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ]
+      },
+      "library": {
+        "name": "Библиотека",
+        "connections": [
+          {
+            "to": "upper_level_corridor",
+            "segment_id": "church_wings",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ],
+        "reveals": [
+          "moon_card"
+        ]
+      },
+      "mortuary": {
+        "name": "Морг",
+        "connections": [
+          {
+            "to": "chapel",
+            "segment_id": "church_wings",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          }
+        ],
+        "reveals": [
+          "hanged_man"
+        ]
+      },
+      "lower_hall": {
+        "name": "Нижний коридор",
+        "reveals": [
+          "hidden_wall_gate",
+          "footprints"
+        ],
+        "connections": [
+          {
+            "to": "chapel",
+            "segment_id": "lower_level",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          },
+          {
+            "to": "hidden_hospital_room",
+            "segment_id": "lower_level",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            },
+            "gate_id": "hidden_wall_gate"
+          }
+        ]
+      },
+      "hidden_hospital_room": {
+        "name": "Скрытая больничная палата",
+        "connections": [
+          {
+            "to": "lower_hall",
+            "segment_id": "lower_level",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          },
+          {
+            "to": "alessa_bedroom",
+            "segment_id": "lower_level",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          }
+        ],
+        "reveals": [
+          "fool_card"
+        ]
+      },
+      "alessa_bedroom": {
+        "name": "Комната Алессы",
+        "reveals": [
+          "tarot_gate",
+          "brass_key",
+          "sketchbook",
+          "tarot_door"
+        ],
+        "connections": [
+          {
+            "to": "hidden_hospital_room",
+            "segment_id": "lower_level",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          },
+          {
+            "to": "final_church_room",
+            "segment_id": "final",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            },
+            "gate_id": "tarot_gate"
+          }
+        ]
+      },
+      "priestess_room": {
+        "name": "Южная спальня",
+        "connections": [
+          {
+            "to": "south_hall",
+            "segment_id": "church_wings",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ],
+        "reveals": [
+          "high_priestess"
+        ]
+      },
+      "final_church_room": {
+        "name": "За дверью Таро",
+        "connections": [
+          {
+            "to": "alessa_bedroom",
+            "segment_id": "final",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          }
+        ],
+        "reveals": [
+          "sh3_goal"
+        ]
+      },
+      "upper_level_corridor": {
+        "name": "Коридор верхнего уровня",
+        "reveals": [
+          "priestess_gate"
+        ],
+        "connections": [
+          {
+            "to": "chapel",
+            "segment_id": "church_wings",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "library",
+            "segment_id": "church_wings",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "south_hall",
+            "gate_id": "priestess_gate",
+            "segment_id": "church_wings",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ]
+      },
+      "south_hall": {
+        "name": "Южный коридор верхнего уровня",
+        "connections": [
+          {
+            "to": "upper_level_corridor",
+            "gate_id": "priestess_gate",
+            "segment_id": "church_wings",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "priestess_room",
+            "segment_id": "church_wings",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ]
+      }
+    },
+    "relations": [
+      {
+        "id": "rel_brass_key_priestess_gate",
+        "type": "unlocks",
+        "source": "brass_key",
+        "target": "priestess_gate"
+      }
+    ],
+    "beats": [
+      {
+        "id": "beat_take_eye",
+        "type": "quest",
+        "purpose": "Получить: eye_of_night",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "take_eye"
+        ]
+      },
+      {
+        "id": "beat_take_moon",
+        "type": "quest",
+        "purpose": "Получить: moon_card",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "take_moon"
+        ]
+      },
+      {
+        "id": "beat_take_hanged",
+        "type": "quest",
+        "purpose": "Получить: hanged_man",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "take_hanged"
+        ]
+      },
+      {
+        "id": "beat_follow_footsteps",
+        "type": "quest",
+        "purpose": "Следовать за следами",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "follow_footsteps"
+        ]
+      },
+      {
+        "id": "beat_take_fool",
+        "type": "quest",
+        "purpose": "Получить: fool_card",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "take_fool"
+        ]
+      },
+      {
+        "id": "beat_take_brass_key",
+        "type": "quest",
+        "purpose": "Получить: brass_key",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "take_brass_key"
+        ]
+      },
+      {
+        "id": "beat_read_sketchbook",
+        "type": "quest",
+        "purpose": "Изучить расположение карт в скетчбуке",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "read_sketchbook"
+        ]
+      },
+      {
+        "id": "beat_open_priestess_room",
+        "type": "quest",
+        "purpose": "Открыть южную спальню",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "open_priestess_room"
+        ]
+      },
+      {
+        "id": "beat_take_priestess",
+        "type": "quest",
+        "purpose": "Получить: high_priestess",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "take_priestess"
+        ]
+      },
+      {
+        "id": "beat_solve_tarot_door",
+        "type": "quest",
+        "purpose": "Разместить пять карт по скетчбуку",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "solve_tarot_door"
+        ]
+      },
+      {
+        "id": "beat_complete_sh3_church",
+        "type": "quest",
+        "purpose": "Пройти за дверь Таро",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "complete_sh3_church"
+        ]
+      }
+    ],
+    "expected_length_actions": 15,
+    "tension_budget": {
+      "channels": [
+        "head",
+        "pressure"
+      ],
+      "segments": [
+        {
+          "id": "church_entry",
+          "budget": {
+            "head": 12.0,
+            "pressure": 10.0
+          }
+        },
+        {
+          "id": "church_wings",
+          "budget": {
+            "head": 12.0,
+            "pressure": 10.0
+          }
+        },
+        {
+          "id": "lower_level",
+          "budget": {
+            "head": 12.0,
+            "pressure": 10.0
+          }
+        },
+        {
+          "id": "final",
+          "budget": {
+            "head": 12.0,
+            "pressure": 10.0
+          }
+        }
+      ]
+    },
+    "reserve_slots": [
+      {
+        "id": "slot_church_closers",
+        "type": "return_threat",
+        "from_location_id": "chapel",
+        "to_location_id": "lower_hall",
+        "segment_id": "lower_level",
+        "limit": 1
+      }
+    ],
+    "metadata": {
+      "benchmark_game": "Silent Hill 3",
+      "summary": "Церковь: пять карт Таро из разных помещений, скрытая больничная комната за стеной, Brass Key из комнаты Алессы, возврат на верхний уровень и карточная загадка с тремя вариантами сложности.",
+      "sources": [
+        "https://www.silenthillmemories.net/sh3/walkthrough_14_church_en.htm",
+        "https://www.silenthillmemories.net/sh3/puzzle_tarot_card_door_en.htm",
+        "https://gamefaqs.gamespot.com/ps2/561292-silent-hill-3/faqs/78065"
+      ],
+      "scope": "Структурная реконструкция выбранного сегмента, не полная копия игры."
+    }
+  },
+  "survival": {
+    "threats": [
+      {
+        "id": "closers",
+        "name": "Клоузеры в нижних коридорах",
+        "quest_refs": [
+          "hidden_wall_gate"
+        ],
+        "pressure": 3.5
+      }
+    ],
+    "resources": [
+      {
+        "id": "ammo_sh3",
+        "name": "Патроны",
+        "amount": 18,
+        "quest_refs": [
+          "eye_of_night"
+        ]
+      }
+    ],
+    "healing": [
+      {
+        "id": "ampoule",
+        "name": "Ампула",
+        "amount": 1,
+        "quest_refs": [
+          "fool_card"
+        ]
+      }
+    ],
+    "encounters": [
+      {
+        "id": "church_closers",
+        "name": "Повторное появление клоузеров",
+        "quest_refs": [
+          "hidden_wall_gate"
+        ]
+      }
+    ],
+    "saves": [
+      {
+        "id": "church_save",
+        "name": "Точка сохранения в комнате",
+        "quest_refs": [
+          "tarot_door"
+        ]
+      }
+    ],
+    "placements": []
+  },
+  "demo_commands": [
+    "перейти chapel",
+    "взять eye_of_night",
+    "перейти upper_level_corridor",
+    "перейти library",
+    "взять moon_card",
+    "перейти upper_level_corridor",
+    "перейти chapel",
+    "перейти mortuary",
+    "взять hanged_man",
+    "перейти chapel",
+    "перейти lower_hall",
+    "решить footprints открыть_скрытый_проход",
+    "перейти hidden_hospital_room",
+    "взять fool_card",
+    "перейти alessa_bedroom",
+    "взять brass_key",
+    "действие read_sketchbook",
+    "перейти hidden_hospital_room",
+    "перейти lower_hall",
+    "перейти chapel",
+    "перейти upper_level_corridor",
+    "использовать brass_key на priestess_gate",
+    "перейти south_hall",
+    "перейти priestess_room",
+    "взять high_priestess",
+    "перейти south_hall",
+    "перейти upper_level_corridor",
+    "перейти chapel",
+    "перейти lower_hall",
+    "перейти hidden_hospital_room",
+    "перейти alessa_bedroom",
+    "решить tarot_door normal_pattern",
+    "перейти final_church_room",
+    "действие complete_sh3_church"
+  ]
+}

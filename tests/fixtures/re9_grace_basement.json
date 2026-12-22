@@ -1,0 +1,619 @@
+{
+  "quest": {
+    "level_id": "re9_grace_basement",
+    "display_name": "Basement · Grace · Resident Evil Requiem",
+    "schema_version": 1,
+    "seed": 20261222,
+    "profile_id": "survival_horror_benchmark",
+    "start_location_id": "basement_access",
+    "goal_entity_ids": [
+      "basement_escape_goal"
+    ],
+    "goal_mode": "ALL",
+    "state_flags": [
+      "control_power",
+      "chemical_power",
+      "storage_power"
+    ],
+    "entities": [
+      {
+        "id": "roof_hatch_gate",
+        "type": "gate",
+        "name": "Люк заблокирован распределителями питания",
+        "location_id": "basement_hub"
+      },
+      {
+        "id": "crank_lever",
+        "type": "item_tool",
+        "name": "Рукоять",
+        "location_id": "filing_room"
+      },
+      {
+        "id": "control_distribution",
+        "type": "mechanism",
+        "name": "Распределитель питания: контрольная",
+        "location_id": "control_room"
+      },
+      {
+        "id": "chemical_distribution",
+        "type": "mechanism",
+        "name": "Распределитель питания: химическая",
+        "location_id": "chemical_treatment"
+      },
+      {
+        "id": "storage_distribution",
+        "type": "mechanism",
+        "name": "Распределитель питания: склад",
+        "location_id": "storage_area"
+      },
+      {
+        "id": "basement_escape_goal",
+        "type": "objective",
+        "name": "Открыть люк и покинуть подвал",
+        "location_id": "roof_hatch"
+      }
+    ],
+    "actions": [
+      {
+        "id": "take_crank",
+        "verb": "take",
+        "name": "Получить: crank_lever",
+        "target_id": "crank_lever",
+        "location_id": "filing_room",
+        "prerequisite": {},
+        "effects": [
+          {
+            "op": "ADD_ITEM",
+            "item_id": "crank_lever"
+          }
+        ],
+        "success_message": "Получить: crank_lever выполнено.",
+        "segment_id": "basement",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        }
+      },
+      {
+        "id": "activate_control",
+        "verb": "use",
+        "name": "Запустить распределитель в комнате управления",
+        "target_id": "control_distribution",
+        "location_id": "control_room",
+        "prerequisite": {},
+        "effects": [
+          {
+            "op": "SET_FLAG",
+            "flag_id": "control_power",
+            "value": true
+          }
+        ],
+        "success_message": "Запустить распределитель в комнате управления выполнено.",
+        "segment_id": "basement",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        },
+        "item_id": "crank_lever"
+      },
+      {
+        "id": "activate_chemical",
+        "verb": "act",
+        "name": "Запустить химический распределитель",
+        "target_id": "chemical_distribution",
+        "location_id": "chemical_treatment",
+        "prerequisite": {},
+        "effects": [
+          {
+            "op": "SET_FLAG",
+            "flag_id": "chemical_power",
+            "value": true
+          }
+        ],
+        "success_message": "Запустить химический распределитель выполнено.",
+        "segment_id": "basement",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        }
+      },
+      {
+        "id": "activate_storage",
+        "verb": "act",
+        "name": "Запустить распределитель склада",
+        "target_id": "storage_distribution",
+        "location_id": "storage_area",
+        "prerequisite": {},
+        "effects": [
+          {
+            "op": "SET_FLAG",
+            "flag_id": "storage_power",
+            "value": true
+          }
+        ],
+        "success_message": "Запустить распределитель склада выполнено.",
+        "segment_id": "basement",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        }
+      },
+      {
+        "id": "open_roof_hatch",
+        "verb": "act",
+        "name": "Открыть люк после запуска трёх распределителей",
+        "target_id": "roof_hatch_gate",
+        "location_id": "basement_hub",
+        "prerequisite": {
+          "op": "ALL",
+          "children": [
+            {
+              "op": "FLAG",
+              "flag_id": "control_power"
+            },
+            {
+              "op": "FLAG",
+              "flag_id": "chemical_power"
+            },
+            {
+              "op": "FLAG",
+              "flag_id": "storage_power"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "OPEN_GATE",
+            "gate_id": "roof_hatch_gate"
+          }
+        ],
+        "success_message": "Открыть люк после запуска трёх распределителей выполнено.",
+        "segment_id": "escape",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        }
+      },
+      {
+        "id": "escape_basement",
+        "verb": "act",
+        "name": "Покинуть нижний сектор",
+        "target_id": "basement_escape_goal",
+        "location_id": "roof_hatch",
+        "prerequisite": {
+          "op": "GATE_OPEN",
+          "gate_id": "roof_hatch_gate"
+        },
+        "effects": [
+          {
+            "op": "COMPLETE_TASK",
+            "task_id": "basement_escape_goal"
+          }
+        ],
+        "success_message": "Покинуть нижний сектор выполнено.",
+        "segment_id": "escape",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        }
+      }
+    ],
+    "locations": {
+      "basement_access": {
+        "name": "Лестница в подвал",
+        "connections": [
+          {
+            "to": "basement_hub",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          }
+        ]
+      },
+      "basement_hub": {
+        "name": "Центральный узел подвала",
+        "reveals": [
+          "roof_hatch_gate"
+        ],
+        "connections": [
+          {
+            "to": "basement_access",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          },
+          {
+            "to": "filing_room",
+            "segment_id": "basement",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          },
+          {
+            "to": "control_room",
+            "segment_id": "basement",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          },
+          {
+            "to": "chemical_treatment",
+            "segment_id": "basement",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          },
+          {
+            "to": "storage_area",
+            "segment_id": "basement",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          },
+          {
+            "to": "roof_hatch",
+            "segment_id": "escape",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            },
+            "gate_id": "roof_hatch_gate"
+          }
+        ]
+      },
+      "filing_room": {
+        "name": "Архивное помещение",
+        "connections": [
+          {
+            "to": "basement_hub",
+            "segment_id": "basement",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          }
+        ],
+        "reveals": [
+          "crank_lever"
+        ]
+      },
+      "control_room": {
+        "name": "Комната управления",
+        "connections": [
+          {
+            "to": "basement_hub",
+            "segment_id": "basement",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          }
+        ],
+        "reveals": [
+          "control_distribution"
+        ]
+      },
+      "chemical_treatment": {
+        "name": "Химическая обработка",
+        "connections": [
+          {
+            "to": "basement_hub",
+            "segment_id": "basement",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          }
+        ],
+        "reveals": [
+          "chemical_distribution"
+        ]
+      },
+      "storage_area": {
+        "name": "Склад",
+        "connections": [
+          {
+            "to": "basement_hub",
+            "segment_id": "basement",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          }
+        ],
+        "reveals": [
+          "storage_distribution"
+        ]
+      },
+      "roof_hatch": {
+        "name": "Люк на крыше лаборатории",
+        "connections": [
+          {
+            "to": "basement_hub",
+            "segment_id": "escape",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            },
+            "gate_id": "roof_hatch_gate"
+          }
+        ],
+        "reveals": [
+          "basement_escape_goal"
+        ]
+      }
+    },
+    "relations": [],
+    "beats": [
+      {
+        "id": "beat_take_crank",
+        "type": "quest",
+        "purpose": "Получить: crank_lever",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "take_crank"
+        ]
+      },
+      {
+        "id": "beat_activate_control",
+        "type": "quest",
+        "purpose": "Запустить распределитель в комнате управления",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "activate_control"
+        ]
+      },
+      {
+        "id": "beat_activate_chemical",
+        "type": "quest",
+        "purpose": "Запустить химический распределитель",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "activate_chemical"
+        ]
+      },
+      {
+        "id": "beat_activate_storage",
+        "type": "quest",
+        "purpose": "Запустить распределитель склада",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "activate_storage"
+        ]
+      },
+      {
+        "id": "beat_open_roof_hatch",
+        "type": "quest",
+        "purpose": "Открыть люк после запуска трёх распределителей",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "open_roof_hatch"
+        ]
+      },
+      {
+        "id": "beat_escape_basement",
+        "type": "quest",
+        "purpose": "Покинуть нижний сектор",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "escape_basement"
+        ]
+      }
+    ],
+    "expected_length_actions": 8,
+    "tension_budget": {
+      "channels": [
+        "head",
+        "pressure"
+      ],
+      "segments": [
+        {
+          "id": "entry",
+          "budget": {
+            "head": 8.0,
+            "pressure": 8.0
+          }
+        },
+        {
+          "id": "basement",
+          "budget": {
+            "head": 14.0,
+            "pressure": 12.0
+          }
+        },
+        {
+          "id": "escape",
+          "budget": {
+            "head": 10.0,
+            "pressure": 10.0
+          }
+        }
+      ]
+    },
+    "reserve_slots": [
+      {
+        "id": "slot_girl_basement",
+        "type": "return_threat",
+        "from_location_id": "basement_hub",
+        "to_location_id": "control_room",
+        "segment_id": "basement",
+        "limit": 1
+      }
+    ],
+    "metadata": {
+      "benchmark_game": "Resident Evil Requiem",
+      "summary": "Отдельный сегмент подвала: найти рукоять, запустить три распределителя в разных помещениях и открыть люк под давлением преследовательницы.",
+      "sources": [
+        "https://www.videogameschronicle.com/guide/resident-evil-9-requiem-walkthrough-grace-basement-courtyard-guide/"
+      ],
+      "scope": "Только нижний сектор Грейс; Care Center находится в отдельном fixture."
+    }
+  },
+  "survival": {
+    "threats": [
+      {
+        "id": "the_girl_basement",
+        "name": "Преследовательница в подвале",
+        "quest_refs": [
+          "roof_hatch_gate"
+        ],
+        "pressure": 5.0
+      }
+    ],
+    "resources": [
+      {
+        "id": "re9_basement_ammo",
+        "name": "Боеприпасы",
+        "amount": 8,
+        "quest_refs": [
+          "crank_lever"
+        ]
+      }
+    ],
+    "healing": [
+      {
+        "id": "re9_basement_heal",
+        "name": "Средство остановки кровотечения",
+        "amount": 1,
+        "quest_refs": [
+          "control_distribution"
+        ]
+      }
+    ],
+    "encounters": [
+      {
+        "id": "girl_basement_loop",
+        "name": "Преследование между распределителями",
+        "quest_refs": [
+          "roof_hatch_gate"
+        ]
+      }
+    ],
+    "saves": [
+      {
+        "id": "basement_save",
+        "name": "Точка сохранения подвала",
+        "quest_refs": [
+          "roof_hatch_gate"
+        ]
+      }
+    ],
+    "placements": []
+  },
+  "demo_commands": [
+    "перейти basement_hub",
+    "перейти filing_room",
+    "взять crank_lever",
+    "перейти basement_hub",
+    "перейти control_room",
+    "использовать crank_lever на control_distribution",
+    "перейти basement_hub",
+    "перейти chemical_treatment",
+    "действие activate_chemical",
+    "перейти basement_hub",
+    "перейти storage_area",
+    "действие activate_storage",
+    "перейти basement_hub",
+    "действие open_roof_hatch",
+    "перейти roof_hatch",
+    "действие escape_basement"
+  ]
+}

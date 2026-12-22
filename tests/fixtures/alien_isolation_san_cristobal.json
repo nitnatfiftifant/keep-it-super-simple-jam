@@ -1,0 +1,952 @@
+{
+  "quest": {
+    "level_id": "alien_isolation_san_cristobal",
+    "display_name": "San Cristobal Medical Facility · Alien: Isolation",
+    "schema_version": 1,
+    "seed": 20261222,
+    "profile_id": "benchmark",
+    "start_location_id": "medical_entry",
+    "goal_entity_ids": [
+      "escape_goal"
+    ],
+    "goal_mode": "ALL",
+    "state_flags": [
+      "air_filter_disabled",
+      "cooling_restored",
+      "evacuation_started"
+    ],
+    "entities": [
+      {
+        "id": "morley_door",
+        "type": "gate",
+        "name": "Дверь в медицинское отделение",
+        "location_id": "power_plant"
+      },
+      {
+        "id": "escape_gate",
+        "type": "gate",
+        "name": "Дверь эвакуационного выхода",
+        "location_id": "medical_reception"
+      },
+      {
+        "id": "cooling_cylinder",
+        "type": "item_tool",
+        "name": "Охлаждающий цилиндр",
+        "location_id": "cooling_storage"
+      },
+      {
+        "id": "cooling_panel",
+        "type": "mechanism",
+        "name": "Панель охлаждения",
+        "location_id": "power_plant"
+      },
+      {
+        "id": "rewire_panel",
+        "type": "mechanism",
+        "name": "Панель Rewire",
+        "location_id": "rewire_room"
+      },
+      {
+        "id": "morley_keycard",
+        "type": "item_key",
+        "name": "Карта Морли",
+        "location_id": "administration"
+      },
+      {
+        "id": "medicine_taylor",
+        "type": "item_tool",
+        "name": "Лекарство для Тейлор",
+        "location_id": "medical_ward"
+      },
+      {
+        "id": "evacuation_terminal",
+        "type": "mechanism",
+        "name": "Терминал эвакуации",
+        "location_id": "waiting_room"
+      },
+      {
+        "id": "alien_event",
+        "type": "event",
+        "name": "Присутствие Чужого",
+        "location_id": "power_plant"
+      },
+      {
+        "id": "android_event",
+        "type": "event",
+        "name": "Активация андроида",
+        "location_id": "power_plant"
+      },
+      {
+        "id": "escape_goal",
+        "type": "objective",
+        "name": "Покинуть медицинский комплекс",
+        "location_id": "seegson_synthetics"
+      }
+    ],
+    "actions": [
+      {
+        "id": "take_cylinder",
+        "verb": "take",
+        "name": "Получить: cooling_cylinder",
+        "success_message": "Получить: cooling_cylinder выполнено.",
+        "prerequisite": {},
+        "effects": [
+          {
+            "op": "ADD_ITEM",
+            "item_id": "cooling_cylinder"
+          }
+        ],
+        "segment_id": "power",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        },
+        "target_id": "cooling_cylinder",
+        "location_id": "cooling_storage"
+      },
+      {
+        "id": "install_cylinder",
+        "verb": "use",
+        "name": "Установить охлаждающий цилиндр",
+        "success_message": "Установить охлаждающий цилиндр выполнено.",
+        "prerequisite": {},
+        "effects": [
+          {
+            "op": "SET_FLAG",
+            "flag_id": "cooling_restored",
+            "value": true
+          }
+        ],
+        "segment_id": "power",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        },
+        "target_id": "cooling_panel",
+        "location_id": "power_plant",
+        "item_id": "cooling_cylinder"
+      },
+      {
+        "id": "disable_air_filter",
+        "verb": "act",
+        "name": "Отключить фильтрацию воздуха через Rewire",
+        "success_message": "Отключить фильтрацию воздуха через Rewire выполнено.",
+        "prerequisite": {
+          "op": "FLAG",
+          "flag_id": "cooling_restored"
+        },
+        "effects": [
+          {
+            "op": "SET_FLAG",
+            "flag_id": "air_filter_disabled",
+            "value": true
+          },
+          {
+            "op": "TRIGGER_EVENT",
+            "event_id": "alien_event"
+          },
+          {
+            "op": "TRIGGER_EVENT",
+            "event_id": "android_event"
+          }
+        ],
+        "segment_id": "power",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        },
+        "target_id": "rewire_panel",
+        "location_id": "rewire_room"
+      },
+      {
+        "id": "take_morley_keycard",
+        "verb": "take",
+        "name": "Получить: morley_keycard",
+        "success_message": "Получить: morley_keycard выполнено.",
+        "prerequisite": {},
+        "effects": [
+          {
+            "op": "ADD_ITEM",
+            "item_id": "morley_keycard"
+          }
+        ],
+        "segment_id": "medical",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        },
+        "target_id": "morley_keycard",
+        "location_id": "administration"
+      },
+      {
+        "id": "open_morley_door",
+        "verb": "use",
+        "name": "Открыть дверь медицинского отделения",
+        "success_message": "Открыть дверь медицинского отделения выполнено.",
+        "prerequisite": {},
+        "effects": [
+          {
+            "op": "OPEN_GATE",
+            "gate_id": "morley_door"
+          }
+        ],
+        "segment_id": "medical",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        },
+        "target_id": "morley_door",
+        "location_id": "administration",
+        "item_id": "morley_keycard",
+        "reveal_policy": "guaranteed"
+      },
+      {
+        "id": "take_medicine",
+        "verb": "take",
+        "name": "Получить: medicine_taylor",
+        "success_message": "Получить: medicine_taylor выполнено.",
+        "prerequisite": {},
+        "effects": [
+          {
+            "op": "ADD_ITEM",
+            "item_id": "medicine_taylor"
+          }
+        ],
+        "segment_id": "medical",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        },
+        "target_id": "medicine_taylor",
+        "location_id": "medical_ward"
+      },
+      {
+        "id": "initiate_evacuation",
+        "verb": "act",
+        "name": "Запустить эвакуацию",
+        "success_message": "Запустить эвакуацию выполнено.",
+        "prerequisite": {
+          "op": "ALL",
+          "children": [
+            {
+              "op": "FLAG",
+              "flag_id": "cooling_restored"
+            },
+            {
+              "op": "HAS_ITEM",
+              "item_id": "medicine_taylor"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "SET_FLAG",
+            "flag_id": "evacuation_started",
+            "value": true
+          }
+        ],
+        "segment_id": "escape",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        },
+        "target_id": "evacuation_terminal",
+        "location_id": "waiting_room"
+      },
+      {
+        "id": "open_escape_gate",
+        "verb": "act",
+        "name": "Открыть путь из Medical Reception",
+        "success_message": "Открыть путь из Medical Reception выполнено.",
+        "prerequisite": {
+          "op": "FLAG",
+          "flag_id": "evacuation_started"
+        },
+        "effects": [
+          {
+            "op": "OPEN_GATE",
+            "gate_id": "escape_gate"
+          }
+        ],
+        "segment_id": "escape",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        },
+        "target_id": "escape_gate",
+        "location_id": "medical_reception"
+      },
+      {
+        "id": "escape_facility",
+        "verb": "act",
+        "name": "Покинуть San Cristobal",
+        "success_message": "Покинуть San Cristobal выполнено.",
+        "prerequisite": {},
+        "effects": [
+          {
+            "op": "COMPLETE_TASK",
+            "task_id": "escape_goal"
+          }
+        ],
+        "segment_id": "escape",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        },
+        "target_id": "escape_goal",
+        "location_id": "seegson_synthetics"
+      }
+    ],
+    "locations": {
+      "medical_entry": {
+        "name": "Вход в San Cristobal",
+        "connections": [
+          {
+            "to": "basic_care",
+            "segment_id": "medical_entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          }
+        ]
+      },
+      "basic_care": {
+        "name": "Basic Care Unit",
+        "connections": [
+          {
+            "to": "medical_entry",
+            "segment_id": "medical_entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          },
+          {
+            "to": "emergency_room",
+            "segment_id": "medical_entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          }
+        ]
+      },
+      "emergency_room": {
+        "name": "Emergency Room",
+        "connections": [
+          {
+            "to": "basic_care",
+            "segment_id": "medical_entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          },
+          {
+            "to": "power_plant",
+            "segment_id": "power",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          }
+        ]
+      },
+      "power_plant": {
+        "name": "Power Plant",
+        "reveals": [
+          "morley_door",
+          "cooling_panel",
+          "alien_event",
+          "android_event"
+        ],
+        "connections": [
+          {
+            "to": "emergency_room",
+            "segment_id": "power",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          },
+          {
+            "to": "cooling_storage",
+            "segment_id": "power",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          },
+          {
+            "to": "rewire_room",
+            "segment_id": "power",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          }
+        ]
+      },
+      "cooling_storage": {
+        "name": "Комната охлаждающих цилиндров",
+        "connections": [
+          {
+            "to": "power_plant",
+            "segment_id": "power",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          }
+        ],
+        "reveals": [
+          "cooling_cylinder"
+        ]
+      },
+      "rewire_room": {
+        "name": "Комната Rewire",
+        "connections": [
+          {
+            "to": "power_plant",
+            "segment_id": "power",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          },
+          {
+            "to": "administration",
+            "segment_id": "medical",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          }
+        ],
+        "reveals": [
+          "rewire_panel"
+        ]
+      },
+      "administration": {
+        "name": "Администрация и кабинет Морли",
+        "connections": [
+          {
+            "to": "rewire_room",
+            "segment_id": "medical",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          },
+          {
+            "to": "medical_ward",
+            "segment_id": "medical",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            },
+            "gate_id": "morley_door"
+          }
+        ],
+        "reveals": [
+          "morley_keycard"
+        ]
+      },
+      "medical_ward": {
+        "name": "Медицинское отделение",
+        "connections": [
+          {
+            "to": "administration",
+            "segment_id": "medical",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            },
+            "gate_id": "morley_door"
+          },
+          {
+            "to": "waiting_room",
+            "segment_id": "medical",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          }
+        ],
+        "reveals": [
+          "medicine_taylor"
+        ]
+      },
+      "waiting_room": {
+        "name": "Зал ожидания",
+        "connections": [
+          {
+            "to": "medical_ward",
+            "segment_id": "medical",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          },
+          {
+            "to": "medical_reception",
+            "segment_id": "escape",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          }
+        ],
+        "reveals": [
+          "evacuation_terminal"
+        ]
+      },
+      "medical_reception": {
+        "name": "Medical Reception",
+        "connections": [
+          {
+            "to": "waiting_room",
+            "segment_id": "escape",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          },
+          {
+            "to": "escape_route",
+            "segment_id": "escape",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            },
+            "gate_id": "escape_gate"
+          }
+        ],
+        "reveals": [
+          "escape_gate"
+        ]
+      },
+      "escape_route": {
+        "name": "Путь эвакуации",
+        "connections": [
+          {
+            "to": "medical_reception",
+            "segment_id": "escape",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            },
+            "gate_id": "escape_gate"
+          },
+          {
+            "to": "seegson_synthetics",
+            "segment_id": "escape",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          }
+        ]
+      },
+      "seegson_synthetics": {
+        "name": "Seegson Synthetics",
+        "connections": [
+          {
+            "to": "escape_route",
+            "segment_id": "escape",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          }
+        ],
+        "reveals": [
+          "escape_goal"
+        ]
+      }
+    },
+    "relations": [
+      {
+        "id": "rel_morley_keycard_morley_door",
+        "type": "unlocks",
+        "source": "morley_keycard",
+        "target": "morley_door"
+      }
+    ],
+    "beats": [
+      {
+        "id": "beat_take_cylinder",
+        "type": "quest",
+        "purpose": "Получить: cooling_cylinder",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "take_cylinder"
+        ]
+      },
+      {
+        "id": "beat_install_cylinder",
+        "type": "quest",
+        "purpose": "Установить охлаждающий цилиндр",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "install_cylinder"
+        ]
+      },
+      {
+        "id": "beat_disable_air_filter",
+        "type": "quest",
+        "purpose": "Отключить фильтрацию воздуха через Rewire",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "disable_air_filter"
+        ]
+      },
+      {
+        "id": "beat_take_morley_keycard",
+        "type": "quest",
+        "purpose": "Получить: morley_keycard",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "take_morley_keycard"
+        ]
+      },
+      {
+        "id": "beat_open_morley_door",
+        "type": "quest",
+        "purpose": "Открыть дверь медицинского отделения",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "open_morley_door"
+        ]
+      },
+      {
+        "id": "beat_take_medicine",
+        "type": "quest",
+        "purpose": "Получить: medicine_taylor",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "take_medicine"
+        ]
+      },
+      {
+        "id": "beat_initiate_evacuation",
+        "type": "quest",
+        "purpose": "Запустить эвакуацию",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "initiate_evacuation"
+        ]
+      },
+      {
+        "id": "beat_open_escape_gate",
+        "type": "quest",
+        "purpose": "Открыть путь из Medical Reception",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "open_escape_gate"
+        ]
+      },
+      {
+        "id": "beat_escape_facility",
+        "type": "quest",
+        "purpose": "Покинуть San Cristobal",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "escape_facility"
+        ]
+      }
+    ],
+    "expected_length_actions": 15,
+    "tension_budget": {
+      "channels": [
+        "head",
+        "pressure"
+      ],
+      "segments": [
+        {
+          "id": "medical_entry",
+          "budget": {
+            "head": 12.0,
+            "pressure": 10.0
+          }
+        },
+        {
+          "id": "power",
+          "budget": {
+            "head": 12.0,
+            "pressure": 10.0
+          }
+        },
+        {
+          "id": "medical",
+          "budget": {
+            "head": 12.0,
+            "pressure": 10.0
+          }
+        },
+        {
+          "id": "escape",
+          "budget": {
+            "head": 12.0,
+            "pressure": 10.0
+          }
+        }
+      ]
+    },
+    "reserve_slots": [
+      {
+        "id": "slot_alien_vents",
+        "type": "return_threat",
+        "from_location_id": "rewire_room",
+        "to_location_id": "administration",
+        "segment_id": "medical",
+        "limit": 1
+      }
+    ],
+    "metadata": {
+      "benchmark_game": "Alien: Isolation",
+      "summary": "Медицинский комплекс: охлаждение и Rewire, карта Морли, лекарство для Тейлор, эвакуация и выход. Включение систем повышает давление угрозы и активирует андроида.",
+      "sources": [
+        "https://www.gamepressure.com/alien/investigate-san-cristobal-medical-facility/zc6a1d",
+        "https://gamefaqs.gamespot.com/pc/751155-alien-isolation/faqs/70566",
+        "https://www.trueachievements.com/game/alien-isolation/walkthrough/9"
+      ],
+      "scope": "Структурная реконструкция выбранного сегмента, не полная копия игры."
+    }
+  },
+  "survival": {
+    "threats": [
+      {
+        "id": "xenomorph",
+        "name": "Чужой патрулирует коридоры и вентиляцию",
+        "quest_refs": [
+          "rewire_panel",
+          "escape_gate"
+        ],
+        "pressure": 5.0
+      },
+      {
+        "id": "working_joe",
+        "name": "Активированный андроид",
+        "quest_refs": [
+          "android_event"
+        ],
+        "pressure": 3.0
+      }
+    ],
+    "resources": [
+      {
+        "id": "scrap",
+        "name": "Материалы для крафта",
+        "amount": 8,
+        "quest_refs": [
+          "cooling_panel"
+        ]
+      }
+    ],
+    "healing": [
+      {
+        "id": "medkit_alien",
+        "name": "Медицинские материалы",
+        "amount": 1,
+        "quest_refs": [
+          "medicine_taylor"
+        ]
+      }
+    ],
+    "encounters": [
+      {
+        "id": "android_power_plant",
+        "name": "Столкновение с андроидом после подачи питания",
+        "quest_refs": [
+          "android_event"
+        ]
+      }
+    ],
+    "saves": [
+      {
+        "id": "san_cristobal_save",
+        "name": "Точка сохранения у Power Plant",
+        "quest_refs": [
+          "rewire_panel"
+        ]
+      }
+    ],
+    "placements": []
+  },
+  "demo_commands": [
+    "перейти basic_care",
+    "перейти emergency_room",
+    "перейти power_plant",
+    "перейти cooling_storage",
+    "взять cooling_cylinder",
+    "перейти power_plant",
+    "использовать cooling_cylinder на cooling_panel",
+    "перейти rewire_room",
+    "действие disable_air_filter",
+    "перейти administration",
+    "взять morley_keycard",
+    "использовать morley_keycard на morley_door",
+    "перейти medical_ward",
+    "взять medicine_taylor",
+    "перейти waiting_room",
+    "действие initiate_evacuation",
+    "перейти medical_reception",
+    "действие open_escape_gate",
+    "перейти escape_route",
+    "перейти seegson_synthetics",
+    "действие escape_facility"
+  ]
+}

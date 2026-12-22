@@ -1,0 +1,1390 @@
+{
+  "quest": {
+    "level_id": "skyrim_forsworn_conspiracy",
+    "display_name": "The Forsworn Conspiracy · Skyrim",
+    "schema_version": 1,
+    "seed": 20261222,
+    "profile_id": "benchmark",
+    "start_location_id": "markarth_market",
+    "goal_entity_ids": [
+      "forsworn_goal"
+    ],
+    "goal_mode": "ALL",
+    "state_flags": [
+      "investigation_started",
+      "margret_lead",
+      "weylin_lead",
+      "thonar_access_open",
+      "thonar_lead",
+      "nepos_lead",
+      "guards_arrived",
+      "guards_hostile",
+      "arrested"
+    ],
+    "entities": [
+      {
+        "id": "eltrys",
+        "type": "character",
+        "name": "Элтрис",
+        "location_id": "shrine_talos"
+      },
+      {
+        "id": "margret",
+        "type": "character",
+        "name": "Маргрет",
+        "location_id": "silver_blood_inn"
+      },
+      {
+        "id": "margret_journal",
+        "type": "document",
+        "name": "Дневник Маргрет",
+        "location_id": "silver_blood_inn"
+      },
+      {
+        "id": "garvey",
+        "type": "character",
+        "name": "Гарви",
+        "location_id": "warrens"
+      },
+      {
+        "id": "weylin_note",
+        "type": "document",
+        "name": "Записка Вейлина",
+        "location_id": "warrens"
+      },
+      {
+        "id": "rhiada",
+        "type": "character",
+        "name": "Риада",
+        "location_id": "treasury_house"
+      },
+      {
+        "id": "thonar",
+        "type": "character",
+        "name": "Тонар",
+        "location_id": "thonar_office"
+      },
+      {
+        "id": "thonar_journal",
+        "type": "document",
+        "name": "Дневник Тонара",
+        "location_id": "thonar_office"
+      },
+      {
+        "id": "nepos",
+        "type": "character",
+        "name": "Непос Нос",
+        "location_id": "nepos_house"
+      },
+      {
+        "id": "nepos_journal",
+        "type": "document",
+        "name": "Дневник Непоса",
+        "location_id": "nepos_house"
+      },
+      {
+        "id": "guards_event",
+        "type": "event",
+        "name": "Прибытие стражи после возвращения к Элтрису",
+        "location_id": "shrine_talos"
+      },
+      {
+        "id": "cidhna_gate",
+        "type": "gate",
+        "name": "Доступ в шахту Сидна",
+        "location_id": "shrine_talos"
+      },
+      {
+        "id": "forsworn_goal",
+        "type": "objective",
+        "name": "Завершить расследование и попасть в шахту Сидна",
+        "location_id": "cidhna_mine"
+      },
+      {
+        "id": "thonar_gate",
+        "type": "gate",
+        "name": "Дверь в кабинет Тонара",
+        "location_id": "treasury_house"
+      }
+    ],
+    "actions": [
+      {
+        "id": "meet_eltrys",
+        "verb": "act",
+        "name": "Встретиться с Элтрисом",
+        "target_id": "eltrys",
+        "location_id": "shrine_talos",
+        "prerequisite": {},
+        "effects": [
+          {
+            "op": "SET_FLAG",
+            "flag_id": "investigation_started",
+            "value": true
+          }
+        ],
+        "success_message": "Встретиться с Элтрисом выполнено.",
+        "segment_id": "market",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        }
+      },
+      {
+        "id": "talk_margret",
+        "verb": "act",
+        "name": "Расспросить Маргрет",
+        "target_id": "margret",
+        "location_id": "silver_blood_inn",
+        "prerequisite": {
+          "op": "ALL",
+          "children": [
+            {
+              "op": "FLAG",
+              "flag_id": "investigation_started"
+            },
+            {
+              "op": "NOT",
+              "child": {
+                "op": "FLAG",
+                "flag_id": "margret_lead"
+              }
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "SET_FLAG",
+            "flag_id": "margret_lead",
+            "value": true
+          }
+        ],
+        "success_message": "Расспросить Маргрет выполнено.",
+        "segment_id": "investigation",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        }
+      },
+      {
+        "id": "search_margret_journal",
+        "verb": "act",
+        "name": "Найти запись в журнале Маргрет",
+        "target_id": "margret_journal",
+        "location_id": "silver_blood_inn",
+        "prerequisite": {
+          "op": "ALL",
+          "children": [
+            {
+              "op": "FLAG",
+              "flag_id": "investigation_started"
+            },
+            {
+              "op": "NOT",
+              "child": {
+                "op": "FLAG",
+                "flag_id": "margret_lead"
+              }
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "SET_FLAG",
+            "flag_id": "margret_lead",
+            "value": true
+          }
+        ],
+        "success_message": "Найти запись в журнале Маргрет выполнено.",
+        "segment_id": "investigation",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        }
+      },
+      {
+        "id": "talk_garvey",
+        "verb": "act",
+        "name": "Расспросить Гарви о Вейлине",
+        "target_id": "garvey",
+        "location_id": "warrens",
+        "prerequisite": {
+          "op": "ALL",
+          "children": [
+            {
+              "op": "FLAG",
+              "flag_id": "investigation_started"
+            },
+            {
+              "op": "NOT",
+              "child": {
+                "op": "FLAG",
+                "flag_id": "weylin_lead"
+              }
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "SET_FLAG",
+            "flag_id": "weylin_lead",
+            "value": true
+          }
+        ],
+        "success_message": "Расспросить Гарви о Вейлине выполнено.",
+        "segment_id": "investigation",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        }
+      },
+      {
+        "id": "force_weylin_room",
+        "verb": "act",
+        "name": "Обыскать комнату Вейлина",
+        "target_id": "weylin_note",
+        "location_id": "warrens",
+        "prerequisite": {
+          "op": "ALL",
+          "children": [
+            {
+              "op": "FLAG",
+              "flag_id": "investigation_started"
+            },
+            {
+              "op": "NOT",
+              "child": {
+                "op": "FLAG",
+                "flag_id": "weylin_lead"
+              }
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "SET_FLAG",
+            "flag_id": "weylin_lead",
+            "value": true
+          }
+        ],
+        "success_message": "Обыскать комнату Вейлина выполнено.",
+        "segment_id": "investigation",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        }
+      },
+      {
+        "id": "bribe_rhiada",
+        "verb": "act",
+        "name": "Уговорить Риаду пропустить к Тонару",
+        "target_id": "thonar_gate",
+        "location_id": "treasury_house",
+        "prerequisite": {
+          "op": "ALL",
+          "children": [
+            {
+              "op": "FLAG",
+              "flag_id": "investigation_started"
+            },
+            {
+              "op": "NOT",
+              "child": {
+                "op": "FLAG",
+                "flag_id": "thonar_access_open"
+              }
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "SET_FLAG",
+            "flag_id": "thonar_access_open",
+            "value": true
+          },
+          {
+            "op": "OPEN_GATE",
+            "gate_id": "thonar_gate"
+          }
+        ],
+        "success_message": "Уговорить Риаду пропустить к Тонару выполнено.",
+        "segment_id": "treasury",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        }
+      },
+      {
+        "id": "pick_lock_thonar",
+        "verb": "act",
+        "name": "Вскрыть дверь к кабинету Тонара",
+        "target_id": "thonar_gate",
+        "location_id": "treasury_house",
+        "prerequisite": {
+          "op": "ALL",
+          "children": [
+            {
+              "op": "FLAG",
+              "flag_id": "investigation_started"
+            },
+            {
+              "op": "NOT",
+              "child": {
+                "op": "FLAG",
+                "flag_id": "thonar_access_open"
+              }
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "SET_FLAG",
+            "flag_id": "thonar_access_open",
+            "value": true
+          },
+          {
+            "op": "OPEN_GATE",
+            "gate_id": "thonar_gate"
+          }
+        ],
+        "success_message": "Вскрыть дверь к кабинету Тонара выполнено.",
+        "segment_id": "treasury",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        }
+      },
+      {
+        "id": "talk_thonar",
+        "verb": "act",
+        "name": "Поговорить с Тонаром",
+        "target_id": "thonar",
+        "location_id": "thonar_office",
+        "prerequisite": {
+          "op": "ALL",
+          "children": [
+            {
+              "op": "FLAG",
+              "flag_id": "thonar_access_open"
+            },
+            {
+              "op": "NOT",
+              "child": {
+                "op": "FLAG",
+                "flag_id": "thonar_lead"
+              }
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "SET_FLAG",
+            "flag_id": "thonar_lead",
+            "value": true
+          },
+          {
+            "op": "TRIGGER_EVENT",
+            "event_id": "guards_event"
+          }
+        ],
+        "success_message": "Поговорить с Тонаром выполнено.",
+        "segment_id": "treasury",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        }
+      },
+      {
+        "id": "steal_thonar_journal",
+        "verb": "act",
+        "name": "Украсть дневник Тонара",
+        "target_id": "thonar_journal",
+        "location_id": "thonar_office",
+        "prerequisite": {
+          "op": "ALL",
+          "children": [
+            {
+              "op": "FLAG",
+              "flag_id": "thonar_access_open"
+            },
+            {
+              "op": "NOT",
+              "child": {
+                "op": "FLAG",
+                "flag_id": "thonar_lead"
+              }
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "SET_FLAG",
+            "flag_id": "thonar_lead",
+            "value": true
+          }
+        ],
+        "success_message": "Украсть дневник Тонара выполнено.",
+        "segment_id": "treasury",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        }
+      },
+      {
+        "id": "talk_nepos",
+        "verb": "act",
+        "name": "Раскрыть связь Непоса с Изгоями",
+        "target_id": "nepos",
+        "location_id": "nepos_house",
+        "prerequisite": {
+          "op": "ALL",
+          "children": [
+            {
+              "op": "FLAG",
+              "flag_id": "investigation_started"
+            },
+            {
+              "op": "NOT",
+              "child": {
+                "op": "FLAG",
+                "flag_id": "nepos_lead"
+              }
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "SET_FLAG",
+            "flag_id": "nepos_lead",
+            "value": true
+          },
+          {
+            "op": "TRIGGER_EVENT",
+            "event_id": "guards_event"
+          }
+        ],
+        "success_message": "Раскрыть связь Непоса с Изгоями выполнено.",
+        "segment_id": "investigation",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        }
+      },
+      {
+        "id": "steal_nepos_journal",
+        "verb": "act",
+        "name": "Украсть дневник Непоса",
+        "target_id": "nepos_journal",
+        "location_id": "nepos_house",
+        "prerequisite": {
+          "op": "ALL",
+          "children": [
+            {
+              "op": "FLAG",
+              "flag_id": "investigation_started"
+            },
+            {
+              "op": "NOT",
+              "child": {
+                "op": "FLAG",
+                "flag_id": "nepos_lead"
+              }
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "SET_FLAG",
+            "flag_id": "nepos_lead",
+            "value": true
+          }
+        ],
+        "success_message": "Украсть дневник Непоса выполнено.",
+        "segment_id": "investigation",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        }
+      },
+      {
+        "id": "return_to_eltrys",
+        "verb": "act",
+        "name": "Вернуться к Элтрису с доказательствами",
+        "target_id": "eltrys",
+        "location_id": "shrine_talos",
+        "prerequisite": {
+          "op": "ALL",
+          "children": [
+            {
+              "op": "FLAG",
+              "flag_id": "margret_lead"
+            },
+            {
+              "op": "FLAG",
+              "flag_id": "weylin_lead"
+            },
+            {
+              "op": "FLAG",
+              "flag_id": "thonar_lead"
+            },
+            {
+              "op": "FLAG",
+              "flag_id": "nepos_lead"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "TRIGGER_EVENT",
+            "event_id": "guards_event"
+          },
+          {
+            "op": "SET_FLAG",
+            "flag_id": "guards_arrived",
+            "value": true
+          }
+        ],
+        "success_message": "Вернуться к Элтрису с доказательствами выполнено.",
+        "segment_id": "conclusion",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        }
+      },
+      {
+        "id": "fight_guards",
+        "verb": "act",
+        "name": "Сопротивляться страже",
+        "target_id": "guards_event",
+        "location_id": "shrine_talos",
+        "prerequisite": {
+          "op": "ALL",
+          "children": [
+            {
+              "op": "FLAG",
+              "flag_id": "guards_arrived"
+            },
+            {
+              "op": "NOT",
+              "child": {
+                "op": "FLAG",
+                "flag_id": "arrested"
+              }
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "SET_FLAG",
+            "flag_id": "guards_hostile",
+            "value": true
+          }
+        ],
+        "success_message": "Сопротивляться страже выполнено.",
+        "segment_id": "conclusion",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        }
+      },
+      {
+        "id": "surrender",
+        "verb": "act",
+        "name": "Сдаться страже",
+        "target_id": "guards_event",
+        "location_id": "shrine_talos",
+        "prerequisite": {
+          "op": "ALL",
+          "children": [
+            {
+              "op": "FLAG",
+              "flag_id": "guards_arrived"
+            },
+            {
+              "op": "NOT",
+              "child": {
+                "op": "FLAG",
+                "flag_id": "guards_hostile"
+              }
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "SET_FLAG",
+            "flag_id": "arrested",
+            "value": true
+          },
+          {
+            "op": "OPEN_GATE",
+            "gate_id": "cidhna_gate"
+          }
+        ],
+        "success_message": "Сдаться страже выполнено.",
+        "segment_id": "conclusion",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        }
+      },
+      {
+        "id": "surrender_after_fight",
+        "verb": "act",
+        "name": "Сдаться после сопротивления",
+        "target_id": "guards_event",
+        "location_id": "shrine_talos",
+        "prerequisite": {
+          "op": "ALL",
+          "children": [
+            {
+              "op": "FLAG",
+              "flag_id": "guards_hostile"
+            },
+            {
+              "op": "NOT",
+              "child": {
+                "op": "FLAG",
+                "flag_id": "arrested"
+              }
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "SET_FLAG",
+            "flag_id": "arrested",
+            "value": true
+          },
+          {
+            "op": "OPEN_GATE",
+            "gate_id": "cidhna_gate"
+          }
+        ],
+        "success_message": "Сдаться после сопротивления выполнено.",
+        "segment_id": "conclusion",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        }
+      },
+      {
+        "id": "enter_cidhna_mine",
+        "verb": "act",
+        "name": "Попасть в шахту Сидна",
+        "target_id": "forsworn_goal",
+        "location_id": "cidhna_mine",
+        "prerequisite": {
+          "op": "GATE_OPEN",
+          "gate_id": "cidhna_gate"
+        },
+        "effects": [
+          {
+            "op": "COMPLETE_TASK",
+            "task_id": "forsworn_goal"
+          }
+        ],
+        "success_message": "Попасть в шахту Сидна выполнено.",
+        "segment_id": "conclusion",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        }
+      }
+    ],
+    "locations": {
+      "markarth_market": {
+        "name": "Рынок Маркарта",
+        "reveals": [
+          "cidhna_gate"
+        ],
+        "connections": [
+          {
+            "to": "shrine_talos",
+            "segment_id": "market",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          },
+          {
+            "to": "silver_blood_inn",
+            "segment_id": "investigation",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          },
+          {
+            "to": "warrens",
+            "segment_id": "investigation",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          },
+          {
+            "to": "treasury_house",
+            "segment_id": "treasury",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          },
+          {
+            "to": "nepos_house",
+            "segment_id": "investigation",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          }
+        ]
+      },
+      "shrine_talos": {
+        "name": "Святилище Талоса",
+        "connections": [
+          {
+            "to": "markarth_market",
+            "segment_id": "market",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          },
+          {
+            "to": "cidhna_mine",
+            "segment_id": "conclusion",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            },
+            "gate_id": "cidhna_gate"
+          }
+        ],
+        "reveals": [
+          "eltrys",
+          "guards_event",
+          "cidhna_gate"
+        ]
+      },
+      "silver_blood_inn": {
+        "name": "Серебряная кровь · таверна",
+        "connections": [
+          {
+            "to": "markarth_market",
+            "segment_id": "investigation",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          }
+        ],
+        "reveals": [
+          "margret",
+          "margret_journal"
+        ]
+      },
+      "warrens": {
+        "name": "Нижние кварталы · Warrens",
+        "connections": [
+          {
+            "to": "markarth_market",
+            "segment_id": "investigation",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          }
+        ],
+        "reveals": [
+          "garvey",
+          "weylin_note"
+        ]
+      },
+      "treasury_house": {
+        "name": "Казначейство Маркарта",
+        "connections": [
+          {
+            "to": "markarth_market",
+            "segment_id": "treasury",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          },
+          {
+            "to": "thonar_office",
+            "gate_id": "thonar_gate",
+            "segment_id": "treasury",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          }
+        ],
+        "reveals": [
+          "rhiada",
+          "thonar",
+          "thonar_journal",
+          "thonar_gate"
+        ]
+      },
+      "nepos_house": {
+        "name": "Дом Непоса Носа",
+        "connections": [
+          {
+            "to": "markarth_market",
+            "segment_id": "investigation",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          }
+        ],
+        "reveals": [
+          "nepos",
+          "nepos_journal"
+        ]
+      },
+      "cidhna_mine": {
+        "name": "Шахта Сидна",
+        "connections": [
+          {
+            "to": "shrine_talos",
+            "segment_id": "conclusion",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            },
+            "gate_id": "cidhna_gate"
+          }
+        ],
+        "reveals": [
+          "forsworn_goal"
+        ]
+      },
+      "thonar_office": {
+        "name": "Кабинет Тонара",
+        "reveals": [
+          "thonar",
+          "thonar_journal"
+        ],
+        "connections": [
+          {
+            "to": "treasury_house",
+            "gate_id": "thonar_gate",
+            "segment_id": "treasury",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          }
+        ]
+      }
+    },
+    "relations": [],
+    "beats": [
+      {
+        "id": "beat_meet_eltrys",
+        "type": "quest",
+        "purpose": "Встретиться с Элтрисом",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "meet_eltrys"
+        ]
+      },
+      {
+        "id": "beat_talk_margret",
+        "type": "quest",
+        "purpose": "Расспросить Маргрет",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "talk_margret"
+        ]
+      },
+      {
+        "id": "beat_search_margret_journal",
+        "type": "quest",
+        "purpose": "Найти запись в журнале Маргрет",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "search_margret_journal"
+        ]
+      },
+      {
+        "id": "beat_talk_garvey",
+        "type": "quest",
+        "purpose": "Расспросить Гарви о Вейлине",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "talk_garvey"
+        ]
+      },
+      {
+        "id": "beat_force_weylin_room",
+        "type": "quest",
+        "purpose": "Обыскать комнату Вейлина",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "force_weylin_room"
+        ]
+      },
+      {
+        "id": "beat_bribe_rhiada",
+        "type": "quest",
+        "purpose": "Уговорить Риаду пропустить к Тонару",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "bribe_rhiada"
+        ]
+      },
+      {
+        "id": "beat_pick_lock_thonar",
+        "type": "quest",
+        "purpose": "Вскрыть дверь к кабинету Тонара",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "pick_lock_thonar"
+        ]
+      },
+      {
+        "id": "beat_talk_thonar",
+        "type": "quest",
+        "purpose": "Поговорить с Тонаром",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "talk_thonar"
+        ]
+      },
+      {
+        "id": "beat_steal_thonar_journal",
+        "type": "quest",
+        "purpose": "Украсть дневник Тонара",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "steal_thonar_journal"
+        ]
+      },
+      {
+        "id": "beat_talk_nepos",
+        "type": "quest",
+        "purpose": "Раскрыть связь Непоса с Изгоями",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "talk_nepos"
+        ]
+      },
+      {
+        "id": "beat_steal_nepos_journal",
+        "type": "quest",
+        "purpose": "Украсть дневник Непоса",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "steal_nepos_journal"
+        ]
+      },
+      {
+        "id": "beat_return_to_eltrys",
+        "type": "quest",
+        "purpose": "Вернуться к Элтрису с доказательствами",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "return_to_eltrys"
+        ]
+      },
+      {
+        "id": "beat_fight_guards",
+        "type": "quest",
+        "purpose": "Сопротивляться страже",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "fight_guards"
+        ]
+      },
+      {
+        "id": "beat_surrender",
+        "type": "quest",
+        "purpose": "Сдаться страже",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "surrender"
+        ]
+      },
+      {
+        "id": "beat_surrender_after_fight",
+        "type": "quest",
+        "purpose": "Сдаться после сопротивления",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "surrender_after_fight"
+        ]
+      },
+      {
+        "id": "beat_enter_cidhna_mine",
+        "type": "quest",
+        "purpose": "Попасть в шахту Сидна",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "enter_cidhna_mine"
+        ]
+      }
+    ],
+    "expected_length_actions": 14,
+    "tension_budget": {
+      "channels": [
+        "head",
+        "pressure"
+      ],
+      "segments": [
+        {
+          "id": "market",
+          "budget": {
+            "head": 12.0,
+            "pressure": 10.0
+          }
+        },
+        {
+          "id": "investigation",
+          "budget": {
+            "head": 12.0,
+            "pressure": 10.0
+          }
+        },
+        {
+          "id": "treasury",
+          "budget": {
+            "head": 12.0,
+            "pressure": 10.0
+          }
+        },
+        {
+          "id": "conclusion",
+          "budget": {
+            "head": 12.0,
+            "pressure": 10.0
+          }
+        }
+      ]
+    },
+    "reserve_slots": [
+      {
+        "id": "slot_guard_encounter",
+        "type": "transition_encounter",
+        "from_location_id": "markarth_market",
+        "to_location_id": "shrine_talos",
+        "segment_id": "conclusion",
+        "limit": 1
+      }
+    ],
+    "metadata": {
+      "benchmark_game": "The Elder Scrolls V: Skyrim",
+      "summary": "Расследование в Маркарте: четыре зацепки, альтернативные способы получить сведения, затем выбор между немедленной сдачей страже и сопротивлением с последующей сдачей в шахту Сидна.",
+      "sources": [
+        "https://www.gamebanshee.com/skyrim/walkthrough/theforswornconspiracy.php"
+      ],
+      "scope": "Структурная реконструкция квеста The Forsworn Conspiracy."
+    }
+  },
+  "survival": {
+    "threats": [
+      {
+        "id": "markarth_guards",
+        "name": "Стража Маркарта",
+        "quest_refs": [
+          "guards_event"
+        ],
+        "pressure": 3.0
+      }
+    ],
+    "resources": [
+      {
+        "id": "health_potions",
+        "name": "Зелья лечения",
+        "amount": 2,
+        "quest_refs": [
+          "cidhna_gate"
+        ]
+      }
+    ],
+    "healing": [
+      {
+        "id": "healing_potion",
+        "name": "Зелье лечения",
+        "amount": 1,
+        "quest_refs": [
+          "forsworn_goal"
+        ]
+      }
+    ],
+    "encounters": [
+      {
+        "id": "dryston_brawl",
+        "name": "Нападение Драйстона после выхода из Warrens",
+        "quest_refs": [
+          "weylin_note"
+        ]
+      }
+    ],
+    "saves": [
+      {
+        "id": "markarth_save",
+        "name": "Точка сохранения в городе",
+        "quest_refs": [
+          "eltrys"
+        ]
+      }
+    ],
+    "placements": []
+  },
+  "demo_commands": [
+    "перейти shrine_talos",
+    "действие meet_eltrys",
+    "перейти markarth_market",
+    "перейти silver_blood_inn",
+    "действие talk_margret",
+    "перейти markarth_market",
+    "перейти warrens",
+    "действие talk_garvey",
+    "перейти markarth_market",
+    "перейти treasury_house",
+    "действие bribe_rhiada",
+    "перейти thonar_office",
+    "действие talk_thonar",
+    "перейти treasury_house",
+    "перейти markarth_market",
+    "перейти nepos_house",
+    "действие talk_nepos",
+    "перейти markarth_market",
+    "перейти shrine_talos",
+    "действие return_to_eltrys",
+    "действие surrender",
+    "перейти cidhna_mine",
+    "действие enter_cidhna_mine"
+  ],
+  "demo_routes": [
+    {
+      "label": "Разговоры и сдача",
+      "commands": [
+        "перейти shrine_talos",
+        "действие meet_eltrys",
+        "перейти markarth_market",
+        "перейти silver_blood_inn",
+        "действие talk_margret",
+        "перейти markarth_market",
+        "перейти warrens",
+        "действие talk_garvey",
+        "перейти markarth_market",
+        "перейти treasury_house",
+        "действие bribe_rhiada",
+        "перейти thonar_office",
+        "действие talk_thonar",
+        "перейти treasury_house",
+        "перейти markarth_market",
+        "перейти nepos_house",
+        "действие talk_nepos",
+        "перейти markarth_market",
+        "перейти shrine_talos",
+        "действие return_to_eltrys",
+        "действие surrender",
+        "перейти cidhna_mine",
+        "действие enter_cidhna_mine"
+      ]
+    },
+    {
+      "label": "Дневники и сопротивление",
+      "commands": [
+        "перейти shrine_talos",
+        "действие meet_eltrys",
+        "перейти markarth_market",
+        "перейти silver_blood_inn",
+        "действие search_margret_journal",
+        "перейти markarth_market",
+        "перейти warrens",
+        "действие force_weylin_room",
+        "перейти markarth_market",
+        "перейти treasury_house",
+        "действие pick_lock_thonar",
+        "перейти thonar_office",
+        "действие steal_thonar_journal",
+        "перейти treasury_house",
+        "перейти markarth_market",
+        "перейти nepos_house",
+        "действие steal_nepos_journal",
+        "перейти markarth_market",
+        "перейти shrine_talos",
+        "действие return_to_eltrys",
+        "действие fight_guards",
+        "действие surrender_after_fight",
+        "перейти cidhna_mine",
+        "действие enter_cidhna_mine"
+      ]
+    }
+  ]
+}

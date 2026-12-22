@@ -1,0 +1,914 @@
+{
+  "quest": {
+    "level_id": "re2r_rpd",
+    "display_name": "Полицейский участок · RE2 Remake",
+    "schema_version": 1,
+    "seed": 20261222,
+    "profile_id": "survival_horror_benchmark",
+    "start_location_id": "main_hall",
+    "goal_entity_ids": [
+      "rpd_goal"
+    ],
+    "goal_mode": "ALL",
+    "state_flags": [],
+    "entities": [
+      {
+        "id": "spade_door",
+        "type": "gate",
+        "name": "Дверь с символом пики",
+        "location_id": "storage_room",
+        "is_lead": true
+      },
+      {
+        "id": "goddess_gate",
+        "type": "gate",
+        "name": "Статуя богини и проход вниз",
+        "location_id": "main_hall",
+        "is_lead": true
+      },
+      {
+        "id": "spade_key",
+        "type": "item_key",
+        "name": "Ключ пики",
+        "location_id": "third_floor"
+      },
+      {
+        "id": "lion_statue",
+        "type": "puzzle",
+        "name": "Статуя льва",
+        "location_id": "main_hall",
+        "is_lead": true
+      },
+      {
+        "id": "unicorn_statue",
+        "type": "puzzle",
+        "name": "Статуя единорога",
+        "location_id": "library",
+        "is_lead": true
+      },
+      {
+        "id": "maiden_statue",
+        "type": "puzzle",
+        "name": "Статуя девы",
+        "location_id": "medallion_room",
+        "is_lead": true
+      },
+      {
+        "id": "lion_medallion",
+        "type": "item_tool",
+        "name": "Медальон льва",
+        "location_id": "main_hall"
+      },
+      {
+        "id": "unicorn_medallion",
+        "type": "item_tool",
+        "name": "Медальон единорога",
+        "location_id": "library"
+      },
+      {
+        "id": "maiden_medallion",
+        "type": "item_tool",
+        "name": "Медальон девы",
+        "location_id": "medallion_room"
+      },
+      {
+        "id": "bolt_cutters",
+        "type": "item_tool",
+        "name": "Болторез",
+        "location_id": "east_office"
+      },
+      {
+        "id": "rpd_goal",
+        "type": "objective",
+        "name": "Открыть путь в подземный комплекс",
+        "location_id": "underground",
+        "is_lead": true
+      }
+    ],
+    "actions": [
+      {
+        "id": "take_spade",
+        "verb": "take",
+        "name": "Получить: spade_key",
+        "success_message": "Получить: spade_key выполнено.",
+        "target_id": "spade_key",
+        "location_id": "third_floor",
+        "effects": [
+          {
+            "op": "ADD_ITEM",
+            "item_id": "spade_key"
+          }
+        ],
+        "segment_id": "entry",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true,
+        "prerequisite": {}
+      },
+      {
+        "id": "open_spade_library",
+        "verb": "use",
+        "name": "Открыть дверь библиотеки",
+        "success_message": "Открыть дверь библиотеки выполнено.",
+        "target_id": "spade_door",
+        "location_id": "storage_room",
+        "item_id": "spade_key",
+        "effects": [
+          {
+            "op": "OPEN_GATE",
+            "gate_id": "spade_door"
+          }
+        ],
+        "segment_id": "rpd",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true,
+        "prerequisite": {},
+        "reveal_policy": "guaranteed"
+      },
+      {
+        "id": "solve_lion",
+        "verb": "solve",
+        "name": "Решить загадку льва",
+        "success_message": "Решить загадку льва выполнено.",
+        "target_id": "lion_statue",
+        "location_id": "main_hall",
+        "effects": [
+          {
+            "op": "ADD_ITEM",
+            "item_id": "lion_medallion"
+          }
+        ],
+        "allowed_options": [
+          "лев-ветвь-птица"
+        ],
+        "segment_id": "underground",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true,
+        "prerequisite": {}
+      },
+      {
+        "id": "solve_unicorn",
+        "verb": "solve",
+        "name": "Решить загадку единорога",
+        "success_message": "Решить загадку единорога выполнено.",
+        "target_id": "unicorn_statue",
+        "location_id": "library",
+        "effects": [
+          {
+            "op": "ADD_ITEM",
+            "item_id": "unicorn_medallion"
+          }
+        ],
+        "allowed_options": [
+          "рыбы-скорпион-кувшин"
+        ],
+        "segment_id": "underground",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true,
+        "prerequisite": {}
+      },
+      {
+        "id": "solve_maiden",
+        "verb": "solve",
+        "name": "Решить загадку девы",
+        "success_message": "Решить загадку девы выполнено.",
+        "target_id": "maiden_statue",
+        "location_id": "medallion_room",
+        "effects": [
+          {
+            "op": "ADD_ITEM",
+            "item_id": "maiden_medallion"
+          }
+        ],
+        "allowed_options": [
+          "женщина-лук-змея"
+        ],
+        "segment_id": "underground",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true,
+        "prerequisite": {}
+      },
+      {
+        "id": "insert_medallions",
+        "verb": "act",
+        "name": "Установить три медальона",
+        "success_message": "Установить три медальона выполнено.",
+        "target_id": "goddess_gate",
+        "location_id": "main_hall",
+        "prerequisite": {
+          "op": "ALL",
+          "children": [
+            {
+              "op": "HAS_ITEM",
+              "item_id": "lion_medallion"
+            },
+            {
+              "op": "HAS_ITEM",
+              "item_id": "unicorn_medallion"
+            },
+            {
+              "op": "HAS_ITEM",
+              "item_id": "maiden_medallion"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "OPEN_GATE",
+            "gate_id": "goddess_gate"
+          },
+          {
+            "op": "REMOVE_ITEM",
+            "item_id": "lion_medallion"
+          },
+          {
+            "op": "REMOVE_ITEM",
+            "item_id": "unicorn_medallion"
+          },
+          {
+            "op": "REMOVE_ITEM",
+            "item_id": "maiden_medallion"
+          }
+        ],
+        "segment_id": "underground",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true
+      },
+      {
+        "id": "enter_underground",
+        "verb": "act",
+        "name": "Спуститься в подземный комплекс",
+        "success_message": "Спуститься в подземный комплекс выполнено.",
+        "target_id": "rpd_goal",
+        "location_id": "underground",
+        "prerequisite": {
+          "op": "GATE_OPEN",
+          "gate_id": "goddess_gate"
+        },
+        "effects": [
+          {
+            "op": "COMPLETE_TASK",
+            "task_id": "rpd_goal"
+          }
+        ],
+        "segment_id": "underground",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true
+      },
+      {
+        "id": "take_bolt_cutters",
+        "verb": "take",
+        "name": "Получить болторез",
+        "target_id": "bolt_cutters",
+        "location_id": "east_office",
+        "effects": [
+          {
+            "op": "ADD_ITEM",
+            "item_id": "bolt_cutters"
+          }
+        ],
+        "success_message": "Болторез получен.",
+        "segment_id": "rpd",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "prerequisite": {}
+      }
+    ],
+    "locations": {
+      "main_hall": {
+        "name": "Главный холл RPD",
+        "reveals": [
+          "goddess_gate",
+          "lion_statue",
+          "lion_medallion"
+        ],
+        "connections": [
+          {
+            "to": "west_office",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "east_office",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "stairwell",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "library",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "underground",
+            "gate_id": "goddess_gate",
+            "segment_id": "underground",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ]
+      },
+      "west_office": {
+        "name": "Западный офис",
+        "connections": [
+          {
+            "to": "main_hall",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "darkroom",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ]
+      },
+      "east_office": {
+        "name": "Восточный офис",
+        "connections": [
+          {
+            "to": "main_hall",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "east_corridor",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ],
+        "reveals": [
+          "bolt_cutters"
+        ]
+      },
+      "stairwell": {
+        "name": "Лестница и третий этаж",
+        "reveals": [
+          "spade_door"
+        ],
+        "connections": [
+          {
+            "to": "main_hall",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "third_floor",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ]
+      },
+      "third_floor": {
+        "name": "Третий этаж",
+        "connections": [
+          {
+            "to": "stairwell",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "storage_room",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ],
+        "reveals": [
+          "spade_key"
+        ]
+      },
+      "storage_room": {
+        "name": "Западная кладовая",
+        "connections": [
+          {
+            "to": "third_floor",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "library",
+            "segment_id": "rpd",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            },
+            "gate_id": "spade_door"
+          }
+        ],
+        "reveals": [
+          "spade_door"
+        ]
+      },
+      "library": {
+        "name": "Библиотека",
+        "reveals": [
+          "unicorn_statue",
+          "unicorn_medallion"
+        ],
+        "connections": [
+          {
+            "to": "main_hall",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "storage_room",
+            "segment_id": "rpd",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            },
+            "gate_id": "spade_door"
+          }
+        ]
+      },
+      "east_corridor": {
+        "name": "Восточный коридор",
+        "connections": [
+          {
+            "to": "east_office",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "medallion_room",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ]
+      },
+      "medallion_room": {
+        "name": "Комната медальонов",
+        "reveals": [
+          "maiden_statue",
+          "maiden_medallion"
+        ],
+        "connections": [
+          {
+            "to": "east_corridor",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ]
+      },
+      "darkroom": {
+        "name": "Тёмная комната",
+        "connections": [
+          {
+            "to": "west_office",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ]
+      },
+      "underground": {
+        "name": "Подземный комплекс",
+        "connections": [
+          {
+            "to": "main_hall",
+            "segment_id": "underground",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            },
+            "gate_id": "goddess_gate"
+          }
+        ],
+        "reveals": [
+          "rpd_goal"
+        ]
+      }
+    },
+    "relations": [
+      {
+        "id": "rel_spade_key_spade_door",
+        "type": "unlocks",
+        "source": "spade_key",
+        "target": "spade_door"
+      }
+    ],
+    "beats": [
+      {
+        "id": "b01_take_spade",
+        "type": "quest",
+        "purpose": "Получить: spade_key",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "take_spade"
+        ]
+      },
+      {
+        "id": "b02_open_spade_library",
+        "type": "quest",
+        "purpose": "Открыть дверь библиотеки",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "open_spade_library"
+        ]
+      },
+      {
+        "id": "b03_solve_lion",
+        "type": "quest",
+        "purpose": "Решить загадку льва",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "solve_lion"
+        ]
+      },
+      {
+        "id": "b04_solve_unicorn",
+        "type": "quest",
+        "purpose": "Решить загадку единорога",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "solve_unicorn"
+        ]
+      },
+      {
+        "id": "b05_solve_maiden",
+        "type": "quest",
+        "purpose": "Решить загадку девы",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "solve_maiden"
+        ]
+      },
+      {
+        "id": "b06_insert_medallions",
+        "type": "quest",
+        "purpose": "Установить три медальона",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "insert_medallions"
+        ]
+      },
+      {
+        "id": "b07_enter_underground",
+        "type": "quest",
+        "purpose": "Спуститься в подземный комплекс",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "enter_underground"
+        ]
+      },
+      {
+        "id": "beat_take_bolt_cutters",
+        "type": "acquisition",
+        "purpose": "Необязательный инструмент для обходных препятствий",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "take_bolt_cutters"
+        ]
+      }
+    ],
+    "expected_length_actions": 12,
+    "tension_budget": {
+      "channels": [
+        "head",
+        "pressure"
+      ],
+      "segments": [
+        {
+          "id": "entry",
+          "budget": {
+            "head": 12.0,
+            "pressure": 10.0
+          }
+        },
+        {
+          "id": "rpd",
+          "budget": {
+            "head": 12.0,
+            "pressure": 10.0
+          }
+        },
+        {
+          "id": "underground",
+          "budget": {
+            "head": 12.0,
+            "pressure": 10.0
+          }
+        }
+      ]
+    },
+    "reserve_slots": [
+      {
+        "id": "slot_rpd_patrol",
+        "type": "transition_encounter",
+        "from_location_id": "main_hall",
+        "to_location_id": "east_office",
+        "segment_id": "rpd",
+        "limit": 1
+      }
+    ],
+    "metadata": {
+      "benchmark_game": "Resident Evil 2 Remake",
+      "summary": "RPD как нелинейный хаб: несколько ключевых ветвей, три самостоятельные загадки-медальона, возвраты и единая блокировка к подземному комплексу.",
+      "sources": [
+        "https://www.powerpyx.com/resident-evil-2-remake-full-walkthrough/",
+        "https://gameranx.com/features/id/168954/article/resident-evil-2-remake-all-key-items-locations-rpd-unlocking-guide/"
+      ],
+      "scope": "Структурная реконструкция выбранного участка; не полная копия игры.",
+      "playthrough_route": "см. demo_commands"
+    }
+  },
+  "survival": {
+    "threats": [
+      {
+        "id": "mr_x_pressure",
+        "name": "Преследователь после события с вертолётом",
+        "quest_refs": [
+          "spade_door"
+        ],
+        "pressure": 4.0
+      }
+    ],
+    "resources": [
+      {
+        "id": "ammo_rpd",
+        "name": "Боеприпасы",
+        "amount": 24,
+        "quest_refs": [
+          "spade_key"
+        ]
+      }
+    ],
+    "healing": [
+      {
+        "id": "herb_rpd",
+        "name": "Лекарственная трава",
+        "amount": 1,
+        "quest_refs": [
+          "lion_statue"
+        ]
+      }
+    ],
+    "encounters": [
+      {
+        "id": "rpd_lobby_zombies",
+        "name": "Заражённые в коридорах",
+        "quest_refs": [
+          "spade_door"
+        ]
+      }
+    ],
+    "saves": [
+      {
+        "id": "darkroom_save",
+        "name": "Тёмная комната",
+        "quest_refs": [
+          "lion_statue"
+        ]
+      }
+    ],
+    "placements": []
+  },
+  "demo_commands": [
+    "перейти stairwell",
+    "перейти third_floor",
+    "взять spade_key",
+    "перейти storage_room",
+    "использовать spade_key на spade_door",
+    "перейти library",
+    "решить unicorn_statue рыбы-скорпион-кувшин",
+    "перейти main_hall",
+    "решить lion_statue лев-ветвь-птица",
+    "перейти east_office",
+    "взять bolt_cutters",
+    "перейти east_corridor",
+    "перейти medallion_room",
+    "решить maiden_statue женщина-лук-змея",
+    "перейти east_corridor",
+    "перейти east_office",
+    "перейти main_hall",
+    "действие insert_medallions",
+    "перейти underground",
+    "действие enter_underground"
+  ]
+}

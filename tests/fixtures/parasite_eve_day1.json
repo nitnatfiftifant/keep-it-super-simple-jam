@@ -1,0 +1,848 @@
+{
+  "quest": {
+    "level_id": "parasite_eve_day1",
+    "display_name": "Carnegie Hall · Parasite Eve",
+    "schema_version": 1,
+    "seed": 20261222,
+    "profile_id": "survival_horror_benchmark",
+    "start_location_id": "hall_entrance",
+    "goal_entity_ids": [
+      "pe1_goal"
+    ],
+    "goal_mode": "ALL",
+    "state_flags": [
+      "backstage_access",
+      "basement_reached",
+      "rehearsal_reached",
+      "stage_incident"
+    ],
+    "entities": [
+      {
+        "id": "stage_event",
+        "type": "event",
+        "name": "Событие на сцене",
+        "location_id": "main_auditorium",
+        "is_lead": true
+      },
+      {
+        "id": "theater_key_door",
+        "type": "gate",
+        "name": "Запертая дверь гримёрной",
+        "location_id": "basement_b",
+        "is_lead": true
+      },
+      {
+        "id": "theater_key",
+        "type": "item_key",
+        "name": "Ключ театра",
+        "location_id": "basement_b"
+      },
+      {
+        "id": "medical_case",
+        "type": "item_tool",
+        "name": "Медицинский набор",
+        "location_id": "locker_room"
+      },
+      {
+        "id": "backstage_hole",
+        "type": "mechanism",
+        "name": "Проход в закулисье",
+        "location_id": "stage",
+        "is_lead": true
+      },
+      {
+        "id": "basement_hole",
+        "type": "mechanism",
+        "name": "Спуск в подвал",
+        "location_id": "backstage",
+        "is_lead": true
+      },
+      {
+        "id": "pe1_goal",
+        "type": "objective",
+        "name": "Пройти в канализацию вслед за целью",
+        "location_id": "sewers",
+        "is_lead": true
+      },
+      {
+        "id": "rehearsal_access",
+        "type": "mechanism",
+        "name": "Проход в репетиционную",
+        "location_id": "basement_b",
+        "is_lead": true
+      }
+    ],
+    "actions": [
+      {
+        "id": "trigger_stage_event",
+        "verb": "act",
+        "name": "Пережить инцидент на сцене",
+        "success_message": "Пережить инцидент на сцене выполнено.",
+        "target_id": "stage_event",
+        "location_id": "main_auditorium",
+        "effects": [
+          {
+            "op": "SET_FLAG",
+            "flag_id": "stage_incident",
+            "value": true
+          }
+        ],
+        "segment_id": "entry",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true,
+        "prerequisite": {}
+      },
+      {
+        "id": "follow_backstage",
+        "verb": "act",
+        "name": "Пройти за кулисы",
+        "success_message": "Пройти за кулисы выполнено.",
+        "target_id": "backstage_hole",
+        "location_id": "stage",
+        "prerequisite": {
+          "op": "FLAG",
+          "flag_id": "stage_incident"
+        },
+        "effects": [
+          {
+            "op": "SET_FLAG",
+            "flag_id": "backstage_access",
+            "value": true
+          }
+        ],
+        "segment_id": "hall",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true
+      },
+      {
+        "id": "descend_basement",
+        "verb": "act",
+        "name": "Спуститься в подвал",
+        "success_message": "Спуститься в подвал выполнено.",
+        "target_id": "basement_hole",
+        "location_id": "backstage",
+        "prerequisite": {
+          "op": "FLAG",
+          "flag_id": "backstage_access"
+        },
+        "effects": [
+          {
+            "op": "SET_FLAG",
+            "flag_id": "basement_reached",
+            "value": true
+          }
+        ],
+        "segment_id": "basement",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true
+      },
+      {
+        "id": "take_theater_key",
+        "verb": "take",
+        "name": "Получить: theater_key",
+        "success_message": "Получить: theater_key выполнено.",
+        "target_id": "theater_key",
+        "location_id": "basement_b",
+        "effects": [
+          {
+            "op": "ADD_ITEM",
+            "item_id": "theater_key"
+          }
+        ],
+        "segment_id": "sewers",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true,
+        "prerequisite": {}
+      },
+      {
+        "id": "unlock_locker_room",
+        "verb": "use",
+        "name": "Открыть дверь гримёрной",
+        "success_message": "Открыть дверь гримёрной выполнено.",
+        "target_id": "theater_key_door",
+        "location_id": "basement_b",
+        "item_id": "theater_key",
+        "effects": [
+          {
+            "op": "OPEN_GATE",
+            "gate_id": "theater_key_door"
+          }
+        ],
+        "segment_id": "sewers",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true,
+        "prerequisite": {},
+        "reveal_policy": "guaranteed"
+      },
+      {
+        "id": "take_medical_case",
+        "verb": "take",
+        "name": "Получить: medical_case",
+        "success_message": "Получить: medical_case выполнено.",
+        "target_id": "medical_case",
+        "location_id": "locker_room",
+        "effects": [
+          {
+            "op": "ADD_ITEM",
+            "item_id": "medical_case"
+          }
+        ],
+        "segment_id": "sewers",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true,
+        "prerequisite": {}
+      },
+      {
+        "id": "enter_rehearsal",
+        "verb": "act",
+        "name": "Пройти в репетиционную",
+        "success_message": "Пройти в репетиционную выполнено.",
+        "target_id": "rehearsal_access",
+        "location_id": "basement_b",
+        "prerequisite": {
+          "op": "FLAG",
+          "flag_id": "basement_reached"
+        },
+        "effects": [
+          {
+            "op": "SET_FLAG",
+            "flag_id": "rehearsal_reached",
+            "value": true
+          }
+        ],
+        "segment_id": "sewers",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true
+      },
+      {
+        "id": "reach_sewers",
+        "verb": "act",
+        "name": "Спуститься в канализацию",
+        "success_message": "Спуститься в канализацию выполнено.",
+        "target_id": "pe1_goal",
+        "location_id": "sewers",
+        "prerequisite": {
+          "op": "FLAG",
+          "flag_id": "rehearsal_reached"
+        },
+        "effects": [
+          {
+            "op": "COMPLETE_TASK",
+            "task_id": "pe1_goal"
+          }
+        ],
+        "segment_id": "sewers",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true
+      }
+    ],
+    "locations": {
+      "hall_entrance": {
+        "name": "Вход Карнеги-холла",
+        "connections": [
+          {
+            "to": "main_auditorium",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "street_exit",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ]
+      },
+      "street_exit": {
+        "name": "Улица у театра",
+        "connections": [
+          {
+            "to": "hall_entrance",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ]
+      },
+      "main_auditorium": {
+        "name": "Зрительный зал",
+        "reveals": [
+          "stage_event"
+        ],
+        "connections": [
+          {
+            "to": "hall_entrance",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "stage",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ]
+      },
+      "stage": {
+        "name": "Сцена",
+        "reveals": [
+          "backstage_hole"
+        ],
+        "connections": [
+          {
+            "to": "main_auditorium",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "backstage",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ]
+      },
+      "backstage": {
+        "name": "Закулисье",
+        "reveals": [
+          "basement_hole"
+        ],
+        "connections": [
+          {
+            "to": "stage",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "basement_a",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ]
+      },
+      "basement_a": {
+        "name": "Подвал A",
+        "connections": [
+          {
+            "to": "backstage",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "basement_b",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ]
+      },
+      "basement_b": {
+        "name": "Подвал B",
+        "reveals": [
+          "theater_key_door",
+          "theater_key",
+          "rehearsal_access"
+        ],
+        "connections": [
+          {
+            "to": "basement_a",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "locker_room",
+            "segment_id": "basement",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            },
+            "gate_id": "theater_key_door"
+          },
+          {
+            "to": "rehearsal_room",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ]
+      },
+      "locker_room": {
+        "name": "Гримерная",
+        "connections": [
+          {
+            "to": "basement_b",
+            "segment_id": "basement",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            },
+            "gate_id": "theater_key_door"
+          }
+        ],
+        "reveals": [
+          "medical_case"
+        ]
+      },
+      "rehearsal_room": {
+        "name": "Репетиционная",
+        "connections": [
+          {
+            "to": "basement_b",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "sewer_entry",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ]
+      },
+      "sewer_entry": {
+        "name": "Вход в канализацию",
+        "connections": [
+          {
+            "to": "rehearsal_room",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "sewers",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ]
+      },
+      "sewers": {
+        "name": "Канализация",
+        "connections": [
+          {
+            "to": "sewer_entry",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ],
+        "reveals": [
+          "pe1_goal"
+        ]
+      }
+    },
+    "relations": [
+      {
+        "id": "rel_theater_key_theater_key_door",
+        "type": "unlocks",
+        "source": "theater_key",
+        "target": "theater_key_door"
+      }
+    ],
+    "beats": [
+      {
+        "id": "b01_trigger_stage_event",
+        "type": "quest",
+        "purpose": "Пережить инцидент на сцене",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "trigger_stage_event"
+        ]
+      },
+      {
+        "id": "b02_follow_backstage",
+        "type": "quest",
+        "purpose": "Пройти за кулисы",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "follow_backstage"
+        ]
+      },
+      {
+        "id": "b03_descend_basement",
+        "type": "quest",
+        "purpose": "Спуститься в подвал",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "descend_basement"
+        ]
+      },
+      {
+        "id": "b04_take_theater_key",
+        "type": "quest",
+        "purpose": "Получить: theater_key",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "take_theater_key"
+        ]
+      },
+      {
+        "id": "b05_unlock_locker_room",
+        "type": "quest",
+        "purpose": "Открыть дверь гримёрной",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "unlock_locker_room"
+        ]
+      },
+      {
+        "id": "b06_take_medical_case",
+        "type": "quest",
+        "purpose": "Получить: medical_case",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "take_medical_case"
+        ]
+      },
+      {
+        "id": "b07_enter_rehearsal",
+        "type": "quest",
+        "purpose": "Пройти в репетиционную",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "enter_rehearsal"
+        ]
+      },
+      {
+        "id": "b08_reach_sewers",
+        "type": "quest",
+        "purpose": "Спуститься в канализацию",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "reach_sewers"
+        ]
+      }
+    ],
+    "expected_length_actions": 13,
+    "tension_budget": {
+      "channels": [
+        "head",
+        "pressure"
+      ],
+      "segments": [
+        {
+          "id": "entry",
+          "budget": {
+            "head": 12.0,
+            "pressure": 10.0
+          }
+        },
+        {
+          "id": "hall",
+          "budget": {
+            "head": 12.0,
+            "pressure": 10.0
+          }
+        },
+        {
+          "id": "basement",
+          "budget": {
+            "head": 12.0,
+            "pressure": 10.0
+          }
+        },
+        {
+          "id": "sewers",
+          "budget": {
+            "head": 12.0,
+            "pressure": 10.0
+          }
+        }
+      ]
+    },
+    "reserve_slots": [
+      {
+        "id": "slot_pe1_encounter",
+        "type": "transition_encounter",
+        "from_location_id": "basement_a",
+        "to_location_id": "basement_b",
+        "segment_id": "basement",
+        "limit": 1
+      }
+    ],
+    "metadata": {
+      "benchmark_game": "Parasite Eve",
+      "summary": "Компактный сегмент с переходом от публичного пространства к закулисью, подвалу, поиску ключа и канализации; survival-ресурсы остаются отдельным слоем.",
+      "sources": [
+        "https://gamefaqs.gamespot.com/ps/198265-parasite-eve/faqs/80267/day-1-resonance",
+        "https://shrines.rpgclassics.com/psx/pe/day1.shtml"
+      ],
+      "scope": "Структурная реконструкция выбранного участка; не полная копия игры.",
+      "playthrough_route": "см. demo_commands"
+    }
+  },
+  "survival": {
+    "threats": [
+      {
+        "id": "mutated_rat",
+        "name": "Мутировавшая крыса",
+        "quest_refs": [
+          "theater_key_door"
+        ],
+        "pressure": 2.0
+      }
+    ],
+    "resources": [
+      {
+        "id": "ammo_pe1",
+        "name": "Боеприпасы",
+        "amount": 60,
+        "quest_refs": [
+          "stage_event"
+        ]
+      }
+    ],
+    "healing": [
+      {
+        "id": "paramedic",
+        "name": "Медицинская помощь снаружи",
+        "quest_refs": [
+          "stage_event"
+        ]
+      }
+    ],
+    "encounters": [
+      {
+        "id": "rat_encounter",
+        "name": "Столкновение в подвале",
+        "quest_refs": [
+          "theater_key_door"
+        ]
+      }
+    ],
+    "saves": [
+      {
+        "id": "sewer_phone",
+        "name": "Телефон сохранения",
+        "quest_refs": [
+          "pe1_goal"
+        ]
+      }
+    ],
+    "placements": []
+  },
+  "demo_commands": [
+    "перейти main_auditorium",
+    "действие trigger_stage_event",
+    "перейти stage",
+    "действие follow_backstage",
+    "перейти backstage",
+    "действие descend_basement",
+    "перейти basement_a",
+    "перейти basement_b",
+    "взять theater_key",
+    "использовать theater_key на theater_key_door",
+    "перейти locker_room",
+    "взять medical_case",
+    "перейти basement_b",
+    "действие enter_rehearsal",
+    "перейти rehearsal_room",
+    "перейти sewer_entry",
+    "перейти sewers",
+    "действие reach_sewers"
+  ]
+}

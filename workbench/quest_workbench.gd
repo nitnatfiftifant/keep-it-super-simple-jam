@@ -5,11 +5,25 @@ const TextSessionScript = preload("res://abstract_level/simulation/text_session.
 const ConditionEvaluatorScript = preload("res://abstract_level/model/condition_evaluator.gd")
 const ActionExecutorScript = preload("res://abstract_level/model/action_executor.gd")
 const LevelValidatorScript = preload("res://abstract_level/validation/level_validator.gd")
+const ActionCardScene = preload("res://workbench/action_card.tscn")
 
 const FIXTURES := [
-	{"label": "Клиника · базовый сценарий", "path": "res://tests/fixtures/sample_clinic.json"},
-	{"label": "Клиника · необязательная ветка", "path": "res://tests/fixtures/optional_branch_sample.json"},
-	{"label": "Миссия · без локаций", "path": "res://tests/fixtures/mission_only_sample.json"}
+	{"label": "БАЗА · Клиника", "path": "res://tests/fixtures/sample_clinic.json"},
+	{"label": "БАЗА · Клиника с необязательной веткой", "path": "res://tests/fixtures/optional_branch_sample.json"},
+	{"label": "БАЗА · Миссия без локаций", "path": "res://tests/fixtures/mission_only_sample.json"},
+	{"label": "ЭТАЛОН · System Shock 2 · Engineering Deck", "path": "res://tests/fixtures/system_shock_2_engineering.json"},
+	{"label": "ЭТАЛОН · Prey · Break Out", "path": "res://tests/fixtures/prey_break_out.json"},
+	{"label": "ЭТАЛОН · Alien: Isolation · San Cristobal", "path": "res://tests/fixtures/alien_isolation_san_cristobal.json"},
+	{"label": "ЭТАЛОН · Silent Hill 3 · Church / Tarot Door", "path": "res://tests/fixtures/silent_hill_3_church_tarot.json"},
+	{"label": "ЭТАЛОН · Skyrim · The Forsworn Conspiracy", "path": "res://tests/fixtures/skyrim_forsworn_conspiracy.json"},
+	{"label": "SURVIVAL · RE1 Remake · Особняк", "path": "res://tests/fixtures/re1_remake_mansion.json"},
+	{"label": "SURVIVAL · RE2 Remake · Полицейский участок", "path": "res://tests/fixtures/re2r_rpd.json"},
+	{"label": "SURVIVAL · RE3 Nemesis · Часовая башня и госпиталь", "path": "res://tests/fixtures/re3_nemesis_clock_hospital.json"},
+	{"label": "SURVIVAL · Dino Crisis · Исследовательский комплекс", "path": "res://tests/fixtures/dino_crisis_facility.json"},
+	{"label": "SURVIVAL · Parasite Eve · Carnegie Hall", "path": "res://tests/fixtures/parasite_eve_day1.json"},
+	{"label": "SURVIVAL · Parasite Eve II · Akropolis / Dryfield / Shelter", "path": "res://tests/fixtures/parasite_eve_2_route.json"},
+	{"label": "SURVIVAL · Requiem · Care Center (Grace)", "path": "res://tests/fixtures/re9_grace_care_center.json"},
+	{"label": "SURVIVAL · Requiem · Basement (Grace)", "path": "res://tests/fixtures/re9_grace_basement.json"}
 ]
 
 var _model: LevelModel
@@ -26,6 +40,11 @@ var _history_view: RichTextLabel
 var _command_line: LineEdit
 var _command_output: RichTextLabel
 var _selected_entity_id := ""
+var _selected_item_type := ""
+var _demo_commands: Array = []
+var _demo_routes: Array = []
+var _route_picker: OptionButton
+var _scenario_info: Label
 var _history: Array[String] = []
 var _history_cursor := 0
 var _finished := false
@@ -36,184 +55,37 @@ func _ready() -> void:
 	_start_session(0)
 
 func _build_interface() -> void:
-	var root := VBoxContainer.new()
-	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root.add_theme_constant_override("separation", 8)
-	root.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-	add_child(root)
+	# Вся постоянная структура интерфейса описана в quest_workbench.tscn.
+	# Скрипт только получает ссылки и подключает сигналы; он не строит layout.
+	%Title.text = "QUEST WORKBENCH · %d СЦЕНАРИЕВ" % FIXTURES.size()
+	var inspector_tabs: TabContainer = %InspectorTabs
+	inspector_tabs.set_tab_title(0, "Выбор")
+	inspector_tabs.set_tab_title(1, "Состояние")
+	inspector_tabs.set_tab_title(2, "Выживание")
+	_fixture_picker = %FixturePicker
+	_status_label = %StatusLabel
+	_location_tree = %LocationTree
+	_entity_inspector = %EntityInspector
+	_world_state_view = %WorldStateView
+	_survival_view = %SurvivalView
+	_action_list = %ActionList
+	_history_view = %HistoryView
+	_command_line = %CommandLine
+	_command_output = %CommandOutput
+	_route_picker = %RoutePicker
+	_scenario_info = %ScenarioInfo
 
-	var margins := MarginContainer.new()
-	margins.add_theme_constant_override("margin_left", 14)
-	margins.add_theme_constant_override("margin_right", 14)
-	margins.add_theme_constant_override("margin_top", 12)
-	margins.add_theme_constant_override("margin_bottom", 12)
-	margins.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	root.add_child(margins)
-
-	var content := VBoxContainer.new()
-	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	content.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	content.add_theme_constant_override("separation", 8)
-	margins.add_child(content)
-
-	var header := HBoxContainer.new()
-	header.add_theme_constant_override("separation", 12)
-	content.add_child(header)
-
-	var title := Label.new()
-	title.text = "QUEST WORKBENCH"
-	title.add_theme_font_size_override("font_size", 24)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(title)
-
-	_status_label = Label.new()
-	_status_label.text = "СЕССИЯ НЕ ЗАПУЩЕНА"
-	_status_label.add_theme_font_size_override("font_size", 14)
-	header.add_child(_status_label)
-
-	var toolbar := HBoxContainer.new()
-	toolbar.add_theme_constant_override("separation", 8)
-	content.add_child(toolbar)
-
-	_fixture_picker = OptionButton.new()
-	_fixture_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for fixture: Dictionary in FIXTURES:
 		_fixture_picker.add_item(str(fixture["label"]))
 	_fixture_picker.item_selected.connect(_start_session)
-	toolbar.add_child(_fixture_picker)
-
-	var reset_button := Button.new()
-	reset_button.text = "Новая сессия"
-	reset_button.pressed.connect(_reset_session)
-	toolbar.add_child(reset_button)
-
-	var validate_button := Button.new()
-	validate_button.text = "Проверить модель"
-	validate_button.pressed.connect(_validate_model)
-	toolbar.add_child(validate_button)
-
-	var run_demo_button := Button.new()
-	run_demo_button.text = "Демо-прохождение"
-	run_demo_button.pressed.connect(_run_demo)
-	toolbar.add_child(run_demo_button)
-
-	var split := HSplitContainer.new()
-	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	split.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	split.split_offset = 290
-	content.add_child(split)
-
-	var left_panel := PanelContainer.new()
-	left_panel.custom_minimum_size = Vector2(220, 0)
-	split.add_child(left_panel)
-	var left_column := VBoxContainer.new()
-	left_column.add_theme_constant_override("separation", 6)
-	left_panel.add_child(left_column)
-	left_column.add_child(_section_label("СТРУКТУРА УРОВНЯ"))
-	_location_tree = Tree.new()
-	_location_tree.hide_root = true
-	_location_tree.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	%ResetButton.pressed.connect(_reset_session)
+	%ValidateButton.pressed.connect(_validate_model)
+	%ValidateAllButton.pressed.connect(_validate_all_fixtures)
+	%RunDemoButton.pressed.connect(_run_demo)
+	%SendButton.pressed.connect(_send_command)
 	_location_tree.item_selected.connect(_on_tree_item_selected)
-	left_column.add_child(_location_tree)
-
-	var center_panel := PanelContainer.new()
-	center_panel.custom_minimum_size = Vector2(330, 0)
-	split.add_child(center_panel)
-	var center_column := VBoxContainer.new()
-	center_column.add_theme_constant_override("separation", 6)
-	center_panel.add_child(center_column)
-	center_column.add_child(_section_label("ДЕЙСТВИЯ И УСЛОВИЯ"))
-	var action_scroll := ScrollContainer.new()
-	action_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	action_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	center_column.add_child(action_scroll)
-	_action_list = VBoxContainer.new()
-	_action_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_action_list.add_theme_constant_override("separation", 6)
-	action_scroll.add_child(_action_list)
-
-	var right_panel := PanelContainer.new()
-	right_panel.custom_minimum_size = Vector2(310, 0)
-	split.add_child(right_panel)
-	var right_column := VBoxContainer.new()
-	right_column.add_theme_constant_override("separation", 6)
-	right_panel.add_child(right_column)
-	right_column.add_child(_section_label("ИНСПЕКТОР"))
-	var inspector_tabs := TabContainer.new()
-	inspector_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	right_column.add_child(inspector_tabs)
-
-	_entity_inspector = _make_text_view()
-	inspector_tabs.add_child(_wrap_tab(_entity_inspector, "Выбор"))
-	_world_state_view = _make_text_view()
-	inspector_tabs.add_child(_wrap_tab(_world_state_view, "Состояние"))
-	_survival_view = _make_text_view()
-	inspector_tabs.add_child(_wrap_tab(_survival_view, "Survival"))
-
-	var bottom_split := VSplitContainer.new()
-	bottom_split.custom_minimum_size = Vector2(0, 245)
-	bottom_split.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	content.add_child(bottom_split)
-
-	var history_panel := PanelContainer.new()
-	bottom_split.add_child(history_panel)
-	var history_column := VBoxContainer.new()
-	history_column.add_theme_constant_override("separation", 4)
-	history_panel.add_child(history_column)
-	history_column.add_child(_section_label("ЖУРНАЛ ПРОХОЖДЕНИЯ"))
-	_history_view = _make_text_view()
-	_history_view.custom_minimum_size = Vector2(0, 105)
-	history_column.add_child(_history_view)
-
-	var console_panel := PanelContainer.new()
-	bottom_split.add_child(console_panel)
-	var console_column := VBoxContainer.new()
-	console_column.add_theme_constant_override("separation", 4)
-	console_panel.add_child(console_column)
-	console_column.add_child(_section_label("КОМАНДНАЯ СТРОКА"))
-	var command_row := HBoxContainer.new()
-	command_row.add_theme_constant_override("separation", 6)
-	console_column.add_child(command_row)
-	_command_line = LineEdit.new()
-	_command_line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_command_line.placeholder_text = "помощь · осмотреться · перейти <локация> · взять <предмет> · состояние"
 	_command_line.text_submitted.connect(_on_command_submitted)
 	_command_line.gui_input.connect(_on_command_gui_input)
-	command_row.add_child(_command_line)
-	var send_button := Button.new()
-	send_button.text = "Выполнить"
-	send_button.pressed.connect(_send_command)
-	command_row.add_child(send_button)
-	_command_output = _make_text_view()
-	_command_output.custom_minimum_size = Vector2(0, 52)
-	console_column.add_child(_command_output)
-
-func _section_label(value: String) -> Label:
-	var label := Label.new()
-	label.text = value
-	label.add_theme_font_size_override("font_size", 13)
-	label.modulate = Color(0.65, 0.78, 0.9)
-	return label
-
-func _make_text_view() -> RichTextLabel:
-	var view := RichTextLabel.new()
-	view.bbcode_enabled = false
-	view.selection_enabled = true
-	view.scroll_following = true
-	view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	view.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	view.add_theme_font_size_override("normal_font_size", 13)
-	return view
-
-func _wrap_tab(view: Control, tab_name: String) -> Control:
-	var scroll := ScrollContainer.new()
-	scroll.name = tab_name
-	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	view.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.add_child(view)
-	return scroll
 
 func _start_session(index: int) -> void:
 	if _fixture_picker == null:
@@ -228,6 +100,17 @@ func _start_session(index: int) -> void:
 		_set_console("Не удалось прочитать JSON сценария: %s" % fixture_path)
 		return
 	var root_data: Dictionary = parsed
+	_demo_commands = root_data.get("demo_commands", []) if typeof(root_data.get("demo_commands", [])) == TYPE_ARRAY else []
+	_demo_routes = root_data.get("demo_routes", []) if typeof(root_data.get("demo_routes", [])) == TYPE_ARRAY else []
+	if _demo_routes.is_empty() and not _demo_commands.is_empty():
+		_demo_routes = [{"label": "Основной маршрут", "commands": _demo_commands}]
+	_route_picker.clear()
+	for route_value: Variant in _demo_routes:
+		if typeof(route_value) == TYPE_DICTIONARY:
+			_route_picker.add_item(str(route_value.get("label", "Маршрут %d" % (_route_picker.get_item_count() + 1))))
+	if _route_picker.get_item_count() > 0:
+		_route_picker.select(0)
+	_route_picker.disabled = _route_picker.get_item_count() == 0
 	_model = LevelModelScript.from_dictionary(root_data)
 	_session = TextSessionScript.new(_model)
 	_survival_model = _model.survival
@@ -235,9 +118,12 @@ func _start_session(index: int) -> void:
 	_history.clear()
 	_history_cursor = 0
 	_selected_entity_id = ""
+	_selected_item_type = ""
 	_history_view.clear()
 	_command_output.clear()
 	_command_output.append_text("Загружен сценарий: %s\n" % _model.display_name)
+	if _scenario_info != null:
+		_scenario_info.text = "%s  |  %d локаций · %d сущностей · %d действий\n%s" % [str(_model.metadata.get("benchmark_game", "Базовый тест")), _model.locations.size(), _model.entities.size(), _model.actions.size(), str(_model.metadata.get("summary", ""))]
 	_record_event("Новая сессия: %s" % _model.display_name)
 	_refresh_all()
 
@@ -319,93 +205,115 @@ func _refresh_tree() -> void:
 	actions_item.collapsed = true
 
 func _refresh_actions() -> void:
+	var empty_label: Label = _action_list.get_node("EmptyActionsLabel")
 	for child in _action_list.get_children():
-		child.queue_free()
+		if child != empty_label:
+			child.queue_free()
 	if _model.actions.is_empty():
-		_action_list.add_child(_section_label("В модели нет действий."))
+		empty_label.visible = true
 		return
+	empty_label.visible = false
 	var ids: Array = _model.actions.keys()
 	ids.sort()
 	for action_id_value: Variant in ids:
 		var action_id := str(action_id_value)
 		var action: Dictionary = _model.get_action(action_id)
 		var status := _action_status(action_id, action)
-		var card := PanelContainer.new()
+		var card := ActionCardScene.instantiate()
 		_action_list.add_child(card)
-		var column := VBoxContainer.new()
-		column.add_theme_constant_override("separation", 3)
-		card.add_child(column)
-		var row := HBoxContainer.new()
-		column.add_child(row)
-		var name_label := Label.new()
+		var name_label: Label = card.get_node("Column/ActionRow/ActionName")
+		var run_button: Button = card.get_node("Column/ActionRow/ExecuteButton")
+		var option_picker: OptionButton = card.get_node("Column/OptionPicker")
+		var detail: Label = card.get_node("Column/DetailLabel")
+		var meta: Label = card.get_node("Column/MetaLabel")
 		name_label.text = str(action.get("name", action_id))
-		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(name_label)
-		var run_button := Button.new()
 		var is_solve := str(action.get("verb", "")) == "solve"
 		var options: Array = action.get("allowed_options", [])
-		run_button.text = "Выполнить" if status["ok"] else "Недоступно"
-		run_button.disabled = not bool(status["ok"]) or _finished or (is_solve and not options.is_empty())
-		run_button.pressed.connect(_on_action_pressed.bind(action_id, ""))
-		row.add_child(run_button)
-		if is_solve:
-			for option_value: Variant in options:
-				var option := str(option_value)
-				var option_button := Button.new()
-				option_button.text = "Решить: %s" % option
-				option_button.disabled = not bool(status["ok"]) or _finished
-				option_button.pressed.connect(_on_action_pressed.bind(action_id, option))
-				column.add_child(option_button)
-		var detail := Label.new()
-		detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		option_picker.clear()
+		option_picker.visible = is_solve and not options.is_empty()
+		for option_value: Variant in options:
+			option_picker.add_item(str(option_value))
+		run_button.text = "Решить" if is_solve else "Выполнить"
+		run_button.disabled = not bool(status["ok"]) or _finished or (is_solve and options.is_empty())
+		if is_solve and options.is_empty():
+			run_button.text = "Нет вариантов"
+		run_button.pressed.connect(_on_action_card_pressed.bind(action_id, option_picker))
 		detail.text = "Доступно" if status["ok"] else str(status["reason"])
 		detail.modulate = Color(0.55, 0.85, 0.62) if status["ok"] else Color(0.92, 0.62, 0.48)
-		column.add_child(detail)
-		var meta := Label.new()
 		meta.text = "ID: %s · сегмент: %s" % [action_id, str(action.get("segment_id", "не задан"))]
-		meta.modulate = Color(0.62, 0.66, 0.72)
-		meta.add_theme_font_size_override("font_size", 11)
-		column.add_child(meta)
+
+func _on_action_card_pressed(action_id: String, option_picker: OptionButton) -> void:
+	var option := ""
+	if option_picker.visible and option_picker.get_item_count() > 0:
+		option = option_picker.get_item_text(option_picker.selected)
+	_on_action_pressed(action_id, option)
 
 func _action_status(action_id: String, action: Dictionary) -> Dictionary:
 	if bool(action.get("one_shot", true)) and bool(_session.state.completed_actions.get(action_id, false)):
 		return {"ok": false, "reason": "Уже выполнено."}
 	var required_location := str(action.get("location_id", ""))
 	if not required_location.is_empty() and _session.state.current_location != required_location:
-		return {"ok": false, "reason": "Требуется локация: %s." % required_location}
+		return {"ok": false, "reason": "Требуется локация: %s." % _location_display(required_location)}
 	if str(action.get("verb", "")) == "use":
 		var required_item := str(action.get("item_id", ""))
 		if required_item.is_empty() or not _session.state.has_item(required_item):
-			return {"ok": false, "reason": "Нет предмета: %s." % required_item}
+			return {"ok": false, "reason": "Нет предмета: %s." % _entity_display(required_item)}
 	var condition := ConditionEvaluatorScript.evaluate(action.get("prerequisite", {}), _session.state, _model)
 	if not bool(condition.get("ok", false)):
-		return {"ok": false, "reason": str(condition.get("reason", "Предварительные условия не выполнены."))}
+		return {"ok": false, "reason": "Условие не выполнено: %s" % _format_condition(action.get("prerequisite", {}))}
 	return {"ok": true, "reason": ""}
 
 func _refresh_inspector() -> void:
 	if _selected_entity_id.is_empty():
-		_entity_inspector.text = "Выберите локацию, сущность или действие в дереве слева.\n\nЗдесь отображаются описание, тип, расположение и связанные условия/эффекты."
+		_entity_inspector.text = "Выберите элемент в дереве слева.\n\nЛокации показывают топологию переходов, сущности — предметы и механизмы, действия — условия и эффекты."
 		return
-	if _model.entities.has(_selected_entity_id):
-		var entity: Dictionary = _model.get_entity(_selected_entity_id)
-		_entity_inspector.text = "СУЩНОСТЬ\n%s\n\nID: %s\nТип: %s\nЛокация: %s\nОписание: %s\nИзвестна игроку: %s\nСостояние: %s\n\nЦель: %s" % [str(entity.get("name", _selected_entity_id)), _selected_entity_id, str(entity.get("type", "?")), str(entity.get("location_id", "глобальная")), str(entity.get("description", "нет описания")), "да" if _session.state.is_entity_revealed(_selected_entity_id) else "нет", str(_session.state.entity_states.get(_selected_entity_id, "обычное")), "выполнена" if bool(_session.state.completed_tasks.get(_selected_entity_id, false)) else "не выполнена"]
-	elif _model.actions.has(_selected_entity_id):
-		var action: Dictionary = _model.get_action(_selected_entity_id)
-		_entity_inspector.text = "ДЕЙСТВИЕ\n%s\n\nID: %s\nКоманда: %s\nЦель: %s\nПредмет: %s\nЛокация: %s\nСегмент: %s\n\nУсловия:\n%s\n\nЭффекты:\n%s" % [str(action.get("name", _selected_entity_id)), _selected_entity_id, str(action.get("verb", "")), str(action.get("target_id", "")), str(action.get("item_id", "")), str(action.get("location_id", "любая")), str(action.get("segment_id", "не задан")), JSON.stringify(action.get("prerequisite", {}), "  "), JSON.stringify(action.get("effects", []), "  ")]
-	else:
-		var location: Dictionary = _model.get_location(_selected_entity_id)
-		_entity_inspector.text = "ЛОКАЦИЯ\n%s\n\nID: %s\nОписание: %s\nПосещена: %s\nСвязи:\n%s" % [str(location.get("name", _selected_entity_id)), _selected_entity_id, str(location.get("description", "нет описания")), "да" if bool(_session.state.visited_locations.get(_selected_entity_id, false)) else "нет", JSON.stringify(location.get("connections", []), "  ")]
+	match _selected_item_type:
+		"entity":
+			var entity: Dictionary = _model.get_entity(_selected_entity_id)
+			_entity_inspector.text = "СУЩНОСТЬ\n%s\n\nID: %s\nТип: %s\nЛокация: %s\nОписание: %s\nИзвестна игроку: %s\nСостояние: %s\n\nЦель: %s" % [str(entity.get("name", _selected_entity_id)), _selected_entity_id, str(entity.get("type", "?")), _location_display(str(entity.get("location_id", ""))), str(entity.get("description", "нет описания")), "да" if _session.state.is_entity_revealed(_selected_entity_id) else "нет", str(_session.state.entity_states.get(_selected_entity_id, "обычное")), "выполнена" if bool(_session.state.completed_tasks.get(_selected_entity_id, false)) else "не выполнена"]
+		"action":
+			var action: Dictionary = _model.get_action(_selected_entity_id)
+			_entity_inspector.text = "ДЕЙСТВИЕ\n%s\n\nID: %s\nКоманда: %s\nЦель: %s\nПредмет: %s\nЛокация: %s\nСегмент: %s\n\nУсловия:\n%s\n\nЭффекты:\n%s" % [str(action.get("name", _selected_entity_id)), _selected_entity_id, str(action.get("verb", "")), _entity_display(str(action.get("target_id", ""))), _entity_display(str(action.get("item_id", ""))), _location_display(str(action.get("location_id", ""))), str(action.get("segment_id", "не задан")), _format_condition(action.get("prerequisite", {})), _format_effects(action.get("effects", []))]
+		"location":
+			var location: Dictionary = _model.get_location(_selected_entity_id)
+			var connections: Array[String] = []
+			for raw_connection: Variant in location.get("connections", []):
+				var connection: Dictionary = raw_connection if typeof(raw_connection) == TYPE_DICTIONARY else {"to": str(raw_connection)}
+				var destination := str(connection.get("to", ""))
+				var gate_id := str(connection.get("gate_id", ""))
+				connections.append("%s%s" % [_location_display(destination), " · закрыто: %s" % _entity_display(gate_id) if not gate_id.is_empty() and not _session.state.is_gate_open(gate_id) else ""])
+			_entity_inspector.text = "ЛОКАЦИЯ\n%s\n\nID: %s\nОписание: %s\nПосещена: %s\n\nПереходы:\n%s" % [str(location.get("name", _selected_entity_id)), _selected_entity_id, str(location.get("description", "нет описания")), "да" if bool(_session.state.visited_locations.get(_selected_entity_id, false)) else "нет", "\n".join(PackedStringArray(connections))]
+		_:
+			_entity_inspector.text = "Элемент не найден в выбранной категории: %s" % _selected_entity_id
 
 func _refresh_world_state() -> void:
 	var state := _session.state
-	_world_state_view.text = "СЕССИЯ\n%s\n\nЦЕЛЬ\n%s\n\nТЕКУЩАЯ ЛОКАЦИЯ\n%s\n\nИНВЕНТАРЬ\n%s\n\nРЕСУРСЫ\n%s\n\nФЛАГИ\n%s\n\nВЫПОЛНЕННЫЕ ЗАДАЧИ\n%s\n\nОТКРЫТЫЕ ЗАМКИ\n%s\n\nПОСЕЩЁННЫЕ ЛОКАЦИИ\n%s\n\nИЗВЕСТНЫЕ СУЩНОСТИ\n%s" % ["ЗАВЕРШЕНА" if _finished else "АКТИВНА", _goal_text, state.current_location if not state.current_location.is_empty() else "нет", JSON.stringify(state.inventory), JSON.stringify(state.resources), JSON.stringify(state.flags), JSON.stringify(state.completed_tasks), JSON.stringify(state.opened_gates), JSON.stringify(state.visited_locations.keys()), JSON.stringify(state.known_entities.keys())]
+	_world_state_view.text = "СЕССИЯ\n%s\n\nЦЕЛЬ\n%s\n\nТЕКУЩАЯ ЛОКАЦИЯ\n%s\n\nИНВЕНТАРЬ\n%s\n\nРЕСУРСЫ\n%s\n\nФЛАГИ\n%s\n\nВЫПОЛНЕННЫЕ ЗАДАЧИ\n%s\n\nОТКРЫТЫЕ ЗАМКИ\n%s\n\nПОСЕЩЁННЫЕ ЛОКАЦИИ\n%s\n\nИЗВЕСТНЫЕ СУЩНОСТИ\n%s" % ["ЗАВЕРШЕНА" if _finished else "АКТИВНА", _goal_text, _location_display(state.current_location), _format_entity_counts(state.inventory), _format_plain_dictionary(state.resources), _format_plain_dictionary(state.flags), _format_entity_id_list(state.completed_tasks.keys()), _format_entity_id_list(state.opened_gates.keys()), _format_location_id_list(state.visited_locations.keys()), _format_entity_id_list(state.known_entities.keys())]
 
 func _refresh_survival() -> void:
 	if _survival_model == null:
-		_survival_view.text = "В этом сценарии survival-слой не задан.\n\nКвестовый Workbench продолжает работать независимо от него."
+		_survival_view.text = "В этом сценарии survival-слой не задан.\n\nКвестовая модель продолжает работать независимо от него."
 		return
 	var report := _survival_model.validate_structure(_model)
-	_survival_view.text = "SURVIVAL MODEL\n\nУгрозы: %d\nРесурсы: %d\nЛечение: %d\nСтолкновения: %d\nСохранения: %d\nРазмещения: %d\n\nПроверка структуры: %s\n%s" % [_survival_model.threats.size(), _survival_model.resources.size(), _survival_model.healing.size(), _survival_model.encounters.size(), _survival_model.saves.size(), _survival_model.placements.size(), "ошибок нет" if report.is_empty() else "есть замечания", _format_issues(report)]
+	_survival_view.text = "SURVIVAL-СЛОЙ\n\nУгрозы: %d\nРесурсы: %d\nЛечение: %d\nСтолкновения: %d\nТочки сохранения: %d\nРазмещения: %d\n\nСОСТАВ\n%s\n\nПроверка структуры: %s\n%s" % [_survival_model.threats.size(), _survival_model.resources.size(), _survival_model.healing.size(), _survival_model.encounters.size(), _survival_model.saves.size(), _survival_model.placements.size(), _format_survival_entries(), "ошибок нет" if report.is_empty() else "есть замечания", _format_issues(report)]
+
+func _format_survival_entries() -> String:
+	var lines: Array[String] = []
+	for pair in [["Угрозы", _survival_model.threats], ["Ресурсы", _survival_model.resources], ["Лечение", _survival_model.healing], ["Столкновения", _survival_model.encounters], ["Сохранения", _survival_model.saves]]:
+		for entry_value: Variant in pair[1]:
+			if typeof(entry_value) != TYPE_DICTIONARY:
+				continue
+			var entry: Dictionary = entry_value
+			var details: Array[String] = []
+			if entry.has("pressure"):
+				details.append("давление %s" % str(entry.get("pressure", 0)))
+			if entry.has("amount"):
+				details.append("количество %s" % str(entry.get("amount", 0)))
+			var refs: Array[String] = []
+			for ref_value: Variant in entry.get("quest_refs", []):
+				refs.append(_entity_display(str(ref_value)))
+			lines.append("%s: %s [%s]%s\n  Связано с квестом: %s" % [str(pair[0]), str(entry.get("name", entry.get("id", "?"))), str(entry.get("id", "?")), " · " + ", ".join(PackedStringArray(details)) if not details.is_empty() else "", ", ".join(PackedStringArray(refs)) if not refs.is_empty() else "нет связей"])
+	return "\n".join(PackedStringArray(lines)) if not lines.is_empty() else "Нет записей."
 
 func _on_tree_item_selected() -> void:
 	var item := _location_tree.get_selected()
@@ -415,6 +323,7 @@ func _on_tree_item_selected() -> void:
 	if typeof(metadata) != TYPE_DICTIONARY:
 		return
 	_selected_entity_id = str(metadata.get("id", ""))
+	_selected_item_type = str(metadata.get("type", ""))
 	_refresh_inspector()
 
 func _on_action_pressed(action_id: String, option: String = "") -> void:
@@ -480,9 +389,11 @@ func _on_command_gui_input(event: InputEvent) -> void:
 func _validate_model() -> void:
 	if _model == null:
 		return
-	var report: Dictionary = LevelValidatorScript.validate(_model)
+	var report: Dictionary = LevelValidatorScript.validate(_model, 50000)
 	var issues: Array = report.get("issues", [])
+	var reachability: Dictionary = report.get("reachability", {})
 	var summary := "ВАЛИДАЦИЯ: %s\n" % ("ПРОЙДЕНА" if bool(report.get("valid", false)) else "ЕСТЬ ПРОБЛЕМЫ")
+	summary += "Поиск достижимости: %s · состояний: %s\nОшибок: %s · предупреждений: %s\n\n" % [str(reachability.get("status", "не запущен")), str(reachability.get("explored_states", 0)), str(report.get("error_count", 0)), str(report.get("warning_count", 0))]
 	summary += _format_issues(issues)
 	if _survival_model != null:
 		var survival_issues: Array = _survival_model.validate_structure(_model)
@@ -501,20 +412,215 @@ func _format_issues(issues: Array) -> String:
 		lines.append("[%s] %s: %s" % [str(issue.get("severity", "INFO")), str(issue.get("code", "ISSUE")), str(issue.get("message", ""))])
 	return "\n".join(PackedStringArray(lines))
 
+func _validate_all_fixtures() -> void:
+	var lines: Array[String] = ["ПРОВЕРКА НАБОРА СЦЕНАРИЕВ", ""]
+	var valid_count := 0
+	var invalid_count := 0
+	for fixture: Dictionary in FIXTURES:
+		var path := str(fixture["path"])
+		if not FileAccess.file_exists(path):
+			lines.append("[ОШИБКА] %s · файл не найден" % str(fixture["label"]))
+			invalid_count += 1
+			continue
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if typeof(parsed) != TYPE_DICTIONARY:
+			lines.append("[ОШИБКА] %s · некорректный JSON" % str(fixture["label"]))
+			invalid_count += 1
+			continue
+		var root_data: Dictionary = parsed
+		var model: LevelModel = LevelModelScript.from_dictionary(root_data)
+		var report: Dictionary = LevelValidatorScript.validate(model, 50000)
+		var routes: Array = root_data.get("demo_routes", []) if typeof(root_data.get("demo_routes", [])) == TYPE_ARRAY else []
+		if routes.is_empty():
+			var default_commands: Variant = root_data.get("demo_commands", [])
+			if typeof(default_commands) == TYPE_ARRAY and not default_commands.is_empty():
+				routes = [{"label": "Основной маршрут", "commands": default_commands}]
+		var demo_ok := true
+		var demo_error := ""
+		var demo_route_count := 0
+		for route_value: Variant in routes:
+			if typeof(route_value) != TYPE_DICTIONARY:
+				continue
+			var route: Dictionary = route_value
+			var route_commands: Variant = route.get("commands", [])
+			if typeof(route_commands) != TYPE_ARRAY or route_commands.is_empty():
+				continue
+			demo_route_count += 1
+			var test_session: TextSession = TextSessionScript.new(model)
+			for command_value: Variant in route_commands:
+				var command := str(command_value)
+				var result: Dictionary = test_session.execute_command(command)
+				if not bool(result.get("ok", false)):
+					demo_ok = false
+					demo_error = "%s / %s → %s" % [str(route.get("label", "Маршрут")), command, str(result.get("message", "команда отклонена"))]
+					break
+			if not demo_ok:
+				break
+			for goal_id: String in model.goal_entity_ids:
+				if not bool(test_session.state.completed_tasks.get(goal_id, false)):
+					demo_ok = false
+					demo_error = "%s / цель не завершена: %s" % [str(route.get("label", "Маршрут")), _entity_name_for_model(model, goal_id)]
+					break
+			if not demo_ok:
+				break
+		var has_demo := demo_route_count > 0
+		var ok := bool(report.get("valid", false)) and (demo_ok or not has_demo)
+		var demo_status := ("OK × %d" % demo_route_count if demo_ok else "FAIL") if has_demo else "нет маршрута"
+		if ok:
+			valid_count += 1
+		else:
+			invalid_count += 1
+		var reachability: Dictionary = report.get("reachability", {})
+		lines.append("[%s] %s · локаций %d · сущностей %d · действий %d · достижимость %s · demo %s" % ["OK" if ok else "ПРОБЛЕМА", str(fixture["label"]), model.locations.size(), model.entities.size(), model.actions.size(), str(reachability.get("status", "?")), demo_status])
+		if not ok:
+			lines.append("  Ошибки валидатора: %d · предупреждения: %d" % [int(report.get("error_count", 0)), int(report.get("warning_count", 0))])
+			if not demo_error.is_empty():
+				lines.append("  Демо: " + demo_error)
+			var issues: Array = report.get("issues", [])
+			if not issues.is_empty():
+				lines.append("  " + _format_issues(issues).replace("\n", "\n  "))
+	lines.append("")
+	lines.append("ИТОГ: успешно %d · проблем %d · всего %d" % [valid_count, invalid_count, FIXTURES.size()])
+	_command_output.append_text("\n".join(PackedStringArray(lines)) + "\n")
+	_record_event("Проверка набора: %d успешно, %d с проблемами" % [valid_count, invalid_count])
+
+func _entity_name_for_model(model: LevelModel, entity_id: String) -> String:
+	var entity: Dictionary = model.get_entity(entity_id)
+	return str(entity.get("name", entity_id))
+
 func _run_demo() -> void:
 	if _session == null:
 		return
-	if _fixture_picker.selected != 0:
-		_set_console("Демо-маршрут подготовлен только для базовой клиники. Выберите первый сценарий.")
+	if _demo_routes.is_empty():
+		_set_console("Для этого сценария пока не задан демонстрационный маршрут.")
+		return
+	var route_index := clampi(_route_picker.selected, 0, _demo_routes.size() - 1)
+	var route_value: Variant = _demo_routes[route_index]
+	if typeof(route_value) != TYPE_DICTIONARY:
+		_set_console("Некорректная запись демонстрационного маршрута.")
+		return
+	var route: Dictionary = route_value
+	var commands: Variant = route.get("commands", [])
+	if typeof(commands) != TYPE_ARRAY or commands.is_empty():
+		_set_console("У выбранного маршрута нет команд.")
 		return
 	_reset_session()
-	var commands := ["перейти archive", "перейти records_office", "взять staff_card", "перейти reception", "перейти generator_room", "взять fuse", "использовать fuse на power_panel", "перейти reception", "использовать staff_card на archive_gate", "перейти archive", "взять case_file"]
-	for command_index in range(commands.size()):
+	if route_index < _route_picker.get_item_count():
+		_route_picker.select(route_index)
+	_record_event("Запущен маршрут: %s" % str(route.get("label", "Демо")))
+	for command_value: Variant in commands:
 		if _finished:
 			break
-		var command := str(commands[command_index])
+		var command := str(command_value)
 		var result: Dictionary = _session.execute_command(command)
 		_record_command(command, result)
-		if not bool(result.get("ok", false)) and command_index != 0:
+		if not bool(result.get("ok", false)):
 			break
 	_refresh_all()
+
+func _entity_display(entity_id: String) -> String:
+	if entity_id.is_empty():
+		return "—"
+	var entity := _model.get_entity(entity_id)
+	return "%s [%s]" % [str(entity.get("name", entity_id)), entity_id] if not entity.is_empty() else entity_id
+
+func _location_display(location_id: String) -> String:
+	if location_id.is_empty():
+		return "любая"
+	var location := _model.get_location(location_id)
+	return "%s [%s]" % [str(location.get("name", location_id)), location_id] if not location.is_empty() else location_id
+
+func _format_entity_id_list(ids: Array) -> String:
+	var values: Array[String] = []
+	for value: Variant in ids:
+		values.append(_entity_display(str(value)))
+	return "\n".join(PackedStringArray(values)) if not values.is_empty() else "—"
+
+func _format_location_id_list(ids: Array) -> String:
+	var values: Array[String] = []
+	for value: Variant in ids:
+		values.append(_location_display(str(value)))
+	return "\n".join(PackedStringArray(values)) if not values.is_empty() else "—"
+
+func _format_entity_counts(values: Dictionary) -> String:
+	var lines: Array[String] = []
+	for key: Variant in values.keys():
+		lines.append("%s × %s" % [_entity_display(str(key)), str(values[key])])
+	return "\n".join(PackedStringArray(lines)) if not lines.is_empty() else "пусто"
+
+func _format_plain_dictionary(values: Dictionary) -> String:
+	var lines: Array[String] = []
+	for key: Variant in values.keys():
+		lines.append("%s: %s" % [str(key), str(values[key])])
+	return "\n".join(PackedStringArray(lines)) if not lines.is_empty() else "—"
+
+func _format_condition(value: Variant, depth: int = 0) -> String:
+	if typeof(value) != TYPE_DICTIONARY or value.is_empty():
+		return "нет"
+	var expression: Dictionary = value
+	var op := str(expression.get("op", ""))
+	var indent := ""
+	for _depth in range(depth):
+		indent += "  "
+	match op:
+		"ALL", "ANY":
+			var title := "Все условия одновременно" if op == "ALL" else "Любое из условий"
+			var parts: Array[String] = []
+			for child: Variant in expression.get("children", []):
+				parts.append(indent + "• " + _format_condition(child, depth + 1))
+			return title + ":\n" + "\n".join(PackedStringArray(parts))
+		"NOT":
+			return "Не: " + _format_condition(expression.get("child", {}), depth + 1)
+		"HAS_ITEM":
+			return "Есть предмет: %s" % _entity_display(str(expression.get("item_id", "")))
+		"FLAG":
+			return "Флаг «%s» = %s" % [str(expression.get("flag_id", "")), str(expression.get("equals", true))]
+		"ENTITY_REVEALED":
+			return "Обнаружена сущность: %s" % _entity_display(str(expression.get("entity_id", "")))
+		"TASK_COMPLETED":
+			return "Завершена задача: %s" % _entity_display(str(expression.get("task_id", "")))
+		"GATE_OPEN":
+			return "Открыт замок: %s" % _entity_display(str(expression.get("gate_id", "")))
+		"AT_LOCATION":
+			return "Игрок находится в: %s" % _location_display(str(expression.get("location_id", "")))
+		"RESOURCE_AT_LEAST":
+			return "Ресурс «%s» не меньше %s" % [str(expression.get("resource_id", "")), str(expression.get("amount", 0))]
+		"CHOICE":
+			return "Выбран вариант «%s» = %s" % [str(expression.get("choice_id", "")), str(expression.get("value", ""))]
+		"ACTION_COMPLETED":
+			return "Выполнено действие: %s" % str(expression.get("action_id", ""))
+		_:
+			return "Неизвестное условие: %s" % op
+
+func _format_effects(value: Variant) -> String:
+	if typeof(value) != TYPE_ARRAY or value.is_empty():
+		return "нет"
+	var lines: Array[String] = []
+	for effect_value: Variant in value:
+		if typeof(effect_value) != TYPE_DICTIONARY:
+			continue
+		var effect: Dictionary = effect_value
+		var op := str(effect.get("op", ""))
+		var target := str(effect.get("item_id", effect.get("gate_id", effect.get("task_id", effect.get("entity_id", effect.get("event_id", ""))))))
+		var label := ""
+		match op:
+			"REVEAL_ENTITY": label = "Раскрыть сущность"
+			"ADD_ITEM": label = "Добавить предмет"
+			"REMOVE_ITEM": label = "Изъять предмет"
+			"ADD_RESOURCE": label = "Добавить ресурс"
+			"REMOVE_RESOURCE": label = "Потратить ресурс"
+			"SET_FLAG":
+				label = "Установить флаг «%s» = %s" % [str(effect.get("flag_id", "")), str(effect.get("value", true))]
+			"COMPLETE_TASK": label = "Завершить задачу"
+			"OPEN_GATE": label = "Открыть замок"
+			"SET_CHOICE": label = "Зафиксировать выбор «%s»" % str(effect.get("choice_id", ""))
+			"SET_ENTITY_STATE": label = "Изменить состояние сущности"
+			"TRIGGER_EVENT": label = "Вызвать событие"
+			_: label = op
+		if op in ["ADD_RESOURCE", "REMOVE_RESOURCE"]:
+			lines.append("%s: %s × %s" % [label, str(effect.get("resource_id", "")), str(effect.get("amount", 0))])
+		elif not target.is_empty():
+			lines.append("%s: %s" % [label, _entity_display(target)])
+		else:
+			lines.append(label)
+	return "\n".join(PackedStringArray(lines)) if not lines.is_empty() else "нет"

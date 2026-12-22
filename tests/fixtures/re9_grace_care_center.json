@@ -1,0 +1,600 @@
+{
+  "quest": {
+    "level_id": "re9_grace_care_center",
+    "display_name": "Care Center · Grace · Resident Evil Requiem",
+    "schema_version": 1,
+    "seed": 20261222,
+    "profile_id": "survival_horror_benchmark",
+    "start_location_id": "care_center_start",
+    "goal_entity_ids": [
+      "requiem_goal"
+    ],
+    "goal_mode": "ALL",
+    "state_flags": [],
+    "entities": [
+      {
+        "id": "courtyard_door",
+        "type": "gate",
+        "name": "Дверь во двор с тремя кварцами",
+        "location_id": "central_hall",
+        "is_lead": true
+      },
+      {
+        "id": "moon_quartz",
+        "type": "item_tool",
+        "name": "Лунный кварц",
+        "location_id": "east_wing"
+      },
+      {
+        "id": "sun_quartz",
+        "type": "item_tool",
+        "name": "Солнечный кварц",
+        "location_id": "west_wing"
+      },
+      {
+        "id": "star_quartz",
+        "type": "item_tool",
+        "name": "Звёздный кварц",
+        "location_id": "attic"
+      },
+      {
+        "id": "requiem_goal",
+        "type": "objective",
+        "name": "Открыть путь во двор и покинуть Care Center",
+        "location_id": "courtyard",
+        "is_lead": true
+      }
+    ],
+    "actions": [
+      {
+        "id": "take_moon_quartz",
+        "verb": "take",
+        "name": "Получить: moon_quartz",
+        "success_message": "Получить: moon_quartz выполнено.",
+        "target_id": "moon_quartz",
+        "location_id": "east_wing",
+        "effects": [
+          {
+            "op": "ADD_ITEM",
+            "item_id": "moon_quartz"
+          }
+        ],
+        "segment_id": "care_center",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true,
+        "prerequisite": {}
+      },
+      {
+        "id": "take_sun_quartz",
+        "verb": "take",
+        "name": "Получить: sun_quartz",
+        "success_message": "Получить: sun_quartz выполнено.",
+        "target_id": "sun_quartz",
+        "location_id": "west_wing",
+        "effects": [
+          {
+            "op": "ADD_ITEM",
+            "item_id": "sun_quartz"
+          }
+        ],
+        "segment_id": "care_center",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true,
+        "prerequisite": {}
+      },
+      {
+        "id": "take_star_quartz",
+        "verb": "take",
+        "name": "Получить: star_quartz",
+        "success_message": "Получить: star_quartz выполнено.",
+        "target_id": "star_quartz",
+        "location_id": "attic",
+        "effects": [
+          {
+            "op": "ADD_ITEM",
+            "item_id": "star_quartz"
+          }
+        ],
+        "segment_id": "care_center",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true,
+        "prerequisite": {}
+      },
+      {
+        "id": "open_courtyard",
+        "verb": "act",
+        "name": "Установить три кварца и открыть двор",
+        "success_message": "Установить три кварца и открыть двор выполнено.",
+        "target_id": "courtyard_door",
+        "location_id": "central_hall",
+        "prerequisite": {
+          "op": "ALL",
+          "children": [
+            {
+              "op": "HAS_ITEM",
+              "item_id": "moon_quartz"
+            },
+            {
+              "op": "HAS_ITEM",
+              "item_id": "sun_quartz"
+            },
+            {
+              "op": "HAS_ITEM",
+              "item_id": "star_quartz"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "OPEN_GATE",
+            "gate_id": "courtyard_door"
+          }
+        ],
+        "segment_id": "care_center",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true
+      },
+      {
+        "id": "escape_care_center",
+        "verb": "act",
+        "name": "Покинуть Care Center",
+        "success_message": "Покинуть Care Center выполнено.",
+        "target_id": "requiem_goal",
+        "location_id": "courtyard",
+        "prerequisite": {
+          "op": "GATE_OPEN",
+          "gate_id": "courtyard_door"
+        },
+        "effects": [
+          {
+            "op": "COMPLETE_TASK",
+            "task_id": "requiem_goal"
+          }
+        ],
+        "segment_id": "escape",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true
+      }
+    ],
+    "locations": {
+      "care_center_start": {
+        "name": "Палата и начальный коридор",
+        "connections": [
+          {
+            "to": "central_hall",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ]
+      },
+      "central_hall": {
+        "name": "Центральный холл Care Center",
+        "reveals": [
+          "courtyard_door"
+        ],
+        "connections": [
+          {
+            "to": "care_center_start",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "east_wing",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "west_wing",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "attic",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "courtyard",
+            "segment_id": "escape",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            },
+            "gate_id": "courtyard_door"
+          }
+        ]
+      },
+      "east_wing": {
+        "name": "Восточное крыло",
+        "connections": [
+          {
+            "to": "central_hall",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "blood_lab",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ],
+        "reveals": [
+          "moon_quartz"
+        ]
+      },
+      "west_wing": {
+        "name": "Западное крыло",
+        "connections": [
+          {
+            "to": "central_hall",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "isolation_ward",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ],
+        "reveals": [
+          "sun_quartz"
+        ]
+      },
+      "blood_lab": {
+        "name": "Кровяная лаборатория",
+        "connections": [
+          {
+            "to": "east_wing",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ]
+      },
+      "isolation_ward": {
+        "name": "Изолятор",
+        "connections": [
+          {
+            "to": "west_wing",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ]
+      },
+      "attic": {
+        "name": "Чердак",
+        "connections": [
+          {
+            "to": "central_hall",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ],
+        "reveals": [
+          "star_quartz"
+        ]
+      },
+      "courtyard": {
+        "name": "Двор",
+        "connections": [
+          {
+            "to": "central_hall",
+            "segment_id": "escape",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            },
+            "gate_id": "courtyard_door"
+          }
+        ],
+        "reveals": [
+          "requiem_goal"
+        ]
+      }
+    },
+    "relations": [],
+    "beats": [
+      {
+        "id": "b01_take_moon_quartz",
+        "type": "quest",
+        "purpose": "Получить: moon_quartz",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "take_moon_quartz"
+        ]
+      },
+      {
+        "id": "b02_take_sun_quartz",
+        "type": "quest",
+        "purpose": "Получить: sun_quartz",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "take_sun_quartz"
+        ]
+      },
+      {
+        "id": "b03_take_star_quartz",
+        "type": "quest",
+        "purpose": "Получить: star_quartz",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "take_star_quartz"
+        ]
+      },
+      {
+        "id": "b04_open_courtyard",
+        "type": "quest",
+        "purpose": "Установить три кварца и открыть двор",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "open_courtyard"
+        ]
+      },
+      {
+        "id": "b10_escape_care_center",
+        "type": "quest",
+        "purpose": "Покинуть Care Center",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "escape_care_center"
+        ]
+      }
+    ],
+    "expected_length_actions": 8,
+    "tension_budget": {
+      "channels": [
+        "head",
+        "pressure"
+      ],
+      "segments": [
+        {
+          "id": "entry",
+          "budget": {
+            "head": 12.0,
+            "pressure": 10.0
+          }
+        },
+        {
+          "id": "care_center",
+          "budget": {
+            "head": 12.0,
+            "pressure": 10.0
+          }
+        },
+        {
+          "id": "escape",
+          "budget": {
+            "head": 12.0,
+            "pressure": 10.0
+          }
+        }
+      ]
+    },
+    "reserve_slots": [
+      {
+        "id": "slot_girl_care_center",
+        "type": "return_threat",
+        "from_location_id": "central_hall",
+        "to_location_id": "west_wing",
+        "segment_id": "care_center",
+        "limit": 1
+      }
+    ],
+    "metadata": {
+      "benchmark_game": "Resident Evil Requiem",
+      "summary": "Care Center за Грейс: три кварца расположены в независимых крыльях, их установка открывает двор и завершает сегмент. Преследователь моделируется отдельно в survival-слое.",
+      "sources": [
+        "https://www.videogameschronicle.com/guide/resident-evil-9-requiem-walkthrough-grace-care-center/"
+      ],
+      "scope": "Только сегмент Care Center и выход во двор. Нижний сектор вынесен в отдельный fixture.",
+      "playthrough_route": "см. demo_commands"
+    }
+  },
+  "survival": {
+    "threats": [
+      {
+        "id": "the_girl",
+        "name": "Преследовательница в Care Center",
+        "quest_refs": [
+          "courtyard_door"
+        ],
+        "pressure": 5.0
+      }
+    ],
+    "resources": [
+      {
+        "id": "re9_ammo",
+        "name": "Боеприпасы",
+        "amount": 12,
+        "quest_refs": [
+          "sun_quartz"
+        ]
+      }
+    ],
+    "healing": [
+      {
+        "id": "re9_hemostatic",
+        "name": "Средство остановки кровотечения",
+        "amount": 1,
+        "quest_refs": [
+          "moon_quartz"
+        ]
+      }
+    ],
+    "encounters": [
+      {
+        "id": "girl_care_loop",
+        "name": "Преследование в крыльях Care Center",
+        "quest_refs": [
+          "courtyard_door"
+        ]
+      }
+    ],
+    "saves": [
+      {
+        "id": "care_center_save",
+        "name": "Комната сохранения",
+        "quest_refs": [
+          "courtyard_door"
+        ]
+      }
+    ],
+    "placements": []
+  },
+  "demo_commands": [
+    "перейти central_hall",
+    "перейти east_wing",
+    "взять moon_quartz",
+    "перейти central_hall",
+    "перейти west_wing",
+    "взять sun_quartz",
+    "перейти central_hall",
+    "перейти attic",
+    "взять star_quartz",
+    "перейти central_hall",
+    "действие open_courtyard",
+    "перейти courtyard",
+    "действие escape_care_center"
+  ]
+}

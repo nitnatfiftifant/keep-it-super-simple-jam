@@ -1,0 +1,1046 @@
+{
+  "quest": {
+    "level_id": "dino_crisis_facility",
+    "display_name": "Исследовательский комплекс · Dino Crisis",
+    "schema_version": 1,
+    "seed": 20261222,
+    "profile_id": "survival_horror_benchmark",
+    "start_location_id": "facility_entry",
+    "goal_entity_ids": [
+      "dino_goal"
+    ],
+    "goal_mode": "ALL",
+    "state_flags": [
+      "backup_power",
+      "researcher_rescued"
+    ],
+    "entities": [
+      {
+        "id": "security_door",
+        "type": "gate",
+        "name": "Система безопасности комплекса",
+        "location_id": "main_hall",
+        "is_lead": true
+      },
+      {
+        "id": "ddk_h_door",
+        "type": "gate",
+        "name": "DDK-дверь H",
+        "location_id": "research_hall",
+        "is_lead": true
+      },
+      {
+        "id": "b1_gate",
+        "type": "gate",
+        "name": "Доступ на B1",
+        "location_id": "gas_room",
+        "is_lead": true
+      },
+      {
+        "id": "ground_key",
+        "type": "item_key",
+        "name": "Ключ нижнего уровня",
+        "location_id": "generator_room"
+      },
+      {
+        "id": "battery",
+        "type": "item_tool",
+        "name": "Пусковая батарея",
+        "location_id": "generator_room"
+      },
+      {
+        "id": "ddk_input_h",
+        "type": "item_tool",
+        "name": "Входной диск H",
+        "location_id": "management_office"
+      },
+      {
+        "id": "ddk_code_h",
+        "type": "item_tool",
+        "name": "Кодовый диск H",
+        "location_id": "computer_room"
+      },
+      {
+        "id": "panel_key",
+        "type": "item_key",
+        "name": "Ключ панели",
+        "location_id": "meeting_room"
+      },
+      {
+        "id": "battery_panel",
+        "type": "mechanism",
+        "name": "Панель резервного питания",
+        "location_id": "generator_room",
+        "is_lead": true
+      },
+      {
+        "id": "ddk_terminal",
+        "type": "puzzle",
+        "name": "Терминал DDK H",
+        "location_id": "research_hall",
+        "is_lead": true
+      },
+      {
+        "id": "researcher",
+        "type": "character",
+        "name": "Исследователь",
+        "location_id": "gas_room"
+      },
+      {
+        "id": "b1_key_chip",
+        "type": "item_key",
+        "name": "Чип доступа B1",
+        "location_id": "gas_room"
+      },
+      {
+        "id": "dino_goal",
+        "type": "objective",
+        "name": "Открыть доступ на B1",
+        "location_id": "b1_access",
+        "is_lead": true
+      }
+    ],
+    "actions": [
+      {
+        "id": "take_ground_key",
+        "verb": "take",
+        "name": "Получить: ground_key",
+        "success_message": "Получить: ground_key выполнено.",
+        "target_id": "ground_key",
+        "location_id": "generator_room",
+        "effects": [
+          {
+            "op": "ADD_ITEM",
+            "item_id": "ground_key"
+          }
+        ],
+        "segment_id": "entry",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true,
+        "prerequisite": {}
+      },
+      {
+        "id": "take_battery",
+        "verb": "take",
+        "name": "Получить: battery",
+        "success_message": "Получить: battery выполнено.",
+        "target_id": "battery",
+        "location_id": "generator_room",
+        "effects": [
+          {
+            "op": "ADD_ITEM",
+            "item_id": "battery"
+          }
+        ],
+        "segment_id": "facility",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true,
+        "prerequisite": {}
+      },
+      {
+        "id": "start_backup_power",
+        "verb": "use",
+        "name": "Запустить резервный генератор",
+        "success_message": "Запустить резервный генератор выполнено.",
+        "target_id": "battery_panel",
+        "location_id": "generator_room",
+        "item_id": "battery",
+        "effects": [
+          {
+            "op": "REMOVE_ITEM",
+            "item_id": "battery"
+          },
+          {
+            "op": "SET_FLAG",
+            "flag_id": "backup_power",
+            "value": true
+          }
+        ],
+        "segment_id": "b1",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true,
+        "prerequisite": {}
+      },
+      {
+        "id": "disable_security",
+        "verb": "use",
+        "name": "Отключить блокировку безопасности",
+        "success_message": "Отключить блокировку безопасности выполнено.",
+        "target_id": "security_door",
+        "location_id": "main_hall",
+        "item_id": "ground_key",
+        "prerequisite": {
+          "op": "FLAG",
+          "flag_id": "backup_power"
+        },
+        "effects": [
+          {
+            "op": "OPEN_GATE",
+            "gate_id": "security_door"
+          }
+        ],
+        "segment_id": "b1",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true,
+        "reveal_policy": "guaranteed"
+      },
+      {
+        "id": "take_ddk_input",
+        "verb": "take",
+        "name": "Получить: ddk_input_h",
+        "success_message": "Получить: ddk_input_h выполнено.",
+        "target_id": "ddk_input_h",
+        "location_id": "management_office",
+        "effects": [
+          {
+            "op": "ADD_ITEM",
+            "item_id": "ddk_input_h"
+          }
+        ],
+        "segment_id": "b1",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true,
+        "prerequisite": {}
+      },
+      {
+        "id": "take_ddk_code",
+        "verb": "take",
+        "name": "Получить: ddk_code_h",
+        "success_message": "Получить: ddk_code_h выполнено.",
+        "target_id": "ddk_code_h",
+        "location_id": "computer_room",
+        "effects": [
+          {
+            "op": "ADD_ITEM",
+            "item_id": "ddk_code_h"
+          }
+        ],
+        "segment_id": "b1",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true,
+        "prerequisite": {}
+      },
+      {
+        "id": "solve_ddk_h",
+        "verb": "solve",
+        "name": "Открыть DDK H",
+        "success_message": "Открыть DDK H выполнено.",
+        "target_id": "ddk_terminal",
+        "location_id": "research_hall",
+        "prerequisite": {
+          "op": "ALL",
+          "children": [
+            {
+              "op": "HAS_ITEM",
+              "item_id": "ddk_input_h"
+            },
+            {
+              "op": "HAS_ITEM",
+              "item_id": "ddk_code_h"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "OPEN_GATE",
+            "gate_id": "ddk_h_door"
+          }
+        ],
+        "allowed_options": [
+          "совпадающий"
+        ],
+        "segment_id": "b1",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true
+      },
+      {
+        "id": "take_panel_key",
+        "verb": "take",
+        "name": "Получить: panel_key",
+        "success_message": "Получить: panel_key выполнено.",
+        "target_id": "panel_key",
+        "location_id": "meeting_room",
+        "effects": [
+          {
+            "op": "ADD_ITEM",
+            "item_id": "panel_key"
+          }
+        ],
+        "segment_id": "b1",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true,
+        "prerequisite": {}
+      },
+      {
+        "id": "take_b1_chip",
+        "verb": "take",
+        "name": "Получить: b1_key_chip",
+        "success_message": "Получить: b1_key_chip выполнено.",
+        "target_id": "b1_key_chip",
+        "location_id": "gas_room",
+        "prerequisite": {
+          "op": "FLAG",
+          "flag_id": "researcher_rescued"
+        },
+        "effects": [
+          {
+            "op": "ADD_ITEM",
+            "item_id": "b1_key_chip"
+          }
+        ],
+        "segment_id": "b1",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true
+      },
+      {
+        "id": "rescue_researcher",
+        "verb": "solve",
+        "name": "Освободить исследователя",
+        "success_message": "Освободить исследователя выполнено.",
+        "target_id": "researcher",
+        "location_id": "gas_room",
+        "prerequisite": {
+          "op": "GATE_OPEN",
+          "gate_id": "ddk_h_door"
+        },
+        "effects": [
+          {
+            "op": "SET_FLAG",
+            "flag_id": "researcher_rescued",
+            "value": true
+          }
+        ],
+        "allowed_options": [
+          "зелёный-красный-синий"
+        ],
+        "segment_id": "b1",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true
+      },
+      {
+        "id": "open_b1",
+        "verb": "use",
+        "name": "Активировать лифт B1",
+        "success_message": "Активировать лифт B1 выполнено.",
+        "target_id": "b1_gate",
+        "location_id": "gas_room",
+        "item_id": "b1_key_chip",
+        "effects": [
+          {
+            "op": "OPEN_GATE",
+            "gate_id": "b1_gate"
+          }
+        ],
+        "segment_id": "b1",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true,
+        "prerequisite": {},
+        "reveal_policy": "guaranteed"
+      },
+      {
+        "id": "reach_b1",
+        "verb": "act",
+        "name": "Спуститься на B1",
+        "success_message": "Спуститься на B1 выполнено.",
+        "target_id": "dino_goal",
+        "location_id": "b1_access",
+        "prerequisite": {
+          "op": "GATE_OPEN",
+          "gate_id": "b1_gate"
+        },
+        "effects": [
+          {
+            "op": "COMPLETE_TASK",
+            "task_id": "dino_goal"
+          }
+        ],
+        "segment_id": "b1",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true
+      }
+    ],
+    "locations": {
+      "facility_entry": {
+        "name": "Вход в комплекс",
+        "reveals": [
+          "security_door"
+        ],
+        "connections": [
+          {
+            "to": "management_office",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "generator_room",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "main_hall",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ]
+      },
+      "management_office": {
+        "name": "Административный офис",
+        "connections": [
+          {
+            "to": "facility_entry",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "research_hall",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ],
+        "reveals": [
+          "ddk_input_h"
+        ]
+      },
+      "generator_room": {
+        "name": "Резервная генераторная",
+        "reveals": [
+          "battery_panel",
+          "ground_key",
+          "battery"
+        ],
+        "connections": [
+          {
+            "to": "facility_entry",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ]
+      },
+      "main_hall": {
+        "name": "Центральный холл",
+        "connections": [
+          {
+            "to": "facility_entry",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "research_hall",
+            "segment_id": "facility",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            },
+            "gate_id": "security_door"
+          }
+        ],
+        "reveals": [
+          "security_door"
+        ]
+      },
+      "research_hall": {
+        "name": "Исследовательский коридор",
+        "reveals": [
+          "ddk_h_door",
+          "ddk_terminal"
+        ],
+        "connections": [
+          {
+            "to": "main_hall",
+            "segment_id": "facility",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            },
+            "gate_id": "security_door"
+          },
+          {
+            "to": "meeting_room",
+            "segment_id": "facility",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            },
+            "gate_id": "ddk_h_door"
+          },
+          {
+            "to": "computer_room",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "management_office",
+            "segment_id": "facility",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ]
+      },
+      "meeting_room": {
+        "name": "Комната исследователей",
+        "connections": [
+          {
+            "to": "research_hall",
+            "segment_id": "facility",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            },
+            "gate_id": "ddk_h_door"
+          },
+          {
+            "to": "gas_room",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ],
+        "reveals": [
+          "panel_key"
+        ]
+      },
+      "computer_room": {
+        "name": "Компьютерная",
+        "connections": [
+          {
+            "to": "research_hall",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ],
+        "reveals": [
+          "ddk_code_h"
+        ]
+      },
+      "gas_room": {
+        "name": "Газовая лаборатория",
+        "reveals": [
+          "b1_gate",
+          "researcher",
+          "b1_key_chip"
+        ],
+        "connections": [
+          {
+            "to": "meeting_room",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "b1_access",
+            "segment_id": "b1",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            },
+            "gate_id": "b1_gate"
+          }
+        ]
+      },
+      "b1_access": {
+        "name": "Лифт на уровень B1",
+        "connections": [
+          {
+            "to": "gas_room",
+            "segment_id": "b1",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            },
+            "gate_id": "b1_gate"
+          }
+        ],
+        "reveals": [
+          "dino_goal"
+        ]
+      }
+    },
+    "relations": [
+      {
+        "id": "rel_ground_key_security_door",
+        "type": "unlocks",
+        "source": "ground_key",
+        "target": "security_door"
+      },
+      {
+        "id": "rel_b1_key_chip_b1_gate",
+        "type": "unlocks",
+        "source": "b1_key_chip",
+        "target": "b1_gate"
+      }
+    ],
+    "beats": [
+      {
+        "id": "b01_take_ground_key",
+        "type": "quest",
+        "purpose": "Получить: ground_key",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "take_ground_key"
+        ]
+      },
+      {
+        "id": "b02_take_battery",
+        "type": "quest",
+        "purpose": "Получить: battery",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "take_battery"
+        ]
+      },
+      {
+        "id": "b03_start_backup_power",
+        "type": "quest",
+        "purpose": "Запустить резервный генератор",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "start_backup_power"
+        ]
+      },
+      {
+        "id": "b04_disable_security",
+        "type": "quest",
+        "purpose": "Отключить блокировку безопасности",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "disable_security"
+        ]
+      },
+      {
+        "id": "b05_take_ddk_input",
+        "type": "quest",
+        "purpose": "Получить: ddk_input_h",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "take_ddk_input"
+        ]
+      },
+      {
+        "id": "b06_take_ddk_code",
+        "type": "quest",
+        "purpose": "Получить: ddk_code_h",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "take_ddk_code"
+        ]
+      },
+      {
+        "id": "b07_solve_ddk_h",
+        "type": "quest",
+        "purpose": "Открыть DDK H",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "solve_ddk_h"
+        ]
+      },
+      {
+        "id": "b08_take_panel_key",
+        "type": "quest",
+        "purpose": "Получить: panel_key",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "take_panel_key"
+        ]
+      },
+      {
+        "id": "b09_take_b1_chip",
+        "type": "quest",
+        "purpose": "Получить: b1_key_chip",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "take_b1_chip"
+        ]
+      },
+      {
+        "id": "b10_rescue_researcher",
+        "type": "quest",
+        "purpose": "Освободить исследователя",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "rescue_researcher"
+        ]
+      },
+      {
+        "id": "b11_open_b1",
+        "type": "quest",
+        "purpose": "Активировать лифт B1",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "open_b1"
+        ]
+      },
+      {
+        "id": "b12_reach_b1",
+        "type": "quest",
+        "purpose": "Спуститься на B1",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "reach_b1"
+        ]
+      },
+      {
+        "id": "beat_take_panel_key",
+        "type": "acquisition",
+        "purpose": "Необязательный ключ панели",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "take_panel_key"
+        ]
+      }
+    ],
+    "expected_length_actions": 16,
+    "tension_budget": {
+      "channels": [
+        "head",
+        "pressure"
+      ],
+      "segments": [
+        {
+          "id": "entry",
+          "budget": {
+            "head": 12.0,
+            "pressure": 10.0
+          }
+        },
+        {
+          "id": "facility",
+          "budget": {
+            "head": 12.0,
+            "pressure": 10.0
+          }
+        },
+        {
+          "id": "b1",
+          "budget": {
+            "head": 12.0,
+            "pressure": 10.0
+          }
+        }
+      ]
+    },
+    "reserve_slots": [
+      {
+        "id": "slot_dino_raptor",
+        "type": "transition_encounter",
+        "from_location_id": "research_hall",
+        "to_location_id": "meeting_room",
+        "segment_id": "facility",
+        "limit": 1
+      }
+    ],
+    "metadata": {
+      "benchmark_game": "Dino Crisis",
+      "summary": "Многоступенчатый доступ: питание комплекса, несколько независимых кодовых носителей DDK, спасение исследователя и ключевой чип для B1.",
+      "sources": [
+        "https://www.youtube.com/watch?v=dU1oOQmzhOY",
+        "https://gamefaqs.gamespot.com/ps/197128-dino-crisis/faqs/76598/walkthrough"
+      ],
+      "scope": "Структурная реконструкция выбранного участка; не полная копия игры.",
+      "playthrough_route": "см. demo_commands"
+    }
+  },
+  "survival": {
+    "threats": [
+      {
+        "id": "raptor_facility",
+        "name": "Раптор в исследовательском крыле",
+        "quest_refs": [
+          "ddk_h_door"
+        ],
+        "pressure": 3.5
+      }
+    ],
+    "resources": [
+      {
+        "id": "tranq_darts",
+        "name": "Транквилизаторы",
+        "amount": 4,
+        "quest_refs": [
+          "ddk_terminal"
+        ]
+      }
+    ],
+    "healing": [
+      {
+        "id": "med_pak",
+        "name": "Аптечка",
+        "amount": 2,
+        "quest_refs": [
+          "battery_panel"
+        ]
+      }
+    ],
+    "encounters": [
+      {
+        "id": "gas_room_raptor",
+        "name": "Столкновение в газовой лаборатории",
+        "quest_refs": [
+          "b1_gate"
+        ]
+      }
+    ],
+    "saves": [
+      {
+        "id": "facility_save",
+        "name": "Точка сохранения комплекса",
+        "quest_refs": [
+          "ddk_input_h"
+        ]
+      }
+    ],
+    "placements": []
+  },
+  "demo_commands": [
+    "перейти generator_room",
+    "взять ground_key",
+    "взять battery",
+    "действие start_backup_power",
+    "перейти facility_entry",
+    "перейти main_hall",
+    "использовать ground_key на security_door",
+    "перейти research_hall",
+    "перейти management_office",
+    "взять ddk_input_h",
+    "перейти research_hall",
+    "перейти computer_room",
+    "взять ddk_code_h",
+    "перейти research_hall",
+    "решить ddk_terminal совпадающий",
+    "перейти meeting_room",
+    "взять panel_key",
+    "перейти gas_room",
+    "решить researcher зелёный-красный-синий",
+    "взять b1_key_chip",
+    "действие open_b1",
+    "перейти b1_access",
+    "действие reach_b1"
+  ]
+}

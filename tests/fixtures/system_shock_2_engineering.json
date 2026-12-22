@@ -1,0 +1,983 @@
+{
+  "quest": {
+    "level_id": "system_shock_2_engineering",
+    "display_name": "Engineering Deck · System Shock 2",
+    "schema_version": 1,
+    "seed": 20261222,
+    "profile_id": "benchmark",
+    "start_location_id": "sector_a_entry",
+    "goal_entity_ids": [
+      "elevator_goal"
+    ],
+    "goal_mode": "ALL",
+    "state_flags": [
+      "board_installed",
+      "elevator_online",
+      "port_reset",
+      "radiation_cleared",
+      "starboard_reset"
+    ],
+    "entities": [
+      {
+        "id": "chemical_storage_gate",
+        "type": "gate",
+        "name": "Дверь химического хранилища",
+        "location_id": "sector_a_corridor"
+      },
+      {
+        "id": "sector_b_gate",
+        "type": "gate",
+        "name": "Шлюз в сектор B",
+        "location_id": "sector_a_corridor"
+      },
+      {
+        "id": "core_gate",
+        "type": "gate",
+        "name": "Доступ в ядро",
+        "location_id": "sector_a_corridor"
+      },
+      {
+        "id": "chemical_keypad",
+        "type": "puzzle",
+        "name": "Кодовая панель химического хранилища",
+        "location_id": "sector_a_corridor"
+      },
+      {
+        "id": "override_board",
+        "type": "item_tool",
+        "name": "Плата обхода",
+        "location_id": "chemical_storage"
+      },
+      {
+        "id": "security_access_card",
+        "type": "item_key",
+        "name": "Карта доступа безопасности",
+        "location_id": "security_station"
+      },
+      {
+        "id": "override_console",
+        "type": "mechanism",
+        "name": "Компьютер Command Control",
+        "location_id": "sector_b_command"
+      },
+      {
+        "id": "fluidics_console",
+        "type": "mechanism",
+        "name": "Пульт промывки радиации",
+        "location_id": "engineering_control"
+      },
+      {
+        "id": "port_nacelle",
+        "type": "mechanism",
+        "name": "Левая гондола",
+        "location_id": "nacelle_port"
+      },
+      {
+        "id": "starboard_nacelle",
+        "type": "mechanism",
+        "name": "Правая гондола",
+        "location_id": "nacelle_starboard"
+      },
+      {
+        "id": "core_control_panel",
+        "type": "mechanism",
+        "name": "Пульт ядра",
+        "location_id": "core_control"
+      },
+      {
+        "id": "elevator_goal",
+        "type": "objective",
+        "name": "Лифт между палубами запущен",
+        "location_id": "core_control"
+      }
+    ],
+    "actions": [
+      {
+        "id": "solve_chemical_code",
+        "verb": "solve",
+        "name": "Ввести код химического хранилища",
+        "success_message": "Ввести код химического хранилища выполнено.",
+        "prerequisite": {},
+        "effects": [
+          {
+            "op": "OPEN_GATE",
+            "gate_id": "chemical_storage_gate"
+          }
+        ],
+        "segment_id": "sector_a",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        },
+        "target_id": "chemical_keypad",
+        "location_id": "sector_a_corridor",
+        "allowed_options": [
+          "34760"
+        ]
+      },
+      {
+        "id": "take_override_board",
+        "verb": "take",
+        "name": "Получить: override_board",
+        "success_message": "Получить: override_board выполнено.",
+        "prerequisite": {},
+        "effects": [
+          {
+            "op": "ADD_ITEM",
+            "item_id": "override_board"
+          }
+        ],
+        "segment_id": "sector_a",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        },
+        "target_id": "override_board",
+        "location_id": "chemical_storage"
+      },
+      {
+        "id": "take_security_card",
+        "verb": "take",
+        "name": "Получить: security_access_card",
+        "success_message": "Получить: security_access_card выполнено.",
+        "prerequisite": {},
+        "effects": [
+          {
+            "op": "ADD_ITEM",
+            "item_id": "security_access_card"
+          }
+        ],
+        "segment_id": "sector_a",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        },
+        "target_id": "security_access_card",
+        "location_id": "security_station"
+      },
+      {
+        "id": "open_sector_b",
+        "verb": "use",
+        "name": "Открыть шлюз в сектор B",
+        "success_message": "Открыть шлюз в сектор B выполнено.",
+        "prerequisite": {},
+        "effects": [
+          {
+            "op": "OPEN_GATE",
+            "gate_id": "sector_b_gate"
+          }
+        ],
+        "segment_id": "sector_b",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        },
+        "target_id": "sector_b_gate",
+        "location_id": "sector_a_corridor",
+        "item_id": "security_access_card",
+        "reveal_policy": "guaranteed"
+      },
+      {
+        "id": "install_override_board",
+        "verb": "use",
+        "name": "Установить плату обхода",
+        "success_message": "Установить плату обхода выполнено.",
+        "prerequisite": {},
+        "effects": [
+          {
+            "op": "SET_FLAG",
+            "flag_id": "board_installed",
+            "value": true
+          }
+        ],
+        "segment_id": "sector_b",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        },
+        "target_id": "override_console",
+        "location_id": "sector_b_command",
+        "item_id": "override_board"
+      },
+      {
+        "id": "flush_radiation",
+        "verb": "act",
+        "name": "Промыть радиационную утечку",
+        "success_message": "Промыть радиационную утечку выполнено.",
+        "prerequisite": {},
+        "effects": [
+          {
+            "op": "SET_FLAG",
+            "flag_id": "radiation_cleared",
+            "value": true
+          }
+        ],
+        "segment_id": "sector_a",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        },
+        "target_id": "fluidics_console",
+        "location_id": "engineering_control"
+      },
+      {
+        "id": "open_core_access",
+        "verb": "act",
+        "name": "Открыть доступ к ядру",
+        "success_message": "Открыть доступ к ядру выполнено.",
+        "prerequisite": {
+          "op": "FLAG",
+          "flag_id": "radiation_cleared"
+        },
+        "effects": [
+          {
+            "op": "OPEN_GATE",
+            "gate_id": "core_gate"
+          }
+        ],
+        "segment_id": "core",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        },
+        "target_id": "core_gate",
+        "location_id": "engineering_control"
+      },
+      {
+        "id": "reset_port",
+        "verb": "act",
+        "name": "Перезапустить левую гондолу",
+        "success_message": "Перезапустить левую гондолу выполнено.",
+        "prerequisite": {
+          "op": "FLAG",
+          "flag_id": "radiation_cleared"
+        },
+        "effects": [
+          {
+            "op": "SET_FLAG",
+            "flag_id": "port_reset",
+            "value": true
+          }
+        ],
+        "segment_id": "core",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        },
+        "target_id": "port_nacelle",
+        "location_id": "nacelle_port"
+      },
+      {
+        "id": "reset_starboard",
+        "verb": "act",
+        "name": "Перезапустить правую гондолу",
+        "success_message": "Перезапустить правую гондолу выполнено.",
+        "prerequisite": {
+          "op": "FLAG",
+          "flag_id": "radiation_cleared"
+        },
+        "effects": [
+          {
+            "op": "SET_FLAG",
+            "flag_id": "starboard_reset",
+            "value": true
+          }
+        ],
+        "segment_id": "core",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        },
+        "target_id": "starboard_nacelle",
+        "location_id": "nacelle_starboard"
+      },
+      {
+        "id": "activate_core",
+        "verb": "act",
+        "name": "Активировать управление ядром",
+        "success_message": "Активировать управление ядром выполнено.",
+        "prerequisite": {
+          "op": "ALL",
+          "children": [
+            {
+              "op": "FLAG",
+              "flag_id": "board_installed"
+            },
+            {
+              "op": "FLAG",
+              "flag_id": "radiation_cleared"
+            },
+            {
+              "op": "FLAG",
+              "flag_id": "port_reset"
+            },
+            {
+              "op": "FLAG",
+              "flag_id": "starboard_reset"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "SET_FLAG",
+            "flag_id": "elevator_online",
+            "value": true
+          }
+        ],
+        "segment_id": "core",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        },
+        "target_id": "core_control_panel",
+        "location_id": "core_control"
+      },
+      {
+        "id": "complete_elevator",
+        "verb": "act",
+        "name": "Завершить запуск лифта",
+        "success_message": "Завершить запуск лифта выполнено.",
+        "prerequisite": {
+          "op": "FLAG",
+          "flag_id": "elevator_online"
+        },
+        "effects": [
+          {
+            "op": "COMPLETE_TASK",
+            "task_id": "elevator_goal"
+          }
+        ],
+        "segment_id": "core",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.8,
+            "pressure": 0.4
+          }
+        },
+        "target_id": "elevator_goal",
+        "location_id": "core_control"
+      }
+    ],
+    "locations": {
+      "sector_a_entry": {
+        "name": "Вход в сектор A",
+        "connections": [
+          {
+            "to": "sector_a_corridor",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          }
+        ]
+      },
+      "sector_a_corridor": {
+        "name": "Коридоры сектора A",
+        "reveals": [
+          "chemical_storage_gate",
+          "sector_b_gate",
+          "core_gate",
+          "chemical_keypad"
+        ],
+        "connections": [
+          {
+            "to": "sector_a_entry",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          },
+          {
+            "to": "chemical_storage",
+            "segment_id": "sector_a",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            },
+            "gate_id": "chemical_storage_gate"
+          },
+          {
+            "to": "security_station",
+            "segment_id": "sector_a",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          },
+          {
+            "to": "engineering_control",
+            "segment_id": "sector_a",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          },
+          {
+            "to": "sector_b_command",
+            "segment_id": "sector_b",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            },
+            "gate_id": "sector_b_gate"
+          },
+          {
+            "to": "core_access",
+            "segment_id": "core",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            },
+            "gate_id": "core_gate"
+          }
+        ]
+      },
+      "chemical_storage": {
+        "name": "Химическое хранилище",
+        "connections": [
+          {
+            "to": "sector_a_corridor",
+            "segment_id": "sector_a",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            },
+            "gate_id": "chemical_storage_gate"
+          }
+        ],
+        "reveals": [
+          "override_board"
+        ]
+      },
+      "security_station": {
+        "name": "Пост охраны",
+        "connections": [
+          {
+            "to": "sector_a_corridor",
+            "segment_id": "sector_a",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          }
+        ],
+        "reveals": [
+          "security_access_card"
+        ]
+      },
+      "engineering_control": {
+        "name": "Инженерный контроль",
+        "connections": [
+          {
+            "to": "sector_a_corridor",
+            "segment_id": "sector_a",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          }
+        ],
+        "reveals": [
+          "fluidics_console"
+        ]
+      },
+      "sector_b_command": {
+        "name": "Command Control · сектор B",
+        "connections": [
+          {
+            "to": "sector_a_corridor",
+            "segment_id": "sector_b",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            },
+            "gate_id": "sector_b_gate"
+          }
+        ],
+        "reveals": [
+          "override_console"
+        ]
+      },
+      "core_access": {
+        "name": "Доступ к ядру",
+        "connections": [
+          {
+            "to": "sector_a_corridor",
+            "segment_id": "core",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            },
+            "gate_id": "core_gate"
+          },
+          {
+            "to": "nacelle_port",
+            "segment_id": "core",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          },
+          {
+            "to": "nacelle_starboard",
+            "segment_id": "core",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          },
+          {
+            "to": "core_control",
+            "segment_id": "core",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          }
+        ]
+      },
+      "nacelle_port": {
+        "name": "Левая гондола",
+        "connections": [
+          {
+            "to": "core_access",
+            "segment_id": "core",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          }
+        ],
+        "reveals": [
+          "port_nacelle"
+        ]
+      },
+      "nacelle_starboard": {
+        "name": "Правая гондола",
+        "connections": [
+          {
+            "to": "core_access",
+            "segment_id": "core",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          }
+        ],
+        "reveals": [
+          "starboard_nacelle"
+        ]
+      },
+      "core_control": {
+        "name": "Управление ядром",
+        "connections": [
+          {
+            "to": "core_access",
+            "segment_id": "core",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.6,
+                "pressure": 0.3
+              }
+            }
+          }
+        ],
+        "reveals": [
+          "core_control_panel",
+          "elevator_goal"
+        ]
+      }
+    },
+    "relations": [
+      {
+        "id": "rel_security_access_card_sector_b_gate",
+        "type": "unlocks",
+        "source": "security_access_card",
+        "target": "sector_b_gate"
+      }
+    ],
+    "beats": [
+      {
+        "id": "beat_solve_chemical_code",
+        "type": "quest",
+        "purpose": "Ввести код химического хранилища",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "solve_chemical_code"
+        ]
+      },
+      {
+        "id": "beat_take_override_board",
+        "type": "quest",
+        "purpose": "Получить: override_board",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "take_override_board"
+        ]
+      },
+      {
+        "id": "beat_take_security_card",
+        "type": "quest",
+        "purpose": "Получить: security_access_card",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "take_security_card"
+        ]
+      },
+      {
+        "id": "beat_open_sector_b",
+        "type": "quest",
+        "purpose": "Открыть шлюз в сектор B",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "open_sector_b"
+        ]
+      },
+      {
+        "id": "beat_install_override_board",
+        "type": "quest",
+        "purpose": "Установить плату обхода",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "install_override_board"
+        ]
+      },
+      {
+        "id": "beat_flush_radiation",
+        "type": "quest",
+        "purpose": "Промыть радиационную утечку",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "flush_radiation"
+        ]
+      },
+      {
+        "id": "beat_open_core_access",
+        "type": "quest",
+        "purpose": "Открыть доступ к ядру",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "open_core_access"
+        ]
+      },
+      {
+        "id": "beat_reset_port",
+        "type": "quest",
+        "purpose": "Перезапустить левую гондолу",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "reset_port"
+        ]
+      },
+      {
+        "id": "beat_reset_starboard",
+        "type": "quest",
+        "purpose": "Перезапустить правую гондолу",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "reset_starboard"
+        ]
+      },
+      {
+        "id": "beat_activate_core",
+        "type": "quest",
+        "purpose": "Активировать управление ядром",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "activate_core"
+        ]
+      },
+      {
+        "id": "beat_complete_elevator",
+        "type": "quest",
+        "purpose": "Завершить запуск лифта",
+        "intensity": {
+          "head": 0.8,
+          "pressure": 0.4
+        },
+        "action_ids": [
+          "complete_elevator"
+        ]
+      }
+    ],
+    "expected_length_actions": 16,
+    "tension_budget": {
+      "channels": [
+        "head",
+        "pressure"
+      ],
+      "segments": [
+        {
+          "id": "entry",
+          "budget": {
+            "head": 12.0,
+            "pressure": 10.0
+          }
+        },
+        {
+          "id": "sector_a",
+          "budget": {
+            "head": 12.0,
+            "pressure": 10.0
+          }
+        },
+        {
+          "id": "sector_b",
+          "budget": {
+            "head": 12.0,
+            "pressure": 10.0
+          }
+        },
+        {
+          "id": "core",
+          "budget": {
+            "head": 12.0,
+            "pressure": 10.0
+          }
+        }
+      ]
+    },
+    "reserve_slots": [
+      {
+        "id": "slot_hybrid_core",
+        "type": "transition_encounter",
+        "from_location_id": "core_access",
+        "to_location_id": "nacelle_port",
+        "segment_id": "core",
+        "limit": 1
+      }
+    ],
+    "metadata": {
+      "benchmark_game": "System Shock 2",
+      "summary": "Восстановление лифта через две секции: плата обхода, секторный пропуск, устранение радиационной утечки, две гондолы и запуск ядра.",
+      "sources": [
+        "https://www.sshock2.com/ss2walk/",
+        "https://www.gamebanshee.com/systemshock2/walkthrough/medsciscience.php"
+      ],
+      "scope": "Структурная реконструкция выбранного сегмента, не полная копия игры."
+    }
+  },
+  "survival": {
+    "threats": [
+      {
+        "id": "hybrid_engineering",
+        "name": "Гибриды в инженерных коридорах",
+        "quest_refs": [
+          "core_gate"
+        ],
+        "pressure": 3.0
+      }
+    ],
+    "resources": [
+      {
+        "id": "ammo_ss2",
+        "name": "Боеприпасы",
+        "amount": 18,
+        "quest_refs": [
+          "security_access_card"
+        ]
+      }
+    ],
+    "healing": [
+      {
+        "id": "healing_gland",
+        "name": "Исследуемый лечебный орган",
+        "amount": 1,
+        "quest_refs": [
+          "fluidics_console"
+        ]
+      }
+    ],
+    "encounters": [
+      {
+        "id": "turret_crossfire",
+        "name": "Турели у перехода в сектор B",
+        "quest_refs": [
+          "sector_b_gate"
+        ]
+      }
+    ],
+    "saves": [
+      {
+        "id": "security_save",
+        "name": "Пост охраны",
+        "quest_refs": [
+          "security_access_card"
+        ]
+      }
+    ],
+    "placements": []
+  },
+  "demo_commands": [
+    "перейти sector_a_corridor",
+    "решить chemical_keypad 34760",
+    "перейти chemical_storage",
+    "взять override_board",
+    "перейти sector_a_corridor",
+    "перейти security_station",
+    "взять security_access_card",
+    "перейти sector_a_corridor",
+    "использовать security_access_card на sector_b_gate",
+    "перейти sector_b_command",
+    "использовать override_board на override_console",
+    "перейти sector_a_corridor",
+    "перейти engineering_control",
+    "действие flush_radiation",
+    "действие open_core_access",
+    "перейти sector_a_corridor",
+    "перейти core_access",
+    "перейти nacelle_port",
+    "действие reset_port",
+    "перейти core_access",
+    "перейти nacelle_starboard",
+    "действие reset_starboard",
+    "перейти core_access",
+    "перейти core_control",
+    "действие activate_core",
+    "действие complete_elevator"
+  ]
+}

@@ -1,39 +1,49 @@
-# Эталонные сценарии survival-horror
+# Каталог эталонных сценариев
 
-Цель набора — проверить, насколько абстрактная модель описывает реальные структуры уровней, а не воспроизводить целые игры. Для каждого эталона фиксируем только структуру: локации, переходы, ключевые предметы, замки, головоломки, раскрытие информации, возвраты, необратимые события и точки изменения состояния мира. Тексты, диалоги, изображения и ресурсы оригинальных игр не копируются.
+Это набор структурных реконструкций выбранных сегментов immersive sim, sci-fi horror, survival-horror и RPG. Прохождения используются как источники наблюдаемой последовательности, зависимостей и альтернативных путей. Мы не копируем тексты, диалоги, изображения, ресурсы или геометрию оригинальных игр.
 
-## Кандидаты
+## Реализованные fixtures
 
-| Игра / участок | Что проверяем в модели | Основные структурные особенности | Источники прохождений |
+### Первоначальный набор: immersive sim, sci-fi horror и RPG
+
+| Fixture | Сегмент | Что проверяет | Источники |
 |---|---|---|---|
-| Resident Evil (2002 Remake), особняк | Длительные цепочки ключей, предметы с несколькими применениями, возвраты в хаб, изменение угрозы в посещённых комнатах | Особняк как центральный хаб; крипта и четыре маски; музыкальная загадка и золотая эмблема; смена набора врагов после возвращения | [Adventure Gamers: walkthrough](https://adventuregamers.com/walkthroughs/resident-evil-hd-remaster), [интерактивная карта](https://uncaughttypeerror.github.io/RE-Remake-Interactive-Map/) |
-| Resident Evil 2 Remake, полицейский участок | Нелинейный поиск нескольких предметов-целей, возврат к ранее замеченным препятствиям, пространственные зависимости | Блокнот раскрывает коды; три медальона; ключи открывают несколько ветвей; отдельные предметы позволяют открыть ранее недоступные маршруты | [PowerPyx: full walkthrough](https://www.powerpyx.com/resident-evil-2-remake-full-walkthrough/), [Gameranx: Police Station](https://gameranx.com/features/id/169236/article/resident-evil-2-remake-leon-a-scenario-walkthrough-police-station-1-4/) |
-| Resident Evil 3: Nemesis, город → часовая башня → госпиталь → парк → фабрика | Переходы между крупными зонами, возвратные маршруты, выборы с последствиями, предметы для восстановления инфраструктуры | Городские зоны посещаются повторно; решения могут менять награды/сцены; часовая башня содержит цепочку музыкальной шкатулки и шестерён; госпиталь и фабрика имеют отдельные локальные головоломки | [Dfactor: in-depth walkthrough](https://www.youtube.com/watch?v=TdNDtPUM8Yk), [GameFAQs: spoiler-free walkthrough](https://gamefaqs.gamespot.com/ps/198459-resident-evil-3-nemesis/faqs/9313) |
-| Dino Crisis, исследовательский комплекс | Многоступенчатые ключевые цепочки, несколько параллельных DDK-замков, повторное использование предметов, выборы и несколько концовок | Ключи панелей, DDK input/code discs, plug-система, батареи и питание, лифты/краны, развилки решений | [Dfactor: in-depth walkthrough](https://www.youtube.com/watch?v=dU1oOQmzhOY), [Rick route](https://www.youtube.com/watch?v=S_wkS3t2rJc) |
-| Parasite Eve, Day 1 и последующие дни | Переходы между отдельными городскими областями, цели с информационными и сюжетными prerequisites, ресурсные ограничения | Carnegie Hall → полицейский участок → музей / Central Park; ключи и предметы открывают отдельные участки; сюжетные события переводят игрока между областями | [GameFAQs: Day 1 walkthrough](https://gamefaqs.gamespot.com/ps/198265-parasite-eve/faqs/80267/day-1-resonance), [полное прохождение](https://ps.vgf.com/faqs/eve/index.htm) |
-| Parasite Eve II, Akropolis → Dryfield → Shelter | Возвратные маршруты, события-триггеры, повторное появление угроз, состояния NPC и локаций | Отдельные сюжетные блоки; события и разговоры меняют доступность следующих этапов; в Dryfield важны последовательность встреч, получение ключей и подготовка к Shelter | [RPGClassics: walkthrough](https://shrines.rpgclassics.com/psx/pe2/walkthrough.shtml), [Dfactor: walkthrough](https://www.youtube.com/watch?v=LDU_0Bobn1s) |
-| Resident Evil Requiem, Care Center (Grace) | Нелинейные задачи внутри одной крупной области, несколько равноправных целей, преследование как отдельный survival-слой | Три Quartz для открытия Courtyard; несколько зон комплекса; три распределительных узла питания можно активировать в разном порядке; угроза преследования меняет давление на игрока | [VGC: Care Center walkthrough](https://www.videogameschronicle.com/guide/resident-evil-9-requiem-walkthrough-grace-care-center/), [PowerPyx: Basement](https://www.powerpyx.com/resident-evil-requiem-basement-100-walkthrough/) |
+| `system_shock_2_engineering.json` | Engineering Deck, System Shock 2 | Пересечение секторов; плата обхода, ключ-карта, устранение радиации, две гондолы и зависимость запуска лифта от всех этапов | [SShock2 walkthrough](https://www.sshock2.com/ss2walk/), [GameBanshee](https://www.gamebanshee.com/systemshock2/walkthrough/medsciscience.php) |
+| `prey_break_out.json` | Break Out, Prey (2017) | Два выхода из квартиры-симуляции; альтернативный вход в следующую область через ключ-карту или вентиляционную шахту | [GamePressure walkthrough](https://www.gamepressure.com/prey/break-out/z59be5) |
+| `alien_isolation_san_cristobal.json` | San Cristobal Medical Facility, Alien: Isolation | Восстановление охлаждения, Rewire, карта Морли, лекарство, эвакуация; системные действия повышают давление угрозы | [GamePressure walkthrough](https://www.gamepressure.com/alien/investigate-san-cristobal-medical-facility/zc6a1d), [GameFAQs walkthrough](https://gamefaqs.gamespot.com/pc/751155-alien-isolation/faqs/70566) |
+| `silent_hill_3_church_tarot.json` | Church, Silent Hill 3 | Пять предметов, расположенных по разным областям; скрытый проход; возврат за Brass Key; знание из скетчбука; решение карточной загадки | [Church walkthrough](https://www.silenthillmemories.net/sh3/walkthrough_14_church_en.htm), [Tarot puzzle guide](https://www.silenthillmemories.net/sh3/puzzle_tarot_card_door_en.htm), [GameFAQs puzzle guide](https://gamefaqs.gamespot.com/ps2/561292-silent-hill-3/faqs/78065) |
+| `skyrim_forsworn_conspiracy.json` | The Forsworn Conspiracy, Skyrim | Четыре независимые зацепки; несколько способов получить информацию; необязательные доказательства; последствия сопротивления или сдачи страже | [GameBanshee walkthrough](https://www.gamebanshee.com/skyrim/walkthrough/theforswornconspiracy.php) |
 
-## Приоритет реализации
 
-1. **Resident Evil 2 Remake — RPD.** Первый полноценный пространственный эталон: понятная карта, несколько ключевых ветвей, медальоны, блокировки и возвраты.
-2. **Resident Evil (2002) — особняк.** Проверка долгого цикла исследования, предметов с повторным использованием, нескольких ключей и изменяющегося состояния комнат.
-3. **Dino Crisis — Facility 1F/2F → B1.** Проверка сложной многослойной цепочки доступа, повторного использования ключевых компонентов и нескольких независимых замков.
-4. **Resident Evil 3 — Clock Tower / Hospital.** Проверка выбора с последствиями и цепочки инфраструктурных/пространственных головоломок.
-5. **Parasite Eve II — Akropolis / Dryfield.** Проверка сюжетных триггеров, состояний NPC, репопуляции угроз и переходов между крупными областями.
-6. **Parasite Eve — Carnegie Hall / NYPD / Central Park.** Проверка переходов между отдельными областями и квестовых зависимостей без единой непрерывной карты.
-7. **Resident Evil Requiem — Care Center (Grace).** Более современная структура с параллельными целями и независимым survival-давлением.
+### Survival-horror
 
-## Правила извлечения структуры из прохождения
+| Fixture | Сегмент | Что проверяет | Источники |
+|---|---|---|---|
+| `re1_remake_mansion.json` | Особняк Resident Evil / REmake | Один ключ открывает несколько независимо раскрытых дверей; возвраты через центральный холл; музыкальная загадка; предметная цепочка к склепу | [Adventure Gamers walkthrough](https://adventuregamers.com/walkthroughs/resident-evil-hd-remaster), [Armor Key](https://www.evilresource.com/resident-evil-remake/items/armor-key), [Shield Key](https://www.evilresource.com/resident-evil-remake/items/shield-key) |
+| `re2r_rpd.json` | RPD из Resident Evil 2 Remake | Нелинейный полицейский участок; ключ пики; три независимых медальона; общий шлюз к подземному комплексу | [PowerPyx walkthrough](https://www.powerpyx.com/resident-evil-2-remake-full-walkthrough/), [Gameranx key locations](https://gameranx.com/features/id/168954/article/resident-evil-2-remake-all-key-items-locations-rpd-unlocking-guide/) |
+| `re3_nemesis_clock_hospital.json` | Часовая башня и госпиталь Resident Evil 3: Nemesis | Заводной/безелевый ключи; музыкальная шкатулка; серебряная и золотая шестерни; переход к госпиталю; диктофон, лифт, ключ палаты и вакцина | [GameFAQs walkthrough](https://gamefaqs.gamespot.com/ps/198459-resident-evil-3-nemesis/faqs/9313), [GameFAQs full walkthrough](https://gamefaqs.gamespot.com/ps/198459-resident-evil-3-nemesis/faqs/24033), [Dfactor in-depth walkthrough](https://www.youtube.com/watch?v=TdNDtPUM8Yk) |
+| `dino_crisis_facility.json` | Исследовательский комплекс Dino Crisis | Резервное питание; несколько DDK-носителей; доступ через чип; необязательные предметы; отдельный survival-слой | [Dfactor in-depth walkthrough](https://www.youtube.com/watch?v=dU1oOQmzhOY), [GameFAQs walkthrough](https://gamefaqs.gamespot.com/ps/197128-dino-crisis/faqs/76598/walkthrough) |
+| `parasite_eve_day1.json` | Carnegie Hall, Parasite Eve | Переход от публичной зоны к сцене, закулисью, подвалу и канализации; ключевая дверь; предметы и медицинские ресурсы | [GameFAQs Day 1](https://gamefaqs.gamespot.com/ps/198265-parasite-eve/faqs/80267/day-1-resonance), [RPGClassics Day One](https://shrines.rpgclassics.com/psx/pe/day1.shtml) |
+| `parasite_eve_2_route.json` | Akropolis → Dryfield → Shelter, Parasite Eve II | Разделённые крупные области; ключевые переходы; сюжетные триггеры; повторное появление угроз; возвратные маршруты | [RPGClassics walkthrough](https://shrines.rpgclassics.com/psx/pe2/walkthrough.shtml) |
+| `re9_grace_care_center.json` | Care Center, Grace, Resident Evil Requiem | Три параллельные цели-кварца; открытие двора; преследователь как survival-давление | [VGC Care Center guide](https://www.videogameschronicle.com/guide/resident-evil-9-requiem-walkthrough-grace-care-center/) |
+| `re9_grace_basement.json` | Basement, Grace, Resident Evil Requiem | Три распределителя питания в отдельных помещениях; рукоять; выход через люк под давлением преследовательницы | [VGC Basement/Courtyard guide](https://www.videogameschronicle.com/guide/resident-evil-9-requiem-walkthrough-grace-basement-courtyard-guide/) |
 
-- Один эталон ограничивается конкретным сегментом или крупной областью, а не всей игрой.
-- Прохождение используется как источник наблюдаемой последовательности действий, но не как единственный допустимый маршрут.
-- Отдельно записываются обязательные действия, альтернативные пути, необязательные предметы, события возврата и точки невозврата.
-- Скрытая информация моделируется отдельно от состояния мира: игрок может не знать о существующей двери, ключе или цели.
-- Survival-события (враги, боеприпасы, лечение, сейвы, давление преследования) не должны становиться prerequisites или effects квестовых действий. Они ссылаются на квестовые ID, но остаются отдельным слоем.
-- Для каждого эталона готовятся позитивные маршруты, намеренно сломанные варианты, проверка softlock и проверка достижимости без survival-слоя.
-- Фиксируется версия игры, персонаж, сложность и маршрут прохождения: разные кампании/режимы могут менять размещение предметов и событий.
+## Базовые fixtures
 
-## Ограничение текущего этапа
+- `sample_clinic.json` — контрольный сценарий для проверки базового прохождения.
+- `optional_branch_sample.json` — контроль необязательной ветки и проверки софтлоков.
+- `mission_only_sample.json` — контроль модели без пространственного слоя.
 
-Этот каталог — исследовательский план и список источников, а не готовые JSON-модели перечисленных уровней. Сценарии нужно разбирать по одному, сопоставлять несколько прохождений и только затем превращать в fixtures. Иначе получится красивая коллекция придуманных ID, а не проверка на реальных структурах.
+## Как читать результаты
+
+1. Запускается каждый демонстрационный маршрут, доступный у сценария. Это проверяет, что последовательность команд действительно проходит до заявленной цели.
+2. Затем запускается валидатор. Он проверяет структуру, ссылки, D01, бюджет, слоты и достижимость, включая поиск софтлоков.
+3. Survival-слой проверяется отдельно. Его угрозы, лечение, боеприпасы и сохранения не могут быть prerequisites или effects квестовых действий.
+4. Необязательные предметы не должны расходовать ресурсы, необходимые для обязательной цели.
+5. Каждый демонстрационный маршрут — отдельный контрольный путь, а не утверждение, что в оригинальной игре существует только один маршрут. Для Prey и Skyrim доступны альтернативные контрольные маршруты.
+
+## Ограничения точности
+
+Это первый рабочий проход по тринадцати сегментам, а не полная реконструкция кампаний. Карты абстрактные: они фиксируют важные комнаты/области и переходы, но не все двери, комнаты, ключи, противников и события. В RE2R не зафиксированы отдельные кампании Леона и Клэр; в RE1 не разделены маршруты Джилл и Криса; Dino Crisis использует один выбранный маршрут прохождения; PE2 описывает только переход Akropolis/Dryfield/Shelter; Requiem Care Center и нижний сектор вынесены в отдельные fixtures. Эти ограничения должны оставаться видимыми при оценке выразительности модели.
+
+Следующий этап после проверки этих fixtures — уточнять топологию по нескольким прохождениям на игру, добавлять альтернативные маршруты и проверять, что каждый маршрут имеет корректные условия, ресурсы и возвраты. Не следует трактовать условные демонстрационные команды как канонический speedrun-маршрут.

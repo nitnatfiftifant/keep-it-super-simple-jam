@@ -1,0 +1,1189 @@
+{
+  "quest": {
+    "level_id": "re1_remake_mansion",
+    "display_name": "Особняк · Resident Evil / REmake",
+    "schema_version": 1,
+    "seed": 20261222,
+    "profile_id": "survival_horror_benchmark",
+    "start_location_id": "main_hall",
+    "goal_entity_ids": [
+      "mansion_goal"
+    ],
+    "goal_mode": "ALL",
+    "state_flags": [
+      "clock_unlocked",
+      "secret_passage_open"
+    ],
+    "entities": [
+      {
+        "id": "armor_door_west",
+        "type": "gate",
+        "name": "Дверь западного крыла с замком доспехов",
+        "location_id": "main_hall",
+        "is_lead": true
+      },
+      {
+        "id": "armor_door_east",
+        "type": "gate",
+        "name": "Дверь восточного крыла с замком доспехов",
+        "location_id": "east_corridor",
+        "is_lead": true
+      },
+      {
+        "id": "shield_door",
+        "type": "gate",
+        "name": "Дверь в склеп",
+        "location_id": "armor_room",
+        "is_lead": true
+      },
+      {
+        "id": "armor_key",
+        "type": "item_key",
+        "name": "Ключ доспехов",
+        "location_id": "east_corridor"
+      },
+      {
+        "id": "musical_score",
+        "type": "item_tool",
+        "name": "Нотная запись",
+        "location_id": "fireplace_room"
+      },
+      {
+        "id": "sonata_cover",
+        "type": "item_tool",
+        "name": "Обложка сонаты",
+        "location_id": "piano_room"
+      },
+      {
+        "id": "piano_puzzle",
+        "type": "puzzle",
+        "name": "Рояль и соната",
+        "location_id": "piano_room",
+        "is_lead": true
+      },
+      {
+        "id": "gold_emblem",
+        "type": "item_tool",
+        "name": "Золотая эмблема",
+        "location_id": "piano_room"
+      },
+      {
+        "id": "grandfather_clock",
+        "type": "mechanism",
+        "name": "Старинные часы",
+        "location_id": "dining_room",
+        "is_lead": true
+      },
+      {
+        "id": "shield_key",
+        "type": "item_key",
+        "name": "Ключ щита",
+        "location_id": "dining_room"
+      },
+      {
+        "id": "fourth_mask",
+        "type": "objective",
+        "name": "Четвёртая маска",
+        "location_id": "crypt",
+        "is_lead": true
+      },
+      {
+        "id": "mansion_goal",
+        "type": "objective",
+        "name": "Доступ в нижний сектор особняка",
+        "location_id": "crypt",
+        "is_lead": true
+      },
+      {
+        "id": "armor_door_patio",
+        "type": "gate",
+        "name": "Дверь во внешний двор с замком доспехов",
+        "location_id": "main_hall"
+      },
+      {
+        "id": "armor_door_gallery",
+        "type": "gate",
+        "name": "Дверь в большую галерею с замком доспехов",
+        "location_id": "west_corridor"
+      },
+      {
+        "id": "armor_door_deer",
+        "type": "gate",
+        "name": "Дверь в комнату с оленьей головой",
+        "location_id": "east_corridor"
+      }
+    ],
+    "actions": [
+      {
+        "id": "take_armor_key",
+        "verb": "take",
+        "name": "Получить: armor_key",
+        "success_message": "Получить: armor_key выполнено.",
+        "target_id": "armor_key",
+        "location_id": "east_corridor",
+        "effects": [
+          {
+            "op": "ADD_ITEM",
+            "item_id": "armor_key"
+          }
+        ],
+        "segment_id": "entry",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true,
+        "prerequisite": {}
+      },
+      {
+        "id": "open_west_armor",
+        "verb": "use",
+        "name": "Открыть западную дверь доспехов",
+        "success_message": "Открыть западную дверь доспехов выполнено.",
+        "target_id": "armor_door_west",
+        "location_id": "west_corridor",
+        "item_id": "armor_key",
+        "effects": [
+          {
+            "op": "OPEN_GATE",
+            "gate_id": "armor_door_west"
+          }
+        ],
+        "segment_id": "mansion",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true,
+        "prerequisite": {},
+        "reveal_policy": "guaranteed"
+      },
+      {
+        "id": "open_east_armor",
+        "verb": "use",
+        "name": "Открыть восточную дверь доспехов",
+        "success_message": "Открыть восточную дверь доспехов выполнено.",
+        "target_id": "armor_door_east",
+        "location_id": "east_corridor",
+        "item_id": "armor_key",
+        "effects": [
+          {
+            "op": "OPEN_GATE",
+            "gate_id": "armor_door_east"
+          }
+        ],
+        "segment_id": "late",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true,
+        "prerequisite": {},
+        "reveal_policy": "guaranteed"
+      },
+      {
+        "id": "take_score",
+        "verb": "take",
+        "name": "Получить: musical_score",
+        "success_message": "Получить: musical_score выполнено.",
+        "target_id": "musical_score",
+        "location_id": "fireplace_room",
+        "effects": [
+          {
+            "op": "ADD_ITEM",
+            "item_id": "musical_score"
+          }
+        ],
+        "segment_id": "late",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true,
+        "prerequisite": {}
+      },
+      {
+        "id": "take_cover",
+        "verb": "take",
+        "name": "Получить: sonata_cover",
+        "success_message": "Получить: sonata_cover выполнено.",
+        "target_id": "sonata_cover",
+        "location_id": "piano_room",
+        "effects": [
+          {
+            "op": "ADD_ITEM",
+            "item_id": "sonata_cover"
+          }
+        ],
+        "segment_id": "late",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true,
+        "prerequisite": {}
+      },
+      {
+        "id": "play_sonata",
+        "verb": "solve",
+        "name": "Сыграть сонату",
+        "success_message": "Сыграть сонату выполнено.",
+        "target_id": "piano_puzzle",
+        "location_id": "piano_room",
+        "prerequisite": {
+          "op": "ALL",
+          "children": [
+            {
+              "op": "HAS_ITEM",
+              "item_id": "musical_score"
+            },
+            {
+              "op": "HAS_ITEM",
+              "item_id": "sonata_cover"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "SET_FLAG",
+            "flag_id": "secret_passage_open",
+            "value": true
+          },
+          {
+            "op": "ADD_ITEM",
+            "item_id": "gold_emblem"
+          }
+        ],
+        "allowed_options": [
+          "верная"
+        ],
+        "segment_id": "late",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true
+      },
+      {
+        "id": "place_emblem",
+        "verb": "use",
+        "name": "Установить эмблему в нишу",
+        "success_message": "Установить эмблему в нишу выполнено.",
+        "target_id": "grandfather_clock",
+        "location_id": "dining_room",
+        "item_id": "gold_emblem",
+        "prerequisite": {
+          "op": "FLAG",
+          "flag_id": "secret_passage_open"
+        },
+        "effects": [
+          {
+            "op": "SET_FLAG",
+            "flag_id": "clock_unlocked",
+            "value": true
+          }
+        ],
+        "segment_id": "late",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true
+      },
+      {
+        "id": "solve_clock",
+        "verb": "solve",
+        "name": "Настроить часы",
+        "success_message": "Настроить часы выполнено.",
+        "target_id": "grandfather_clock",
+        "location_id": "dining_room",
+        "prerequisite": {
+          "op": "FLAG",
+          "flag_id": "clock_unlocked"
+        },
+        "effects": [
+          {
+            "op": "ADD_ITEM",
+            "item_id": "shield_key"
+          }
+        ],
+        "allowed_options": [
+          "06:00"
+        ],
+        "segment_id": "late",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true
+      },
+      {
+        "id": "open_shield_door",
+        "verb": "use",
+        "name": "Открыть дверь склепа",
+        "success_message": "Открыть дверь склепа выполнено.",
+        "target_id": "shield_door",
+        "location_id": "armor_room",
+        "item_id": "shield_key",
+        "effects": [
+          {
+            "op": "OPEN_GATE",
+            "gate_id": "shield_door"
+          }
+        ],
+        "segment_id": "late",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true,
+        "prerequisite": {},
+        "reveal_policy": "guaranteed"
+      },
+      {
+        "id": "claim_mask",
+        "verb": "act",
+        "name": "Достичь нижнего сектора",
+        "success_message": "Достичь нижнего сектора выполнено.",
+        "target_id": "mansion_goal",
+        "location_id": "crypt",
+        "prerequisite": {
+          "op": "GATE_OPEN",
+          "gate_id": "shield_door"
+        },
+        "effects": [
+          {
+            "op": "COMPLETE_TASK",
+            "task_id": "mansion_goal"
+          },
+          {
+            "op": "COMPLETE_TASK",
+            "task_id": "fourth_mask"
+          }
+        ],
+        "segment_id": "late",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        },
+        "one_shot": true
+      },
+      {
+        "id": "open_armor_door_patio",
+        "verb": "use",
+        "name": "Открыть: Дверь во внешний двор с замком доспехов",
+        "target_id": "armor_door_patio",
+        "item_id": "armor_key",
+        "location_id": "main_hall",
+        "prerequisite": {
+          "op": "HAS_ITEM",
+          "item_id": "armor_key"
+        },
+        "effects": [
+          {
+            "op": "OPEN_GATE",
+            "gate_id": "armor_door_patio"
+          }
+        ],
+        "success_message": "Дверь во внешний двор с замком доспехов открыта.",
+        "reveal_policy": "guaranteed",
+        "segment_id": "mansion",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        }
+      },
+      {
+        "id": "open_armor_door_gallery",
+        "verb": "use",
+        "name": "Открыть: Дверь в большую галерею с замком доспехов",
+        "target_id": "armor_door_gallery",
+        "item_id": "armor_key",
+        "location_id": "west_corridor",
+        "prerequisite": {
+          "op": "HAS_ITEM",
+          "item_id": "armor_key"
+        },
+        "effects": [
+          {
+            "op": "OPEN_GATE",
+            "gate_id": "armor_door_gallery"
+          }
+        ],
+        "success_message": "Дверь в большую галерею с замком доспехов открыта.",
+        "reveal_policy": "guaranteed",
+        "segment_id": "mansion",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        }
+      },
+      {
+        "id": "open_armor_door_deer",
+        "verb": "use",
+        "name": "Открыть: Дверь в комнату с оленьей головой",
+        "target_id": "armor_door_deer",
+        "item_id": "armor_key",
+        "location_id": "east_corridor",
+        "prerequisite": {
+          "op": "HAS_ITEM",
+          "item_id": "armor_key"
+        },
+        "effects": [
+          {
+            "op": "OPEN_GATE",
+            "gate_id": "armor_door_deer"
+          }
+        ],
+        "success_message": "Дверь в комнату с оленьей головой открыта.",
+        "reveal_policy": "guaranteed",
+        "segment_id": "mansion",
+        "metrics": {
+          "threat": 0.0,
+          "expected_actions": 1.0,
+          "intensity": {
+            "head": 0.5,
+            "pressure": 0.2
+          }
+        }
+      }
+    ],
+    "locations": {
+      "main_hall": {
+        "name": "Главный холл",
+        "reveals": [
+          "armor_door_west",
+          "armor_door_east",
+          "shield_door",
+          "armor_door_patio",
+          "armor_door_gallery",
+          "armor_door_deer"
+        ],
+        "connections": [
+          {
+            "to": "dining_room",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "west_corridor",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "east_corridor",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "patio",
+            "gate_id": "armor_door_patio",
+            "segment_id": "mansion",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ]
+      },
+      "dining_room": {
+        "name": "Столовая",
+        "reveals": [
+          "grandfather_clock",
+          "shield_key"
+        ],
+        "connections": [
+          {
+            "to": "main_hall",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "fireplace_room",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ]
+      },
+      "west_corridor": {
+        "name": "Западный коридор",
+        "connections": [
+          {
+            "to": "main_hall",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "piano_room",
+            "segment_id": "mansion",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            },
+            "gate_id": "armor_door_west"
+          },
+          {
+            "to": "gallery",
+            "gate_id": "armor_door_gallery",
+            "segment_id": "mansion",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ],
+        "reveals": [
+          "armor_door_gallery"
+        ]
+      },
+      "east_corridor": {
+        "name": "Восточный коридор",
+        "reveals": [
+          "armor_door_east",
+          "armor_key",
+          "armor_door_deer"
+        ],
+        "connections": [
+          {
+            "to": "main_hall",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "armor_room",
+            "segment_id": "mansion",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            },
+            "gate_id": "armor_door_east"
+          },
+          {
+            "to": "deer_room",
+            "gate_id": "armor_door_deer",
+            "segment_id": "mansion",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ]
+      },
+      "fireplace_room": {
+        "name": "Комната с камином",
+        "connections": [
+          {
+            "to": "dining_room",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          },
+          {
+            "to": "piano_room",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ],
+        "reveals": [
+          "musical_score"
+        ]
+      },
+      "piano_room": {
+        "name": "Музыкальная комната",
+        "reveals": [
+          "piano_puzzle",
+          "sonata_cover",
+          "gold_emblem"
+        ],
+        "connections": [
+          {
+            "to": "west_corridor",
+            "segment_id": "mansion",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            },
+            "gate_id": "armor_door_west"
+          },
+          {
+            "to": "fireplace_room",
+            "segment_id": "entry",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ]
+      },
+      "armor_room": {
+        "name": "Комната доспехов",
+        "connections": [
+          {
+            "to": "east_corridor",
+            "segment_id": "mansion",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            },
+            "gate_id": "armor_door_east"
+          },
+          {
+            "to": "crypt",
+            "segment_id": "late",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            },
+            "gate_id": "shield_door"
+          }
+        ],
+        "reveals": [
+          "shield_door"
+        ]
+      },
+      "crypt": {
+        "name": "Склеп",
+        "connections": [
+          {
+            "to": "armor_room",
+            "segment_id": "late",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            },
+            "gate_id": "shield_door"
+          }
+        ],
+        "reveals": [
+          "fourth_mask",
+          "mansion_goal"
+        ]
+      },
+      "patio": {
+        "name": "Внешний двор особняка",
+        "connections": [
+          {
+            "to": "main_hall",
+            "segment_id": "mansion",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ]
+      },
+      "gallery": {
+        "name": "Большая галерея",
+        "connections": [
+          {
+            "to": "west_corridor",
+            "gate_id": "armor_door_gallery",
+            "segment_id": "mansion",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ]
+      },
+      "deer_room": {
+        "name": "Комната с оленьей головой",
+        "connections": [
+          {
+            "to": "east_corridor",
+            "gate_id": "armor_door_deer",
+            "segment_id": "mansion",
+            "metrics": {
+              "threat": 0.0,
+              "expected_actions": 1.0,
+              "intensity": {
+                "head": 0.5,
+                "pressure": 0.2
+              }
+            }
+          }
+        ]
+      }
+    },
+    "relations": [
+      {
+        "id": "rel_armor_key_armor_door_west",
+        "type": "unlocks",
+        "source": "armor_key",
+        "target": "armor_door_west"
+      },
+      {
+        "id": "rel_armor_key_armor_door_east",
+        "type": "unlocks",
+        "source": "armor_key",
+        "target": "armor_door_east"
+      },
+      {
+        "id": "rel_shield_key_shield_door",
+        "type": "unlocks",
+        "source": "shield_key",
+        "target": "shield_door"
+      },
+      {
+        "id": "rel_armor_key_armor_door_patio",
+        "type": "unlocks",
+        "source": "armor_key",
+        "target": "armor_door_patio"
+      },
+      {
+        "id": "rel_armor_key_armor_door_gallery",
+        "type": "unlocks",
+        "source": "armor_key",
+        "target": "armor_door_gallery"
+      },
+      {
+        "id": "rel_armor_key_armor_door_deer",
+        "type": "unlocks",
+        "source": "armor_key",
+        "target": "armor_door_deer"
+      }
+    ],
+    "beats": [
+      {
+        "id": "b01_take_armor_key",
+        "type": "quest",
+        "purpose": "Получить: armor_key",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "take_armor_key"
+        ]
+      },
+      {
+        "id": "b02_open_west_armor",
+        "type": "quest",
+        "purpose": "Открыть западную дверь доспехов",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "open_west_armor"
+        ]
+      },
+      {
+        "id": "b03_open_east_armor",
+        "type": "quest",
+        "purpose": "Открыть восточную дверь доспехов",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "open_east_armor"
+        ]
+      },
+      {
+        "id": "b04_take_score",
+        "type": "quest",
+        "purpose": "Получить: musical_score",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "take_score"
+        ]
+      },
+      {
+        "id": "b05_take_cover",
+        "type": "quest",
+        "purpose": "Получить: sonata_cover",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "take_cover"
+        ]
+      },
+      {
+        "id": "b06_play_sonata",
+        "type": "quest",
+        "purpose": "Сыграть сонату",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "play_sonata"
+        ]
+      },
+      {
+        "id": "b07_place_emblem",
+        "type": "quest",
+        "purpose": "Установить эмблему в нишу",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "place_emblem"
+        ]
+      },
+      {
+        "id": "b08_solve_clock",
+        "type": "quest",
+        "purpose": "Настроить часы",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "solve_clock"
+        ]
+      },
+      {
+        "id": "b09_open_shield_door",
+        "type": "quest",
+        "purpose": "Открыть дверь склепа",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "open_shield_door"
+        ]
+      },
+      {
+        "id": "b10_claim_mask",
+        "type": "quest",
+        "purpose": "Достичь нижнего сектора",
+        "intensity": {
+          "head": 0.5,
+          "pressure": 0.2
+        },
+        "action_ids": [
+          "claim_mask"
+        ]
+      },
+      {
+        "id": "b_armor_armor_door_patio",
+        "type": "unlock",
+        "purpose": "Повторное использование ключа доспехов: Дверь во внешний двор с замком доспехов",
+        "intensity": {
+          "head": 1.0,
+          "pressure": 0.0
+        },
+        "action_ids": [
+          "open_armor_door_patio"
+        ]
+      },
+      {
+        "id": "b_armor_armor_door_gallery",
+        "type": "unlock",
+        "purpose": "Повторное использование ключа доспехов: Дверь в большую галерею с замком доспехов",
+        "intensity": {
+          "head": 1.0,
+          "pressure": 0.0
+        },
+        "action_ids": [
+          "open_armor_door_gallery"
+        ]
+      },
+      {
+        "id": "b_armor_armor_door_deer",
+        "type": "unlock",
+        "purpose": "Повторное использование ключа доспехов: Дверь в комнату с оленьей головой",
+        "intensity": {
+          "head": 1.0,
+          "pressure": 0.0
+        },
+        "action_ids": [
+          "open_armor_door_deer"
+        ]
+      }
+    ],
+    "expected_length_actions": 14,
+    "tension_budget": {
+      "channels": [
+        "head",
+        "pressure"
+      ],
+      "segments": [
+        {
+          "id": "entry",
+          "budget": {
+            "head": 12.0,
+            "pressure": 10.0
+          }
+        },
+        {
+          "id": "mansion",
+          "budget": {
+            "head": 12.0,
+            "pressure": 10.0
+          }
+        },
+        {
+          "id": "late",
+          "budget": {
+            "head": 12.0,
+            "pressure": 10.0
+          }
+        }
+      ]
+    },
+    "reserve_slots": [
+      {
+        "id": "slot_west_encounter",
+        "type": "transition_encounter",
+        "from_location_id": "main_hall",
+        "to_location_id": "west_corridor",
+        "segment_id": "mansion",
+        "limit": 1
+      }
+    ],
+    "metadata": {
+      "benchmark_game": "Resident Evil (2002 Remake)",
+      "summary": "Связанный особняк: ключ доспехов открывает несколько независимых дверей, возвраты идут через центральный холл; музыкальная загадка и предметная цепочка ведут к склепу.",
+      "sources": [
+        "https://adventuregamers.com/walkthroughs/resident-evil-hd-remaster",
+        "https://www.evilresource.com/resident-evil-remake/items/armor-key",
+        "https://www.evilresource.com/resident-evil-remake/items/shield-key"
+      ],
+      "scope": "Структурная реконструкция выбранного участка; не полная копия игры.",
+      "playthrough_route": "см. demo_commands"
+    }
+  },
+  "survival": {
+    "threats": [
+      {
+        "id": "zombie_hall",
+        "name": "Зомби в коридоре",
+        "quest_refs": [
+          "armor_door_west"
+        ],
+        "pressure": 2.0
+      }
+    ],
+    "resources": [
+      {
+        "id": "handgun_ammo",
+        "name": "Патроны",
+        "amount": 18,
+        "quest_refs": [
+          "armor_door_west"
+        ]
+      }
+    ],
+    "healing": [
+      {
+        "id": "green_herb",
+        "name": "Зелёная трава",
+        "amount": 1,
+        "quest_refs": [
+          "gold_emblem"
+        ]
+      }
+    ],
+    "encounters": [
+      {
+        "id": "crimson_return",
+        "name": "Возвратный коридор после пробуждения врагов",
+        "quest_refs": [
+          "armor_door_west"
+        ]
+      }
+    ],
+    "saves": [
+      {
+        "id": "save_room",
+        "name": "Комната сохранения",
+        "quest_refs": [
+          "armor_door_west"
+        ]
+      }
+    ],
+    "placements": []
+  },
+  "demo_commands": [
+    "перейти east_corridor",
+    "взять armor_key",
+    "перейти main_hall",
+    "перейти west_corridor",
+    "использовать armor_key на armor_door_west",
+    "перейти piano_room",
+    "перейти fireplace_room",
+    "взять musical_score",
+    "перейти piano_room",
+    "взять sonata_cover",
+    "решить piano_puzzle верная",
+    "перейти fireplace_room",
+    "перейти dining_room",
+    "использовать gold_emblem на grandfather_clock",
+    "решить grandfather_clock 06:00",
+    "перейти main_hall",
+    "перейти east_corridor",
+    "действие open_east_armor",
+    "перейти armor_room",
+    "использовать shield_key на shield_door",
+    "перейти crypt",
+    "действие claim_mask"
+  ]
+}
