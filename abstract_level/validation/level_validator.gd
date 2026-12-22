@@ -1,6 +1,8 @@
 extends RefCounted
 class_name LevelValidator
 
+const LevelMetricsAnalyzerScript = preload("res://abstract_level/analysis/level_metrics_analyzer.gd")
+
 static func validate(model: LevelModel, max_states: int = 10000, cancellation_token: Variant = null) -> Dictionary:
 	if _is_cancelled(cancellation_token):
 		return _cancelled_report([], {"status": "CANCELLED", "explored_states": 0, "reason": "Проверка отменена до начала перебора."})
@@ -42,6 +44,14 @@ static func validate(model: LevelModel, max_states: int = 10000, cancellation_to
 	var tension_report := _build_tension_report(model, issues)
 	if _is_cancelled(cancellation_token):
 		return _cancelled_report(issues, {"status": "CANCELLED", "explored_states": int(reachability.get("explored_states", 0)), "reason": "Проверка отменена во время формирования отчёта."})
+	var structure_metrics: Dictionary
+	if has_structural_error:
+		structure_metrics = {"status": "SKIPPED_INVALID_MODEL", "reason": "Анализ структуры пропущен: сначала необходимо исправить структурные ошибки."}
+	else:
+		structure_metrics = LevelMetricsAnalyzerScript.analyze(model, reachability)
+	if _is_cancelled(cancellation_token):
+		return _cancelled_report(issues, {"status": "CANCELLED", "explored_states": int(reachability.get("explored_states", 0)), "reason": "Проверка отменена во время анализа структуры уровня."})
+
 	var error_count := 0
 	var warning_count := 0
 	for issue: Dictionary in issues:
@@ -58,6 +68,7 @@ static func validate(model: LevelModel, max_states: int = 10000, cancellation_to
 		"issues": issues,
 		"reachability": reachability,
 		"metrics": reachability.get("metrics", {}),
+		"structure_metrics": structure_metrics,
 		"tension_report": tension_report
 	}
 
@@ -149,7 +160,6 @@ static func _check_key_reveal_policies(model: LevelModel, reachability: Dictiona
 				issues.append(_issue("WARNING", "D01_PROBABILITY_NOT_MEASURED", "Не удалось получить выборку прохождений для пары %s / %s." % [key_id, gate_id], [key_id, gate_id]))
 			elif float(sample.get("probability", 0.0)) < target:
 				issues.append(_issue("WARNING", "D01_PROBABILITY_BELOW_TARGET", "Порядок раскрытия для %s / %s соблюдается в %.1f%% выборки, целевое значение %.1f%% (seed %d, %d прохождений)." % [key_id, gate_id, float(sample.probability) * 100.0, target * 100.0, int(sample.seed), int(sample.samples)], [key_id, gate_id]))
-
 	return false
 
 static func _get_action_key_pairs(model: LevelModel) -> Array:
@@ -280,7 +290,6 @@ static func _has_errors(issues: Array) -> bool:
 static func _issue(severity: String, code: String, message: String, entity_ids: Array) -> Dictionary:
 	return {"severity": severity, "code": code, "message": message, "entity_ids": entity_ids}
 
-
 static func _is_cancelled(cancellation_token: Variant) -> bool:
 	if cancellation_token == null:
 		return false
@@ -296,6 +305,7 @@ static func _cancelled_report(issues: Array, reachability: Dictionary) -> Dictio
 		"issues": issues,
 		"reachability": reachability,
 		"metrics": {},
+		"structure_metrics": {},
 		"tension_report": {},
 		"reason": str(reachability.get("reason", "Проверка отменена пользователем."))
 	}
