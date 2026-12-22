@@ -1,0 +1,124 @@
+extends Control
+
+var _model: SpatialCompositionModel
+var _draw_max_y := 0.0
+
+
+func set_composition(model: SpatialCompositionModel) -> void:
+	_model = model
+	queue_redraw()
+
+
+func _draw() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), Color("#101820"), true)
+	if _model == null or _model.regions.is_empty():
+		return
+
+	var min_point := Vector2(INF, INF)
+	var max_point := Vector2(-INF, -INF)
+	for region_id: String in _model.regions:
+		var region: Dictionary = _model.regions[region_id]
+		for point_value: Variant in region.get("polygon", []):
+			var point := _to_vector(point_value)
+			min_point.x = minf(min_point.x, point.x)
+			min_point.y = minf(min_point.y, point.y)
+			max_point.x = maxf(max_point.x, point.x)
+			max_point.y = maxf(max_point.y, point.y)
+	for connector_id: String in _model.connectors:
+		var connector: Dictionary = _model.connectors[connector_id]
+		for point_value: Variant in connector.get("path", []):
+			var point := _to_vector(point_value)
+			min_point.x = minf(min_point.x, point.x)
+			min_point.y = minf(min_point.y, point.y)
+			max_point.x = maxf(max_point.x, point.x)
+			max_point.y = maxf(max_point.y, point.y)
+
+	_draw_max_y = max_point.y
+	var span := max_point - min_point
+	span.x = maxf(span.x, 1.0)
+	span.y = maxf(span.y, 1.0)
+	var available := size - Vector2(100.0, 100.0)
+	var scale_factor := minf(available.x / span.x, available.y / span.y)
+	scale_factor = maxf(0.1, scale_factor)
+	var rendered_size := span * scale_factor
+	var origin := (size - rendered_size) * 0.5
+
+	_draw_connectors(origin, min_point, scale_factor)
+	_draw_regions(origin, min_point, scale_factor)
+	_draw_ports(origin, min_point, scale_factor)
+	_draw_landmarks(origin, min_point, scale_factor)
+
+
+func _draw_connectors(origin: Vector2, min_point: Vector2, scale_factor: float) -> void:
+	for connector_id: String in _model.connectors:
+		var connector: Dictionary = _model.connectors[connector_id]
+		var raw_path: Array = connector.get("path", [])
+		if raw_path.size() < 2:
+			continue
+		var points := PackedVector2Array()
+		for point_value: Variant in raw_path:
+			points.append(_to_screen(_to_vector(point_value), origin, min_point, scale_factor))
+		var role := str(connector.get("source_role", ""))
+		var color := Color("#8493A5")
+		var width := 2.0
+		match role:
+			"primary":
+				color = Color("#83C8F4")
+				width = 4.0
+			"loopback":
+				color = Color("#C2A3F2")
+				width = 3.2
+			"secondary":
+				color = Color("#8493A5")
+		draw_polyline(points, color, width, true)
+
+
+func _draw_regions(origin: Vector2, min_point: Vector2, scale_factor: float) -> void:
+	var font := get_theme_default_font()
+	for region_id: String in _model.regions:
+		var region: Dictionary = _model.regions[region_id]
+		var raw_polygon: Array = region.get("polygon", [])
+		if raw_polygon.size() < 3:
+			continue
+		var points := PackedVector2Array()
+		for point_value: Variant in raw_polygon:
+			points.append(_to_screen(_to_vector(point_value), origin, min_point, scale_factor))
+		var role := str(region.get("source_role", ""))
+		var fill := Color("#354657")
+		match role:
+			"entry": fill = Color("#315C4B")
+			"exit": fill = Color("#633F46")
+			"landmark": fill = Color("#665334")
+			"optional_area": fill = Color("#514568")
+			"functional_area": fill = Color("#31536B")
+		draw_colored_polygon(points, fill)
+		var outline := PackedVector2Array(points)
+		outline.append(points[0])
+		draw_polyline(outline, Color("#B8C6D6"), 1.8, true)
+		var center := _to_screen(_to_vector(region.get("center", [0.0, 0.0])), origin, min_point, scale_factor)
+		draw_string(font, center + Vector2(-55.0, 4.0), str(region.get("source_node_id", region_id)), HORIZONTAL_ALIGNMENT_CENTER, 110.0, 11, Color("#F1F5F9"))
+
+
+func _draw_ports(origin: Vector2, min_point: Vector2, scale_factor: float) -> void:
+	for port_id: String in _model.ports:
+		var port: Dictionary = _model.ports[port_id]
+		var point := _to_screen(_to_vector(port.get("position", [0.0, 0.0])), origin, min_point, scale_factor)
+		draw_circle(point, 3.2, Color("#F3D28A"))
+
+
+func _draw_landmarks(origin: Vector2, min_point: Vector2, scale_factor: float) -> void:
+	for landmark_id: String in _model.landmarks:
+		var landmark: Dictionary = _model.landmarks[landmark_id]
+		var point := _to_screen(_to_vector(landmark.get("position", [0.0, 0.0])), origin, min_point, scale_factor)
+		draw_circle(point, 6.0, Color("#F3D28A"))
+		draw_arc(point, 8.0, 0.0, TAU, 24, Color("#171E26"), 1.5, true)
+
+
+func _to_screen(point: Vector2, origin: Vector2, min_point: Vector2, scale_factor: float) -> Vector2:
+	return origin + Vector2((point.x - min_point.x) * scale_factor, (_draw_max_y - point.y) * scale_factor)
+
+
+func _to_vector(value: Variant) -> Vector2:
+	if typeof(value) != TYPE_ARRAY or value.size() != 2:
+		return Vector2.ZERO
+	return Vector2(float(value[0]), float(value[1]))
