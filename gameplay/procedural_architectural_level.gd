@@ -1,26 +1,21 @@
+
 extends "res://gameplay/architectural_blockout_builder.gd"
 class_name ProceduralArchitecturalLevel
 
+const LevelModelScript = preload(
+	"res://abstract_level/model/level_model.gd"
+)
 const SpatialDemand = preload(
 	"res://abstract_level/generation/level_design_spatial_demand.gd"
 )
-
 const SpatialComposer = preload(
 	"res://abstract_level/generation/level_design_spatial_composer.gd"
 )
 
 @export_group("Procedural Generation")
-
-@export var start_location_id := "start"
 @export var start_space_id := ""
+@export var start_location_id := ""
 @export var generate_on_ready := true
-
-
-class RuntimeQuestContext:
-    extends RefCounted
-
-    var start_location_id: String = "start"
-    var entities: Dictionary = {}
 
 
 func _ready() -> void:
@@ -31,12 +26,12 @@ func _ready() -> void:
 func generate_level() -> bool:
     print("")
     print("========================================")
-    print(" PROCEDURAL ARCHITECTURAL GENERATION")
+    print(" UNIFIED LEVEL PACKAGE GENERATION")
     print("========================================")
 
-    # 1. Load semantic level design.
+    # 1. Load complete Level Package.
     if not FileAccess.file_exists(design_path):
-        push_error("[PIPELINE] Design file not found: " + design_path)
+        push_error("[PACKAGE] File not found: " + design_path)
         return false
 
     var parsed: Variant = JSON.parse_string(
@@ -44,50 +39,86 @@ func generate_level() -> bool:
     )
 
     if typeof(parsed) != TYPE_DICTIONARY:
-        push_error("[PIPELINE] Invalid LevelDesign JSON.")
+        push_error("[PACKAGE] Invalid JSON root.")
         return false
 
-    var design: LevelDesignModel = (
-        LevelDesignModelScript.from_dictionary(parsed)
-    )
+    var package = LevelModelScript.from_dictionary(parsed)
 
-    if _has_errors(design.source_issues):
-        _print_issues(design.source_issues, "LEVEL DESIGN")
+    if _has_errors(package.source_issues):
+        _print_issues(package.source_issues, "PACKAGE")
         return false
 
     print(
-		"[1] LevelDesignModel: spaces=%d transitions=%d"
-        % [design.spaces.size(), design.transitions.size()]
+		"[1] Level Package: id=%s | locations=%d | entities=%d"
+        % [
+            package.level_id,
+            package.locations.size(),
+            package.entities.size()
+        ]
     )
 
-    # 2. Resolve the starting space.
-    var resolved_start := _resolve_start_space(design)
-
-    if resolved_start.is_empty():
-        push_error("[PIPELINE] Cannot resolve start space.")
+    # 2. Require LevelDesign for architectural generation.
+    if package.level_design == null:
+        push_error(
+			"[PACKAGE] Missing 'level_design' layer. "
+            + "Quest Locations are not physical rooms. "
+            + "Add a LevelDesign layer to this package."
+        )
         return false
 
-    print("[2] Start space: " + resolved_start)
+    var design: LevelDesignModel = package.level_design
 
-    # 3. Convert semantic requirements into Spatial Demand.
+    var design_issues: Array = package.validate_level_design()
+
+    if _has_errors(design_issues):
+        _print_issues(design_issues, "LEVEL DESIGN")
+        return false
+
+    print(
+		"[2] LevelDesignModel: spaces=%d transitions=%d"
+        % [
+            design.spaces.size(),
+            design.transitions.size()
+        ]
+    )
+
+    # 3. Resolve physical starting space.
+    var resolved_start := _resolve_start_space(
+        design,
+        package.start_location_id
+    )
+
+    if resolved_start.is_empty():
+        push_error(
+			"[PACKAGE] Cannot resolve start LevelSpace for Quest Location '%s'."
+            % package.start_location_id
+        )
+        return false
+
+    print("[3] Start space: " + resolved_start)
+
+    # 4. Build spatial requirements.
     var demand: Dictionary = SpatialDemand.build(
         design,
         {"start_space_id": resolved_start}
     )
 
     if _has_errors(demand.get("source_issues", [])):
-        _print_issues(demand.source_issues, "SPATIAL DEMAND")
+        _print_issues(
+            demand.get("source_issues", []),
+			"SPATIAL DEMAND"
+        )
         return false
 
     print(
-		"[3] Spatial Demand: spaces=%d transitions=%d"
+		"[4] Spatial Demand: spaces=%d transitions=%d"
         % [
-            demand.spaces.size(),
-            demand.transitions.size()
+            demand.get("spaces", {}).size(),
+            demand.get("transitions", {}).size()
         ]
     )
 
-    # 4. Compose actual architectural layout.
+    # 5. Compose physical layout.
     var composition: Dictionary = SpatialComposer.compose(
         design,
         demand,
@@ -95,43 +126,38 @@ func generate_level() -> bool:
     )
 
     if not bool(composition.get("success", false)):
-        _print_issues(composition.get("issues", []), "SPATIAL COMPOSER")
+        _print_issues(
+            composition.get("issues", []),
+			"SPATIAL COMPOSER"
+        )
         return false
 
     var layout: Dictionary = composition.layout
 
     print(
-		"[4] Architectural Layout: spaces=%d transitions=%d vertical=%d floors=%d"
+		"[5] Architectural Layout: spaces=%d transitions=%d vertical=%d floors=%d"
         % [
-            layout.spaces.size(),
-            layout.transitions.size(),
-            layout.vertical_transitions.size(),
+            layout.get("spaces", []).size(),
+            layout.get("transitions", []).size(),
+            layout.get("vertical_transitions", []).size(),
             int(composition.get("floor_count", 1))
         ]
     )
 
-    # 5. Connect to the existing architectural builder.
-    var quest_context := RuntimeQuestContext.new()
-
-    quest_context.start_location_id = str(
-        design.spaces[resolved_start].get(
-            "quest_location_id",
-            start_location_id
-        )
-    )
-
-    quest_context.entities = {}
-
-    print("[5] Calling ArchitecturalBlockoutBuilder...")
+    # 6. Build geometry using the complete LevelModel.
+    print("[6] Calling ArchitecturalBlockoutBuilder...")
 
     var success := build_architecture(
-        quest_context,
+        package,
         design,
         layout
     )
 
     if not success:
-        _print_issues(architecture_issues, "ARCHITECTURAL BUILDER")
+        _print_issues(
+            architecture_issues,
+			"ARCHITECTURAL BUILDER"
+        )
         push_error("[PIPELINE] Architectural synthesis failed.")
         return false
 
@@ -139,43 +165,64 @@ func generate_level() -> bool:
     print("========================================")
     print(" GENERATION COMPLETE")
     print("========================================")
+
     print(
-		"Spaces: %d | Floors: %d | Horizontal transitions: %d | Vertical transitions: %d"
+		"Package: %s | Spaces: %d | Floors: %d | Horizontal: %d | Vertical: %d"
         % [
-            layout.spaces.size(),
+            package.level_id,
+            layout.get("spaces", []).size(),
             int(composition.get("floor_count", 1)),
-            layout.transitions.size(),
-            layout.vertical_transitions.size()
+            layout.get("transitions", []).size(),
+            layout.get("vertical_transitions", []).size()
         ]
     )
 
     return true
 
 
-func _resolve_start_space(design: LevelDesignModel) -> String:
+func _resolve_start_space(
+    design: LevelDesignModel,
+    quest_start_location_id: String
+) -> String:
+
+    # Explicit physical override.
     if not start_space_id.is_empty():
         if design.spaces.has(start_space_id):
             return start_space_id
 
         push_warning(
-			"[PIPELINE] Configured start_space_id does not exist."
+			"[PACKAGE] start_space_id '%s' does not exist."
+            % start_space_id
         )
 
-    # Find a space associated with the requested quest location.
+    var location_id := quest_start_location_id
+
+    if not start_location_id.is_empty():
+        location_id = start_location_id
+
+    if location_id.is_empty():
+        return ""
+
+    var matching_ids: Array[String] = []
+
     for space_id: String in design.spaces:
         var space: Dictionary = design.spaces[space_id]
 
-        if str(space.get("quest_location_id", "")) == start_location_id:
+        if str(space.get("quest_location_id", "")) == location_id:
+            matching_ids.append(space_id)
+
+    if matching_ids.is_empty():
+        return ""
+
+    matching_ids.sort()
+
+    # Prefer explicitly marked start space.
+    for space_id: String in matching_ids:
+        if bool(design.spaces[space_id].get("is_start", false)):
             return space_id
 
     # Deterministic fallback.
-    var ids: Array = design.spaces.keys()
-    ids.sort()
-
-    if ids.is_empty():
-        return ""
-
-    return str(ids[0])
+    return matching_ids[0]
 
 
 func _has_errors(issues: Array) -> bool:
@@ -197,11 +244,12 @@ func _print_issues(issues: Array, source: String) -> void:
             var issue: Dictionary = issue_value
 
             print(
-				"[%s][%s] %s"
+				"[%s][%s][%s] %s"
                 % [
                     source,
                     str(issue.get("severity", "INFO")),
-                    str(issue.get("message", issue.get("code", "")))
+                    str(issue.get("code", "")),
+                    str(issue.get("message", ""))
                 ]
             )
         else:
