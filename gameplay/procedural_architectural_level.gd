@@ -261,16 +261,17 @@ func generate_level() -> bool:
 		design,
 		layout
 	)
-	
-	
+
 	if not success:
 		_print_issues(
 			architecture_issues,
-            "ARCHITECTURAL BUILDER"
+	        "ARCHITECTURAL BUILDER"
 		)
 		push_error("[PIPELINE] Architectural synthesis failed.")
 		return false
-	CeilingBuilder.build(self, layout)
+
+	# Ceiling geometry uses the same spatial layout and vertical transitions.
+	CeilingBuilder.build(self, design, layout)
 
 	var room_geometry_stats: Dictionary = RoomComposer.build_geometry(
 		self,
