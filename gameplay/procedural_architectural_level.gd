@@ -446,13 +446,12 @@ func _build_rpd_level_design() -> Dictionary:
 			"main_hall", "stairwell"
 		),
 
-		# Лестница из главного холла в библиотеку.
-		# Она замыкает верхний маршрут без конфликта этажей.
+		# Дверной переход из верхней галереи главного холла в библиотеку.
+		# Обе зоны находятся на одном этаже.
 		_rpd_transition(
 			"hall_to_library",
-			"main_hall_ground", "library_main",
-			"main_hall", "library",
-			"", true
+			"main_hall_gallery", "library_main",
+			"main_hall", "library"
 		),
 
 		_rpd_transition(
