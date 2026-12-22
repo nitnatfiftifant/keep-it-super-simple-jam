@@ -1,1362 +1,1365 @@
 {
-  "quest": {
-    "level_id": "re3_nemesis_clock_hospital",
-    "display_name": "Часовая башня и госпиталь · RE3 Nemesis",
-    "schema_version": 1,
-    "seed": 20261222,
-    "profile_id": "survival_horror_benchmark",
-    "start_location_id": "downtown_hub",
-    "goal_entity_ids": [
-      "re3_goal"
-    ],
-    "goal_mode": "ALL",
-    "state_flags": [],
-    "entities": [
-      {
-        "id": "bezel_gate",
-        "type": "gate",
-        "name": "Дверь к механизму на балконе",
-        "location_id": "tower_hall"
-      },
-      {
-        "id": "chronos_gate",
-        "type": "gate",
-        "name": "Дверь из механизма в часовой двор",
-        "location_id": "tower_hall"
-      },
-      {
-        "id": "elevator_gate",
-        "type": "gate",
-        "name": "Лифт на четвёртый этаж",
-        "location_id": "hospital_lobby"
-      },
-      {
-        "id": "sickroom_gate",
-        "type": "gate",
-        "name": "Дверь палаты",
-        "location_id": "hospital_4f"
-      },
-      {
-        "id": "winder_key",
-        "type": "item_tool",
-        "name": "Заводной ключ",
-        "location_id": "tower_hall"
-      },
-      {
-        "id": "bezel_key",
-        "type": "item_key",
-        "name": "Ключ с безелем",
-        "location_id": "tower_bedroom"
-      },
-      {
-        "id": "music_box",
-        "type": "puzzle",
-        "name": "Музыкальная шкатулка",
-        "location_id": "tower_mech_room",
-        "is_lead": true
-      },
-      {
-        "id": "chronos_chain",
-        "type": "item_tool",
-        "name": "Цепочка Хроноса",
-        "location_id": "tower_mech_room"
-      },
-      {
-        "id": "silver_gear",
-        "type": "item_tool",
-        "name": "Серебряная шестерня",
-        "location_id": "tower_mech_room"
-      },
-      {
-        "id": "gold_gear",
-        "type": "item_tool",
-        "name": "Золотая шестерня",
-        "location_id": "tower_mech_room"
-      },
-      {
-        "id": "chronos_gear",
-        "type": "item_key",
-        "name": "Шестерня Хроноса",
-        "location_id": "tower_mech_room"
-      },
-      {
-        "id": "elevator_panel",
-        "type": "mechanism",
-        "name": "Панель лифта",
-        "location_id": "hospital_lobby",
-        "is_lead": true
-      },
-      {
-        "id": "tape_recorder",
-        "type": "item_tool",
-        "name": "Диктофон",
-        "location_id": "hospital_lobby"
-      },
-      {
-        "id": "sickroom_key",
-        "type": "item_key",
-        "name": "Ключ палаты",
-        "location_id": "hospital_4f"
-      },
-      {
-        "id": "vaccine_base",
-        "type": "item_tool",
-        "name": "Основа вакцины",
-        "location_id": "hospital_4f"
-      },
-      {
-        "id": "vaccine_medium",
-        "type": "item_tool",
-        "name": "Среда вакцины",
-        "location_id": "vaccine_lab"
-      },
-      {
-        "id": "re3_goal",
-        "type": "objective",
-        "name": "Собрать вакцину",
-        "location_id": "vaccine_lab",
-        "is_lead": true
-      },
-      {
-        "id": "hospital_route_gate",
-        "type": "gate",
-        "name": "Дверь из часового двора к госпиталю",
-        "location_id": "tower_courtyard"
-      },
-      {
-        "id": "chronos_key",
-        "type": "item_key",
-        "name": "Ключ Хроноса",
-        "location_id": "tower_mech_room"
-      }
-    ],
-    "actions": [
-      {
-        "id": "take_winder",
-        "verb": "take",
-        "name": "Получить заводной ключ",
-        "success_message": "Получить заводной ключ выполнено.",
-        "segment_id": "clock_tower",
-        "metrics": {
-          "threat": 0.0,
-          "expected_actions": 1.0,
-          "intensity": {
-            "head": 0.8,
-            "pressure": 0.4
-          }
-        },
-        "effects": [
-          {
-            "op": "ADD_ITEM",
-            "item_id": "winder_key"
-          }
-        ],
-        "prerequisite": {},
-        "target_id": "winder_key",
-        "location_id": "tower_hall"
-      },
-      {
-        "id": "take_bezel",
-        "verb": "take",
-        "name": "Получить ключ с безелем",
-        "success_message": "Получить ключ с безелем выполнено.",
-        "segment_id": "clock_tower",
-        "metrics": {
-          "threat": 0.0,
-          "expected_actions": 1.0,
-          "intensity": {
-            "head": 0.8,
-            "pressure": 0.4
-          }
-        },
-        "effects": [
-          {
-            "op": "ADD_ITEM",
-            "item_id": "bezel_key"
-          }
-        ],
-        "prerequisite": {},
-        "target_id": "bezel_key",
-        "location_id": "tower_bedroom"
-      },
-      {
-        "id": "open_balcony",
-        "verb": "use",
-        "name": "Открыть доступ к механизму",
-        "success_message": "Открыть доступ к механизму выполнено.",
-        "segment_id": "clock_tower",
-        "metrics": {
-          "threat": 0.0,
-          "expected_actions": 1.0,
-          "intensity": {
-            "head": 0.8,
-            "pressure": 0.4
-          }
-        },
-        "effects": [
-          {
-            "op": "OPEN_GATE",
-            "gate_id": "bezel_gate"
-          }
-        ],
-        "prerequisite": {},
-        "target_id": "bezel_gate",
-        "location_id": "tower_hall",
-        "item_id": "bezel_key"
-      },
-      {
-        "id": "solve_music_box",
-        "verb": "solve",
-        "name": "Решить музыкальную шкатулку",
-        "success_message": "Решить музыкальную шкатулку выполнено.",
-        "segment_id": "clock_tower",
-        "metrics": {
-          "threat": 0.0,
-          "expected_actions": 1.0,
-          "intensity": {
-            "head": 0.8,
-            "pressure": 0.4
-          }
-        },
-        "effects": [
-          {
-            "op": "ADD_ITEM",
-            "item_id": "chronos_chain"
-          },
-          {
-            "op": "ADD_ITEM",
-            "item_id": "silver_gear"
-          }
-        ],
-        "prerequisite": {
-          "op": "HAS_ITEM",
-          "item_id": "winder_key"
-        },
-        "target_id": "music_box",
-        "location_id": "tower_mech_room",
-        "allowed_options": [
-          "правильная_мелодия"
-        ]
-      },
-      {
-        "id": "take_gold_gear",
-        "verb": "take",
-        "name": "Получить золотую шестерню",
-        "success_message": "Получить золотую шестерню выполнено.",
-        "segment_id": "clock_tower",
-        "metrics": {
-          "threat": 0.0,
-          "expected_actions": 1.0,
-          "intensity": {
-            "head": 0.8,
-            "pressure": 0.4
-          }
-        },
-        "effects": [
-          {
-            "op": "ADD_ITEM",
-            "item_id": "gold_gear"
-          }
-        ],
-        "prerequisite": {},
-        "target_id": "gold_gear",
-        "location_id": "tower_mech_room"
-      },
-      {
-        "id": "assemble_chronos_gear",
-        "verb": "act",
-        "name": "Собрать шестерню Хроноса",
-        "success_message": "Собрать шестерню Хроноса выполнено.",
-        "segment_id": "clock_tower",
-        "metrics": {
-          "threat": 0.0,
-          "expected_actions": 1.0,
-          "intensity": {
-            "head": 0.8,
-            "pressure": 0.4
-          }
-        },
-        "effects": [
-          {
-            "op": "REMOVE_ITEM",
-            "item_id": "silver_gear"
-          },
-          {
-            "op": "REMOVE_ITEM",
-            "item_id": "gold_gear"
-          },
-          {
-            "op": "ADD_ITEM",
-            "item_id": "chronos_gear"
-          }
-        ],
-        "prerequisite": {
-          "op": "ALL",
-          "children": [
-            {
-              "op": "HAS_ITEM",
-              "item_id": "silver_gear"
-            },
-            {
-              "op": "HAS_ITEM",
-              "item_id": "gold_gear"
-            }
-          ]
-        },
-        "target_id": "chronos_gear",
-        "location_id": "tower_mech_room"
-      },
-      {
-        "id": "open_chronos_gate",
-        "verb": "use",
-        "name": "Открыть путь во двор башни",
-        "success_message": "Открыть путь во двор башни выполнено.",
-        "segment_id": "clock_tower",
-        "metrics": {
-          "threat": 0.0,
-          "expected_actions": 1.0,
-          "intensity": {
-            "head": 0.8,
-            "pressure": 0.4
-          }
-        },
-        "effects": [
-          {
-            "op": "OPEN_GATE",
-            "gate_id": "chronos_gate"
-          }
-        ],
-        "prerequisite": {},
-        "target_id": "chronos_gate",
-        "location_id": "tower_mech_room",
-        "item_id": "chronos_key"
-      },
-      {
-        "id": "take_recorder",
-        "verb": "take",
-        "name": "Получить диктофон",
-        "success_message": "Получить диктофон выполнено.",
-        "segment_id": "hospital",
-        "metrics": {
-          "threat": 0.0,
-          "expected_actions": 1.0,
-          "intensity": {
-            "head": 0.8,
-            "pressure": 0.4
-          }
-        },
-        "effects": [
-          {
-            "op": "ADD_ITEM",
-            "item_id": "tape_recorder"
-          }
-        ],
-        "prerequisite": {},
-        "target_id": "tape_recorder",
-        "location_id": "hospital_lobby"
-      },
-      {
-        "id": "activate_elevator",
-        "verb": "use",
-        "name": "Активировать лифт диктофоном",
-        "success_message": "Активировать лифт диктофоном выполнено.",
-        "segment_id": "hospital",
-        "metrics": {
-          "threat": 0.0,
-          "expected_actions": 1.0,
-          "intensity": {
-            "head": 0.8,
-            "pressure": 0.4
-          }
-        },
-        "effects": [
-          {
-            "op": "OPEN_GATE",
-            "gate_id": "elevator_gate"
-          }
-        ],
-        "prerequisite": {},
-        "target_id": "elevator_panel",
-        "location_id": "hospital_lobby",
-        "item_id": "tape_recorder"
-      },
-      {
-        "id": "take_sickroom_key",
-        "verb": "take",
-        "name": "Получить ключ палаты",
-        "success_message": "Получить ключ палаты выполнено.",
-        "segment_id": "hospital",
-        "metrics": {
-          "threat": 0.0,
-          "expected_actions": 1.0,
-          "intensity": {
-            "head": 0.8,
-            "pressure": 0.4
-          }
-        },
-        "effects": [
-          {
-            "op": "ADD_ITEM",
-            "item_id": "sickroom_key"
-          }
-        ],
-        "prerequisite": {},
-        "target_id": "sickroom_key",
-        "location_id": "hospital_4f"
-      },
-      {
-        "id": "open_sickroom",
-        "verb": "use",
-        "name": "Открыть палату",
-        "success_message": "Открыть палату выполнено.",
-        "segment_id": "hospital",
-        "metrics": {
-          "threat": 0.0,
-          "expected_actions": 1.0,
-          "intensity": {
-            "head": 0.8,
-            "pressure": 0.4
-          }
-        },
-        "effects": [
-          {
-            "op": "OPEN_GATE",
-            "gate_id": "sickroom_gate"
-          }
-        ],
-        "prerequisite": {},
-        "target_id": "sickroom_gate",
-        "location_id": "hospital_4f",
-        "item_id": "sickroom_key"
-      },
-      {
-        "id": "take_vaccine_base",
-        "verb": "take",
-        "name": "Получить основу вакцины",
-        "success_message": "Получить основу вакцины выполнено.",
-        "segment_id": "hospital",
-        "metrics": {
-          "threat": 0.0,
-          "expected_actions": 1.0,
-          "intensity": {
-            "head": 0.8,
-            "pressure": 0.4
-          }
-        },
-        "effects": [
-          {
-            "op": "ADD_ITEM",
-            "item_id": "vaccine_base"
-          }
-        ],
-        "prerequisite": {},
-        "target_id": "vaccine_base",
-        "location_id": "hospital_4f"
-      },
-      {
-        "id": "take_vaccine_medium",
-        "verb": "take",
-        "name": "Получить среду вакцины",
-        "success_message": "Получить среду вакцины выполнено.",
-        "segment_id": "hospital",
-        "metrics": {
-          "threat": 0.0,
-          "expected_actions": 1.0,
-          "intensity": {
-            "head": 0.8,
-            "pressure": 0.4
-          }
-        },
-        "effects": [
-          {
-            "op": "ADD_ITEM",
-            "item_id": "vaccine_medium"
-          }
-        ],
-        "prerequisite": {},
-        "target_id": "vaccine_medium",
-        "location_id": "vaccine_lab"
-      },
-      {
-        "id": "assemble_vaccine",
-        "verb": "act",
-        "name": "Собрать вакцину",
-        "success_message": "Собрать вакцину выполнено.",
-        "segment_id": "hospital",
-        "metrics": {
-          "threat": 0.0,
-          "expected_actions": 1.0,
-          "intensity": {
-            "head": 0.8,
-            "pressure": 0.4
-          }
-        },
-        "effects": [
-          {
-            "op": "COMPLETE_TASK",
-            "task_id": "re3_goal"
-          }
-        ],
-        "prerequisite": {
-          "op": "ALL",
-          "children": [
-            {
-              "op": "HAS_ITEM",
-              "item_id": "vaccine_base"
-            },
-            {
-              "op": "HAS_ITEM",
-              "item_id": "vaccine_medium"
-            }
-          ]
-        },
-        "target_id": "re3_goal",
-        "location_id": "vaccine_lab"
-      },
-      {
-        "id": "assemble_chronos_key",
-        "verb": "act",
-        "name": "Собрать ключ Хроноса",
-        "target_id": "chronos_key",
-        "location_id": "tower_mech_room",
-        "prerequisite": {
-          "op": "ALL",
-          "children": [
-            {
-              "op": "HAS_ITEM",
-              "item_id": "winder_key"
-            },
-            {
-              "op": "HAS_ITEM",
-              "item_id": "chronos_chain"
-            }
-          ]
-        },
-        "effects": [
-          {
-            "op": "REMOVE_ITEM",
-            "item_id": "winder_key"
-          },
-          {
-            "op": "REMOVE_ITEM",
-            "item_id": "chronos_chain"
-          },
-          {
-            "op": "ADD_ITEM",
-            "item_id": "chronos_key"
-          }
-        ],
-        "success_message": "Ключ Хроноса собран.",
-        "segment_id": "clock_tower",
-        "metrics": {
-          "threat": 0.0,
-          "expected_actions": 1.0,
-          "intensity": {
-            "head": 0.8,
-            "pressure": 0.4
-          }
-        }
-      },
-      {
-        "id": "open_hospital_route",
-        "verb": "use",
-        "name": "Открыть выход к госпиталю шестернёй Хроноса",
-        "target_id": "hospital_route_gate",
-        "item_id": "chronos_gear",
-        "location_id": "tower_courtyard",
-        "prerequisite": {
-          "op": "HAS_ITEM",
-          "item_id": "chronos_gear"
-        },
-        "effects": [
-          {
-            "op": "OPEN_GATE",
-            "gate_id": "hospital_route_gate"
-          }
-        ],
-        "success_message": "Выход к госпиталю открыт.",
-        "reveal_policy": "guaranteed",
-        "segment_id": "clock_tower",
-        "metrics": {
-          "threat": 0.0,
-          "expected_actions": 1.0,
-          "intensity": {
-            "head": 0.8,
-            "pressure": 0.4
-          }
-        }
-      }
-    ],
-    "locations": {
-      "downtown_hub": {
-        "name": "Городской узел",
-        "connections": [
-          {
-            "to": "clock_tower_entry",
-            "segment_id": "entry",
-            "metrics": {
-              "threat": 0.0,
-              "expected_actions": 1.0,
-              "intensity": {
-                "head": 0.6,
-                "pressure": 0.3
-              }
-            }
-          }
-        ]
-      },
-      "clock_tower_entry": {
-        "name": "Вход в часовую башню",
-        "reveals": [
-          "bezel_gate",
-          "chronos_gate",
-          "hospital_route_gate"
-        ],
-        "connections": [
-          {
-            "to": "downtown_hub",
-            "segment_id": "entry",
-            "metrics": {
-              "threat": 0.0,
-              "expected_actions": 1.0,
-              "intensity": {
-                "head": 0.6,
-                "pressure": 0.3
-              }
-            }
-          },
-          {
-            "to": "tower_hall",
-            "segment_id": "clock_tower",
-            "metrics": {
-              "threat": 0.0,
-              "expected_actions": 1.0,
-              "intensity": {
-                "head": 0.6,
-                "pressure": 0.3
-              }
-            }
-          }
-        ]
-      },
-      "tower_hall": {
-        "name": "Главный зал часовой башни",
-        "reveals": [
-          "bezel_gate",
-          "chronos_gate",
-          "hospital_route_gate",
-          "winder_key"
-        ],
-        "connections": [
-          {
-            "to": "clock_tower_entry",
-            "segment_id": "clock_tower",
-            "metrics": {
-              "threat": 0.0,
-              "expected_actions": 1.0,
-              "intensity": {
-                "head": 0.6,
-                "pressure": 0.3
-              }
-            }
-          },
-          {
-            "to": "tower_bedroom",
-            "segment_id": "clock_tower",
-            "metrics": {
-              "threat": 0.0,
-              "expected_actions": 1.0,
-              "intensity": {
-                "head": 0.6,
-                "pressure": 0.3
-              }
-            }
-          },
-          {
-            "to": "tower_mech_room",
-            "segment_id": "clock_tower",
-            "metrics": {
-              "threat": 0.0,
-              "expected_actions": 1.0,
-              "intensity": {
-                "head": 0.6,
-                "pressure": 0.3
-              }
-            },
-            "gate_id": "bezel_gate"
-          }
-        ]
-      },
-      "tower_bedroom": {
-        "name": "Спальня часовой башни",
-        "connections": [
-          {
-            "to": "tower_hall",
-            "segment_id": "clock_tower",
-            "metrics": {
-              "threat": 0.0,
-              "expected_actions": 1.0,
-              "intensity": {
-                "head": 0.6,
-                "pressure": 0.3
-              }
-            }
-          }
-        ],
-        "reveals": [
-          "bezel_key"
-        ]
-      },
-      "tower_mech_room": {
-        "name": "Механизм часовой башни",
-        "connections": [
-          {
-            "to": "tower_hall",
-            "segment_id": "clock_tower",
-            "metrics": {
-              "threat": 0.0,
-              "expected_actions": 1.0,
-              "intensity": {
-                "head": 0.6,
-                "pressure": 0.3
-              }
-            },
-            "gate_id": "bezel_gate"
-          },
-          {
-            "to": "tower_courtyard",
-            "segment_id": "clock_tower",
-            "metrics": {
-              "threat": 0.0,
-              "expected_actions": 1.0,
-              "intensity": {
-                "head": 0.6,
-                "pressure": 0.3
-              }
-            },
-            "gate_id": "chronos_gate"
-          }
-        ],
-        "reveals": [
-          "music_box",
-          "chronos_chain",
-          "silver_gear",
-          "gold_gear",
-          "chronos_gear",
-          "chronos_key"
-        ]
-      },
-      "tower_courtyard": {
-        "name": "Двор часовой башни",
-        "connections": [
-          {
-            "to": "tower_mech_room",
-            "segment_id": "clock_tower",
-            "metrics": {
-              "threat": 0.0,
-              "expected_actions": 1.0,
-              "intensity": {
-                "head": 0.6,
-                "pressure": 0.3
-              }
-            },
-            "gate_id": "chronos_gate"
-          },
-          {
-            "to": "hospital_entrance",
-            "segment_id": "hospital",
-            "metrics": {
-              "threat": 0.0,
-              "expected_actions": 1.0,
-              "intensity": {
-                "head": 0.6,
-                "pressure": 0.3
-              }
-            },
-            "gate_id": "hospital_route_gate"
-          }
-        ],
-        "reveals": [
-          "hospital_route_gate"
-        ]
-      },
-      "hospital_entrance": {
-        "name": "Вход в госпиталь",
-        "connections": [
-          {
-            "to": "tower_courtyard",
-            "segment_id": "hospital",
-            "metrics": {
-              "threat": 0.0,
-              "expected_actions": 1.0,
-              "intensity": {
-                "head": 0.6,
-                "pressure": 0.3
-              }
-            },
-            "gate_id": "hospital_route_gate"
-          },
-          {
-            "to": "hospital_lobby",
-            "segment_id": "hospital",
-            "metrics": {
-              "threat": 0.0,
-              "expected_actions": 1.0,
-              "intensity": {
-                "head": 0.6,
-                "pressure": 0.3
-              }
-            }
-          }
-        ]
-      },
-      "hospital_lobby": {
-        "name": "Холл госпиталя",
-        "reveals": [
-          "elevator_panel",
-          "elevator_gate",
-          "tape_recorder"
-        ],
-        "connections": [
-          {
-            "to": "hospital_entrance",
-            "segment_id": "hospital",
-            "metrics": {
-              "threat": 0.0,
-              "expected_actions": 1.0,
-              "intensity": {
-                "head": 0.6,
-                "pressure": 0.3
-              }
-            }
-          },
-          {
-            "to": "hospital_save_room",
-            "segment_id": "hospital",
-            "metrics": {
-              "threat": 0.0,
-              "expected_actions": 1.0,
-              "intensity": {
-                "head": 0.6,
-                "pressure": 0.3
-              }
-            }
-          },
-          {
-            "to": "hospital_elevator",
-            "segment_id": "hospital",
-            "metrics": {
-              "threat": 0.0,
-              "expected_actions": 1.0,
-              "intensity": {
-                "head": 0.6,
-                "pressure": 0.3
-              }
-            }
-          }
-        ]
-      },
-      "hospital_save_room": {
-        "name": "Комната сохранения госпиталя",
-        "connections": [
-          {
-            "to": "hospital_lobby",
-            "segment_id": "hospital",
-            "metrics": {
-              "threat": 0.0,
-              "expected_actions": 1.0,
-              "intensity": {
-                "head": 0.6,
-                "pressure": 0.3
-              }
-            }
-          }
-        ]
-      },
-      "hospital_elevator": {
-        "name": "Лифт госпиталя",
-        "connections": [
-          {
-            "to": "hospital_lobby",
-            "segment_id": "hospital",
-            "metrics": {
-              "threat": 0.0,
-              "expected_actions": 1.0,
-              "intensity": {
-                "head": 0.6,
-                "pressure": 0.3
-              }
-            }
-          },
-          {
-            "to": "hospital_4f",
-            "segment_id": "hospital",
-            "metrics": {
-              "threat": 0.0,
-              "expected_actions": 1.0,
-              "intensity": {
-                "head": 0.6,
-                "pressure": 0.3
-              }
-            },
-            "gate_id": "elevator_gate"
-          }
-        ]
-      },
-      "hospital_4f": {
-        "name": "Четвёртый этаж госпиталя",
-        "reveals": [
-          "sickroom_gate",
-          "sickroom_key",
-          "vaccine_base"
-        ],
-        "connections": [
-          {
-            "to": "hospital_elevator",
-            "segment_id": "hospital",
-            "metrics": {
-              "threat": 0.0,
-              "expected_actions": 1.0,
-              "intensity": {
-                "head": 0.6,
-                "pressure": 0.3
-              }
-            },
-            "gate_id": "elevator_gate"
-          },
-          {
-            "to": "sickroom",
-            "segment_id": "hospital",
-            "metrics": {
-              "threat": 0.0,
-              "expected_actions": 1.0,
-              "intensity": {
-                "head": 0.6,
-                "pressure": 0.3
-              }
-            },
-            "gate_id": "sickroom_gate"
-          }
-        ]
-      },
-      "sickroom": {
-        "name": "Палата",
-        "connections": [
-          {
-            "to": "hospital_4f",
-            "segment_id": "hospital",
-            "metrics": {
-              "threat": 0.0,
-              "expected_actions": 1.0,
-              "intensity": {
-                "head": 0.6,
-                "pressure": 0.3
-              }
-            },
-            "gate_id": "sickroom_gate"
-          },
-          {
-            "to": "vaccine_lab",
-            "segment_id": "hospital",
-            "metrics": {
-              "threat": 0.0,
-              "expected_actions": 1.0,
-              "intensity": {
-                "head": 0.6,
-                "pressure": 0.3
-              }
-            }
-          }
-        ]
-      },
-      "vaccine_lab": {
-        "name": "Лаборатория вакцины",
-        "connections": [
-          {
-            "to": "sickroom",
-            "segment_id": "hospital",
-            "metrics": {
-              "threat": 0.0,
-              "expected_actions": 1.0,
-              "intensity": {
-                "head": 0.6,
-                "pressure": 0.3
-              }
-            }
-          }
-        ],
-        "reveals": [
-          "vaccine_medium",
-          "re3_goal"
-        ]
-      }
-    },
-    "relations": [
-      {
-        "id": "rel_bezel",
-        "type": "unlocks",
-        "source": "bezel_key",
-        "target": "bezel_gate"
-      },
-      {
-        "id": "rel_chronos",
-        "type": "unlocks",
-        "source": "chronos_key",
-        "target": "chronos_gate"
-      },
-      {
-        "id": "rel_sickroom",
-        "type": "unlocks",
-        "source": "sickroom_key",
-        "target": "sickroom_gate"
-      },
-      {
-        "id": "rel_chronos_key",
-        "type": "unlocks",
-        "source": "chronos_key",
-        "target": "chronos_gate"
-      },
-      {
-        "id": "rel_hospital_route",
-        "type": "unlocks",
-        "source": "chronos_gear",
-        "target": "hospital_route_gate"
-      }
-    ],
-    "beats": [
-      {
-        "id": "beat_take_winder",
-        "type": "quest",
-        "purpose": "Получить заводной ключ",
-        "intensity": {
-          "head": 0.8,
-          "pressure": 0.4
-        },
-        "action_ids": [
-          "take_winder"
-        ]
-      },
-      {
-        "id": "beat_take_bezel",
-        "type": "quest",
-        "purpose": "Получить ключ с безелем",
-        "intensity": {
-          "head": 0.8,
-          "pressure": 0.4
-        },
-        "action_ids": [
-          "take_bezel"
-        ]
-      },
-      {
-        "id": "beat_open_balcony",
-        "type": "quest",
-        "purpose": "Открыть доступ к механизму",
-        "intensity": {
-          "head": 0.8,
-          "pressure": 0.4
-        },
-        "action_ids": [
-          "open_balcony"
-        ]
-      },
-      {
-        "id": "beat_solve_music_box",
-        "type": "quest",
-        "purpose": "Решить музыкальную шкатулку",
-        "intensity": {
-          "head": 0.8,
-          "pressure": 0.4
-        },
-        "action_ids": [
-          "solve_music_box"
-        ]
-      },
-      {
-        "id": "beat_take_gold_gear",
-        "type": "quest",
-        "purpose": "Получить золотую шестерню",
-        "intensity": {
-          "head": 0.8,
-          "pressure": 0.4
-        },
-        "action_ids": [
-          "take_gold_gear"
-        ]
-      },
-      {
-        "id": "beat_assemble_chronos_gear",
-        "type": "quest",
-        "purpose": "Собрать шестерню Хроноса",
-        "intensity": {
-          "head": 0.8,
-          "pressure": 0.4
-        },
-        "action_ids": [
-          "assemble_chronos_gear"
-        ]
-      },
-      {
-        "id": "beat_open_chronos_gate",
-        "type": "quest",
-        "purpose": "Открыть путь во двор башни",
-        "intensity": {
-          "head": 0.8,
-          "pressure": 0.4
-        },
-        "action_ids": [
-          "open_chronos_gate"
-        ]
-      },
-      {
-        "id": "beat_take_recorder",
-        "type": "quest",
-        "purpose": "Получить диктофон",
-        "intensity": {
-          "head": 0.8,
-          "pressure": 0.4
-        },
-        "action_ids": [
-          "take_recorder"
-        ]
-      },
-      {
-        "id": "beat_activate_elevator",
-        "type": "quest",
-        "purpose": "Активировать лифт диктофоном",
-        "intensity": {
-          "head": 0.8,
-          "pressure": 0.4
-        },
-        "action_ids": [
-          "activate_elevator"
-        ]
-      },
-      {
-        "id": "beat_take_sickroom_key",
-        "type": "quest",
-        "purpose": "Получить ключ палаты",
-        "intensity": {
-          "head": 0.8,
-          "pressure": 0.4
-        },
-        "action_ids": [
-          "take_sickroom_key"
-        ]
-      },
-      {
-        "id": "beat_open_sickroom",
-        "type": "quest",
-        "purpose": "Открыть палату",
-        "intensity": {
-          "head": 0.8,
-          "pressure": 0.4
-        },
-        "action_ids": [
-          "open_sickroom"
-        ]
-      },
-      {
-        "id": "beat_take_vaccine_base",
-        "type": "quest",
-        "purpose": "Получить основу вакцины",
-        "intensity": {
-          "head": 0.8,
-          "pressure": 0.4
-        },
-        "action_ids": [
-          "take_vaccine_base"
-        ]
-      },
-      {
-        "id": "beat_take_vaccine_medium",
-        "type": "quest",
-        "purpose": "Получить среду вакцины",
-        "intensity": {
-          "head": 0.8,
-          "pressure": 0.4
-        },
-        "action_ids": [
-          "take_vaccine_medium"
-        ]
-      },
-      {
-        "id": "beat_assemble_vaccine",
-        "type": "quest",
-        "purpose": "Собрать вакцину",
-        "intensity": {
-          "head": 0.8,
-          "pressure": 0.4
-        },
-        "action_ids": [
-          "assemble_vaccine"
-        ]
-      },
-      {
-        "id": "beat_assemble_chronos_key",
-        "type": "quest",
-        "purpose": "Собрать ключ Хроноса",
-        "intensity": {
-          "head": 0.8,
-          "pressure": 0.4
-        },
-        "action_ids": [
-          "assemble_chronos_key"
-        ]
-      },
-      {
-        "id": "beat_open_hospital_route",
-        "type": "quest",
-        "purpose": "Открыть выход к госпиталю шестернёй Хроноса",
-        "intensity": {
-          "head": 0.8,
-          "pressure": 0.4
-        },
-        "action_ids": [
-          "open_hospital_route"
-        ]
-      }
-    ],
-    "expected_length_actions": 18,
-    "tension_budget": {
-      "channels": [
-        "head",
-        "pressure"
-      ],
-      "segments": [
-        {
-          "id": "entry",
-          "budget": {
-            "head": 8.0,
-            "pressure": 6.0
-          }
-        },
-        {
-          "id": "clock_tower",
-          "budget": {
-            "head": 14.0,
-            "pressure": 10.0
-          }
-        },
-        {
-          "id": "hospital",
-          "budget": {
-            "head": 12.0,
-            "pressure": 10.0
-          }
-        }
-      ]
-    },
-    "reserve_slots": [
-      {
-        "id": "slot_nemesis_clock",
-        "type": "transition_encounter",
-        "from_location_id": "tower_hall",
-        "to_location_id": "tower_mech_room",
-        "segment_id": "clock_tower",
-        "limit": 1
-      },
-      {
-        "id": "slot_nemesis_hospital",
-        "type": "return_threat",
-        "from_location_id": "hospital_lobby",
-        "to_location_id": "hospital_entrance",
-        "segment_id": "hospital",
-        "limit": 1
-      }
-    ],
-    "metadata": {
-      "benchmark_game": "Resident Evil 3: Nemesis",
-      "summary": "Часовая башня: заводной и безелевый ключи, музыкальная шкатулка, Chronos Chain, ключ Хроноса и пара шестерён; затем госпиталь с диктофоном, лифтом, ключом палаты и двумя компонентами вакцины.",
-      "sources": [
-        "https://gamefaqs.gamespot.com/ps/198459-resident-evil-3-nemesis/faqs/9313",
-        "https://gamefaqs.gamespot.com/ps/198459-resident-evil-3-nemesis/faqs/24033",
-        "https://www.youtube.com/watch?v=TdNDtPUM8Yk"
-      ],
-      "scope": "Структурная реконструкция Clock Tower → Hospital; не полная карта кампании."
-    }
-  },
-  "survival": {
-    "threats": [
-      {
-        "id": "nemesis_pursuit",
-        "name": "Преследование Немезисом",
-        "quest_refs": [
-          "bezel_gate",
-          "chronos_gate",
-          "re3_goal"
-        ],
-        "pressure": 5.0
-      }
-    ],
-    "resources": [
-      {
-        "id": "re3_ammo",
-        "name": "Боеприпасы",
-        "amount": 16,
-        "quest_refs": [
-          "music_box"
-        ]
-      }
-    ],
-    "healing": [
-      {
-        "id": "re3_first_aid",
-        "name": "Аптечный набор",
-        "amount": 1,
-        "quest_refs": [
-          "vaccine_base"
-        ]
-      }
-    ],
-    "encounters": [
-      {
-        "id": "nemesis_clock_encounter",
-        "name": "Столкновение у часовой башни",
-        "quest_refs": [
-          "chronos_gate"
-        ]
-      }
-    ],
-    "saves": [
-      {
-        "id": "hospital_save",
-        "name": "Точка сохранения госпиталя",
-        "quest_refs": [
-          "elevator_panel"
-        ]
-      }
-    ],
-    "placements": []
-  },
-  "demo_commands": [
-    "перейти clock_tower_entry",
-    "перейти tower_hall",
-    "взять winder_key",
-    "перейти tower_bedroom",
-    "взять bezel_key",
-    "перейти tower_hall",
-    "использовать bezel_key на bezel_gate",
-    "перейти tower_mech_room",
-    "решить music_box правильная_мелодия",
-    "взять gold_gear",
-    "действие assemble_chronos_key",
-    "действие assemble_chronos_gear",
-    "использовать chronos_key на chronos_gate",
-    "перейти tower_courtyard",
-    "использовать chronos_gear на hospital_route_gate",
-    "перейти hospital_entrance",
-    "перейти hospital_lobby",
-    "взять tape_recorder",
-    "использовать tape_recorder на elevator_panel",
-    "перейти hospital_elevator",
-    "перейти hospital_4f",
-    "взять sickroom_key",
-    "взять vaccine_base",
-    "использовать sickroom_key на sickroom_gate",
-    "перейти sickroom",
-    "перейти vaccine_lab",
-    "взять vaccine_medium",
-    "действие assemble_vaccine"
-  ]
+	"demo_commands": [
+		"перейти clock_tower_entry",
+		"перейти tower_hall",
+		"взять winder_key",
+		"перейти tower_bedroom",
+		"взять bezel_key",
+		"перейти tower_hall",
+		"использовать bezel_key на bezel_gate",
+		"перейти tower_mech_room",
+		"решить music_box правильная_мелодия",
+		"взять gold_gear",
+		"действие assemble_chronos_key",
+		"действие assemble_chronos_gear",
+		"использовать chronos_key на chronos_gate",
+		"перейти tower_courtyard",
+		"использовать chronos_gear на hospital_route_gate",
+		"перейти hospital_entrance",
+		"перейти hospital_lobby",
+		"взять tape_recorder",
+		"использовать tape_recorder на elevator_panel",
+		"перейти hospital_elevator",
+		"перейти hospital_4f",
+		"взять sickroom_key",
+		"взять vaccine_base",
+		"использовать sickroom_key на sickroom_gate",
+		"перейти sickroom",
+		"перейти vaccine_lab",
+		"взять vaccine_medium",
+		"действие assemble_vaccine"
+	],
+	"quest": {
+		"actions": [
+			{
+				"effects": [
+					{
+						"item_id": "winder_key",
+						"op": "ADD_ITEM"
+					}
+				],
+				"id": "take_winder",
+				"location_id": "tower_hall",
+				"metrics": {
+					"expected_actions": 1.0,
+					"intensity": {
+						"head": 0.8,
+						"pressure": 0.4
+					},
+					"threat": 0.0
+				},
+				"name": "Получить заводной ключ",
+				"prerequisite": {},
+				"segment_id": "clock_tower",
+				"success_message": "Получить заводной ключ выполнено.",
+				"target_id": "winder_key",
+				"verb": "take"
+			},
+			{
+				"effects": [
+					{
+						"item_id": "bezel_key",
+						"op": "ADD_ITEM"
+					}
+				],
+				"id": "take_bezel",
+				"location_id": "tower_bedroom",
+				"metrics": {
+					"expected_actions": 1.0,
+					"intensity": {
+						"head": 0.8,
+						"pressure": 0.4
+					},
+					"threat": 0.0
+				},
+				"name": "Получить ключ с безелем",
+				"prerequisite": {},
+				"segment_id": "clock_tower",
+				"success_message": "Получить ключ с безелем выполнено.",
+				"target_id": "bezel_key",
+				"verb": "take"
+			},
+			{
+				"effects": [
+					{
+						"gate_id": "bezel_gate",
+						"op": "OPEN_GATE"
+					}
+				],
+				"id": "open_balcony",
+				"item_id": "bezel_key",
+				"location_id": "tower_hall",
+				"metrics": {
+					"expected_actions": 1.0,
+					"intensity": {
+						"head": 0.8,
+						"pressure": 0.4
+					},
+					"threat": 0.0
+				},
+				"name": "Открыть доступ к механизму",
+				"prerequisite": {},
+				"reveal_policy": "guaranteed",
+				"segment_id": "clock_tower",
+				"success_message": "Открыть доступ к механизму выполнено.",
+				"target_id": "bezel_gate",
+				"verb": "use"
+			},
+			{
+				"allowed_options": [
+					"правильная_мелодия"
+				],
+				"effects": [
+					{
+						"item_id": "chronos_chain",
+						"op": "ADD_ITEM"
+					},
+					{
+						"item_id": "silver_gear",
+						"op": "ADD_ITEM"
+					}
+				],
+				"id": "solve_music_box",
+				"location_id": "tower_mech_room",
+				"metrics": {
+					"expected_actions": 1.0,
+					"intensity": {
+						"head": 0.8,
+						"pressure": 0.4
+					},
+					"threat": 0.0
+				},
+				"name": "Решить музыкальную шкатулку",
+				"prerequisite": {
+					"item_id": "winder_key",
+					"op": "HAS_ITEM"
+				},
+				"segment_id": "clock_tower",
+				"success_message": "Решить музыкальную шкатулку выполнено.",
+				"target_id": "music_box",
+				"verb": "solve"
+			},
+			{
+				"effects": [
+					{
+						"item_id": "gold_gear",
+						"op": "ADD_ITEM"
+					}
+				],
+				"id": "take_gold_gear",
+				"location_id": "tower_mech_room",
+				"metrics": {
+					"expected_actions": 1.0,
+					"intensity": {
+						"head": 0.8,
+						"pressure": 0.4
+					},
+					"threat": 0.0
+				},
+				"name": "Получить золотую шестерню",
+				"prerequisite": {},
+				"segment_id": "clock_tower",
+				"success_message": "Получить золотую шестерню выполнено.",
+				"target_id": "gold_gear",
+				"verb": "take"
+			},
+			{
+				"effects": [
+					{
+						"item_id": "silver_gear",
+						"op": "REMOVE_ITEM"
+					},
+					{
+						"item_id": "gold_gear",
+						"op": "REMOVE_ITEM"
+					},
+					{
+						"item_id": "chronos_gear",
+						"op": "ADD_ITEM"
+					}
+				],
+				"id": "assemble_chronos_gear",
+				"location_id": "tower_mech_room",
+				"metrics": {
+					"expected_actions": 1.0,
+					"intensity": {
+						"head": 0.8,
+						"pressure": 0.4
+					},
+					"threat": 0.0
+				},
+				"name": "Собрать шестерню Хроноса",
+				"prerequisite": {
+					"children": [
+						{
+							"item_id": "silver_gear",
+							"op": "HAS_ITEM"
+						},
+						{
+							"item_id": "gold_gear",
+							"op": "HAS_ITEM"
+						}
+					],
+					"op": "ALL"
+				},
+				"segment_id": "clock_tower",
+				"success_message": "Собрать шестерню Хроноса выполнено.",
+				"target_id": "chronos_gear",
+				"verb": "act"
+			},
+			{
+				"effects": [
+					{
+						"gate_id": "chronos_gate",
+						"op": "OPEN_GATE"
+					}
+				],
+				"id": "open_chronos_gate",
+				"item_id": "chronos_key",
+				"location_id": "tower_mech_room",
+				"metrics": {
+					"expected_actions": 1.0,
+					"intensity": {
+						"head": 0.8,
+						"pressure": 0.4
+					},
+					"threat": 0.0
+				},
+				"name": "Открыть путь во двор башни",
+				"prerequisite": {},
+				"reveal_policy": "guaranteed",
+				"segment_id": "clock_tower",
+				"success_message": "Открыть путь во двор башни выполнено.",
+				"target_id": "chronos_gate",
+				"verb": "use"
+			},
+			{
+				"effects": [
+					{
+						"item_id": "tape_recorder",
+						"op": "ADD_ITEM"
+					}
+				],
+				"id": "take_recorder",
+				"location_id": "hospital_lobby",
+				"metrics": {
+					"expected_actions": 1.0,
+					"intensity": {
+						"head": 0.8,
+						"pressure": 0.4
+					},
+					"threat": 0.0
+				},
+				"name": "Получить диктофон",
+				"prerequisite": {},
+				"segment_id": "hospital",
+				"success_message": "Получить диктофон выполнено.",
+				"target_id": "tape_recorder",
+				"verb": "take"
+			},
+			{
+				"effects": [
+					{
+						"gate_id": "elevator_gate",
+						"op": "OPEN_GATE"
+					}
+				],
+				"id": "activate_elevator",
+				"item_id": "tape_recorder",
+				"location_id": "hospital_lobby",
+				"metrics": {
+					"expected_actions": 1.0,
+					"intensity": {
+						"head": 0.8,
+						"pressure": 0.4
+					},
+					"threat": 0.0
+				},
+				"name": "Активировать лифт диктофоном",
+				"prerequisite": {},
+				"segment_id": "hospital",
+				"success_message": "Активировать лифт диктофоном выполнено.",
+				"target_id": "elevator_panel",
+				"verb": "use"
+			},
+			{
+				"effects": [
+					{
+						"item_id": "sickroom_key",
+						"op": "ADD_ITEM"
+					}
+				],
+				"id": "take_sickroom_key",
+				"location_id": "hospital_4f",
+				"metrics": {
+					"expected_actions": 1.0,
+					"intensity": {
+						"head": 0.8,
+						"pressure": 0.4
+					},
+					"threat": 0.0
+				},
+				"name": "Получить ключ палаты",
+				"prerequisite": {},
+				"segment_id": "hospital",
+				"success_message": "Получить ключ палаты выполнено.",
+				"target_id": "sickroom_key",
+				"verb": "take"
+			},
+			{
+				"effects": [
+					{
+						"gate_id": "sickroom_gate",
+						"op": "OPEN_GATE"
+					}
+				],
+				"id": "open_sickroom",
+				"item_id": "sickroom_key",
+				"location_id": "hospital_4f",
+				"metrics": {
+					"expected_actions": 1.0,
+					"intensity": {
+						"head": 0.8,
+						"pressure": 0.4
+					},
+					"threat": 0.0
+				},
+				"name": "Открыть палату",
+				"prerequisite": {},
+				"reveal_policy": "guaranteed",
+				"segment_id": "hospital",
+				"success_message": "Открыть палату выполнено.",
+				"target_id": "sickroom_gate",
+				"verb": "use"
+			},
+			{
+				"effects": [
+					{
+						"item_id": "vaccine_base",
+						"op": "ADD_ITEM"
+					}
+				],
+				"id": "take_vaccine_base",
+				"location_id": "hospital_4f",
+				"metrics": {
+					"expected_actions": 1.0,
+					"intensity": {
+						"head": 0.8,
+						"pressure": 0.4
+					},
+					"threat": 0.0
+				},
+				"name": "Получить основу вакцины",
+				"prerequisite": {},
+				"segment_id": "hospital",
+				"success_message": "Получить основу вакцины выполнено.",
+				"target_id": "vaccine_base",
+				"verb": "take"
+			},
+			{
+				"effects": [
+					{
+						"item_id": "vaccine_medium",
+						"op": "ADD_ITEM"
+					}
+				],
+				"id": "take_vaccine_medium",
+				"location_id": "vaccine_lab",
+				"metrics": {
+					"expected_actions": 1.0,
+					"intensity": {
+						"head": 0.8,
+						"pressure": 0.4
+					},
+					"threat": 0.0
+				},
+				"name": "Получить среду вакцины",
+				"prerequisite": {},
+				"segment_id": "hospital",
+				"success_message": "Получить среду вакцины выполнено.",
+				"target_id": "vaccine_medium",
+				"verb": "take"
+			},
+			{
+				"effects": [
+					{
+						"op": "COMPLETE_TASK",
+						"task_id": "re3_goal"
+					}
+				],
+				"id": "assemble_vaccine",
+				"location_id": "vaccine_lab",
+				"metrics": {
+					"expected_actions": 1.0,
+					"intensity": {
+						"head": 0.8,
+						"pressure": 0.4
+					},
+					"threat": 0.0
+				},
+				"name": "Собрать вакцину",
+				"prerequisite": {
+					"children": [
+						{
+							"item_id": "vaccine_base",
+							"op": "HAS_ITEM"
+						},
+						{
+							"item_id": "vaccine_medium",
+							"op": "HAS_ITEM"
+						}
+					],
+					"op": "ALL"
+				},
+				"segment_id": "hospital",
+				"success_message": "Собрать вакцину выполнено.",
+				"target_id": "re3_goal",
+				"verb": "act"
+			},
+			{
+				"effects": [
+					{
+						"item_id": "winder_key",
+						"op": "REMOVE_ITEM"
+					},
+					{
+						"item_id": "chronos_chain",
+						"op": "REMOVE_ITEM"
+					},
+					{
+						"item_id": "chronos_key",
+						"op": "ADD_ITEM"
+					}
+				],
+				"id": "assemble_chronos_key",
+				"location_id": "tower_mech_room",
+				"metrics": {
+					"expected_actions": 1.0,
+					"intensity": {
+						"head": 0.8,
+						"pressure": 0.4
+					},
+					"threat": 0.0
+				},
+				"name": "Собрать ключ Хроноса",
+				"prerequisite": {
+					"children": [
+						{
+							"item_id": "winder_key",
+							"op": "HAS_ITEM"
+						},
+						{
+							"item_id": "chronos_chain",
+							"op": "HAS_ITEM"
+						}
+					],
+					"op": "ALL"
+				},
+				"segment_id": "clock_tower",
+				"success_message": "Ключ Хроноса собран.",
+				"target_id": "chronos_key",
+				"verb": "act"
+			},
+			{
+				"effects": [
+					{
+						"gate_id": "hospital_route_gate",
+						"op": "OPEN_GATE"
+					}
+				],
+				"id": "open_hospital_route",
+				"item_id": "chronos_gear",
+				"location_id": "tower_courtyard",
+				"metrics": {
+					"expected_actions": 1.0,
+					"intensity": {
+						"head": 0.8,
+						"pressure": 0.4
+					},
+					"threat": 0.0
+				},
+				"name": "Открыть выход к госпиталю шестернёй Хроноса",
+				"prerequisite": {
+					"item_id": "chronos_gear",
+					"op": "HAS_ITEM"
+				},
+				"reveal_policy": "guaranteed",
+				"segment_id": "clock_tower",
+				"success_message": "Выход к госпиталю открыт.",
+				"target_id": "hospital_route_gate",
+				"verb": "use"
+			}
+		],
+		"beats": [
+			{
+				"action_ids": [
+					"take_winder"
+				],
+				"id": "beat_take_winder",
+				"intensity": {
+					"head": 0.8,
+					"pressure": 0.4
+				},
+				"purpose": "Получить заводной ключ",
+				"type": "quest"
+			},
+			{
+				"action_ids": [
+					"take_bezel"
+				],
+				"id": "beat_take_bezel",
+				"intensity": {
+					"head": 0.8,
+					"pressure": 0.4
+				},
+				"purpose": "Получить ключ с безелем",
+				"type": "quest"
+			},
+			{
+				"action_ids": [
+					"open_balcony"
+				],
+				"id": "beat_open_balcony",
+				"intensity": {
+					"head": 0.8,
+					"pressure": 0.4
+				},
+				"purpose": "Открыть доступ к механизму",
+				"type": "quest"
+			},
+			{
+				"action_ids": [
+					"solve_music_box"
+				],
+				"id": "beat_solve_music_box",
+				"intensity": {
+					"head": 0.8,
+					"pressure": 0.4
+				},
+				"purpose": "Решить музыкальную шкатулку",
+				"type": "quest"
+			},
+			{
+				"action_ids": [
+					"take_gold_gear"
+				],
+				"id": "beat_take_gold_gear",
+				"intensity": {
+					"head": 0.8,
+					"pressure": 0.4
+				},
+				"purpose": "Получить золотую шестерню",
+				"type": "quest"
+			},
+			{
+				"action_ids": [
+					"assemble_chronos_gear"
+				],
+				"id": "beat_assemble_chronos_gear",
+				"intensity": {
+					"head": 0.8,
+					"pressure": 0.4
+				},
+				"purpose": "Собрать шестерню Хроноса",
+				"type": "quest"
+			},
+			{
+				"action_ids": [
+					"open_chronos_gate"
+				],
+				"id": "beat_open_chronos_gate",
+				"intensity": {
+					"head": 0.8,
+					"pressure": 0.4
+				},
+				"purpose": "Открыть путь во двор башни",
+				"type": "quest"
+			},
+			{
+				"action_ids": [
+					"take_recorder"
+				],
+				"id": "beat_take_recorder",
+				"intensity": {
+					"head": 0.8,
+					"pressure": 0.4
+				},
+				"purpose": "Получить диктофон",
+				"type": "quest"
+			},
+			{
+				"action_ids": [
+					"activate_elevator"
+				],
+				"id": "beat_activate_elevator",
+				"intensity": {
+					"head": 0.8,
+					"pressure": 0.4
+				},
+				"purpose": "Активировать лифт диктофоном",
+				"type": "quest"
+			},
+			{
+				"action_ids": [
+					"take_sickroom_key"
+				],
+				"id": "beat_take_sickroom_key",
+				"intensity": {
+					"head": 0.8,
+					"pressure": 0.4
+				},
+				"purpose": "Получить ключ палаты",
+				"type": "quest"
+			},
+			{
+				"action_ids": [
+					"open_sickroom"
+				],
+				"id": "beat_open_sickroom",
+				"intensity": {
+					"head": 0.8,
+					"pressure": 0.4
+				},
+				"purpose": "Открыть палату",
+				"type": "quest"
+			},
+			{
+				"action_ids": [
+					"take_vaccine_base"
+				],
+				"id": "beat_take_vaccine_base",
+				"intensity": {
+					"head": 0.8,
+					"pressure": 0.4
+				},
+				"purpose": "Получить основу вакцины",
+				"type": "quest"
+			},
+			{
+				"action_ids": [
+					"take_vaccine_medium"
+				],
+				"id": "beat_take_vaccine_medium",
+				"intensity": {
+					"head": 0.8,
+					"pressure": 0.4
+				},
+				"purpose": "Получить среду вакцины",
+				"type": "quest"
+			},
+			{
+				"action_ids": [
+					"assemble_vaccine"
+				],
+				"id": "beat_assemble_vaccine",
+				"intensity": {
+					"head": 0.8,
+					"pressure": 0.4
+				},
+				"purpose": "Собрать вакцину",
+				"type": "quest"
+			},
+			{
+				"action_ids": [
+					"assemble_chronos_key"
+				],
+				"id": "beat_assemble_chronos_key",
+				"intensity": {
+					"head": 0.8,
+					"pressure": 0.4
+				},
+				"purpose": "Собрать ключ Хроноса",
+				"type": "quest"
+			},
+			{
+				"action_ids": [
+					"open_hospital_route"
+				],
+				"id": "beat_open_hospital_route",
+				"intensity": {
+					"head": 0.8,
+					"pressure": 0.4
+				},
+				"purpose": "Открыть выход к госпиталю шестернёй Хроноса",
+				"type": "quest"
+			}
+		],
+		"display_name": "Часовая башня и госпиталь · RE3 Nemesis",
+		"entities": [
+			{
+				"id": "bezel_gate",
+				"location_id": "tower_hall",
+				"name": "Дверь к механизму на балконе",
+				"type": "gate"
+			},
+			{
+				"id": "chronos_gate",
+				"location_id": "tower_hall",
+				"name": "Дверь из механизма в часовой двор",
+				"type": "gate"
+			},
+			{
+				"id": "elevator_gate",
+				"location_id": "hospital_lobby",
+				"name": "Лифт на четвёртый этаж",
+				"type": "gate"
+			},
+			{
+				"id": "sickroom_gate",
+				"location_id": "hospital_4f",
+				"name": "Дверь палаты",
+				"type": "gate"
+			},
+			{
+				"id": "winder_key",
+				"location_id": "tower_hall",
+				"name": "Заводной ключ",
+				"type": "item_tool"
+			},
+			{
+				"id": "bezel_key",
+				"location_id": "tower_bedroom",
+				"name": "Ключ с безелем",
+				"type": "item_key"
+			},
+			{
+				"id": "music_box",
+				"is_lead": true,
+				"location_id": "tower_mech_room",
+				"name": "Музыкальная шкатулка",
+				"type": "puzzle"
+			},
+			{
+				"id": "chronos_chain",
+				"location_id": "tower_mech_room",
+				"name": "Цепочка Хроноса",
+				"type": "item_tool"
+			},
+			{
+				"id": "silver_gear",
+				"location_id": "tower_mech_room",
+				"name": "Серебряная шестерня",
+				"type": "item_tool"
+			},
+			{
+				"id": "gold_gear",
+				"location_id": "tower_mech_room",
+				"name": "Золотая шестерня",
+				"type": "item_tool"
+			},
+			{
+				"id": "chronos_gear",
+				"location_id": "tower_mech_room",
+				"name": "Шестерня Хроноса",
+				"type": "item_key"
+			},
+			{
+				"id": "elevator_panel",
+				"is_lead": true,
+				"location_id": "hospital_lobby",
+				"name": "Панель лифта",
+				"type": "mechanism"
+			},
+			{
+				"id": "tape_recorder",
+				"location_id": "hospital_lobby",
+				"name": "Диктофон",
+				"type": "item_tool"
+			},
+			{
+				"id": "sickroom_key",
+				"location_id": "hospital_4f",
+				"name": "Ключ палаты",
+				"type": "item_key"
+			},
+			{
+				"id": "vaccine_base",
+				"location_id": "hospital_4f",
+				"name": "Основа вакцины",
+				"type": "item_tool"
+			},
+			{
+				"id": "vaccine_medium",
+				"location_id": "vaccine_lab",
+				"name": "Среда вакцины",
+				"type": "item_tool"
+			},
+			{
+				"id": "re3_goal",
+				"is_lead": true,
+				"location_id": "vaccine_lab",
+				"name": "Собрать вакцину",
+				"type": "objective"
+			},
+			{
+				"id": "hospital_route_gate",
+				"location_id": "tower_courtyard",
+				"name": "Дверь из часового двора к госпиталю",
+				"type": "gate"
+			},
+			{
+				"id": "chronos_key",
+				"location_id": "tower_mech_room",
+				"name": "Ключ Хроноса",
+				"type": "item_key"
+			}
+		],
+		"expected_length_actions": 18.0,
+		"goal_entity_ids": [
+			"re3_goal"
+		],
+		"goal_mode": "ALL",
+		"level_id": "re3_nemesis_clock_hospital",
+		"locations": {
+			"clock_tower_entry": {
+				"connections": [
+					{
+						"metrics": {
+							"expected_actions": 1.0,
+							"intensity": {
+								"head": 0.6,
+								"pressure": 0.3
+							},
+							"threat": 0.0
+						},
+						"segment_id": "entry",
+						"to": "downtown_hub"
+					},
+					{
+						"metrics": {
+							"expected_actions": 1.0,
+							"intensity": {
+								"head": 0.6,
+								"pressure": 0.3
+							},
+							"threat": 0.0
+						},
+						"segment_id": "clock_tower",
+						"to": "tower_hall"
+					}
+				],
+				"name": "Вход в часовую башню",
+				"reveals": [
+					"bezel_gate",
+					"chronos_gate",
+					"hospital_route_gate"
+				]
+			},
+			"downtown_hub": {
+				"connections": [
+					{
+						"metrics": {
+							"expected_actions": 1.0,
+							"intensity": {
+								"head": 0.6,
+								"pressure": 0.3
+							},
+							"threat": 0.0
+						},
+						"segment_id": "entry",
+						"to": "clock_tower_entry"
+					}
+				],
+				"name": "Городской узел"
+			},
+			"hospital_4f": {
+				"connections": [
+					{
+						"gate_id": "elevator_gate",
+						"metrics": {
+							"expected_actions": 1.0,
+							"intensity": {
+								"head": 0.6,
+								"pressure": 0.3
+							},
+							"threat": 0.0
+						},
+						"segment_id": "hospital",
+						"to": "hospital_elevator"
+					},
+					{
+						"gate_id": "sickroom_gate",
+						"metrics": {
+							"expected_actions": 1.0,
+							"intensity": {
+								"head": 0.6,
+								"pressure": 0.3
+							},
+							"threat": 0.0
+						},
+						"segment_id": "hospital",
+						"to": "sickroom"
+					}
+				],
+				"name": "Четвёртый этаж госпиталя",
+				"reveals": [
+					"sickroom_gate",
+					"sickroom_key",
+					"vaccine_base"
+				]
+			},
+			"hospital_elevator": {
+				"connections": [
+					{
+						"metrics": {
+							"expected_actions": 1.0,
+							"intensity": {
+								"head": 0.6,
+								"pressure": 0.3
+							},
+							"threat": 0.0
+						},
+						"segment_id": "hospital",
+						"to": "hospital_lobby"
+					},
+					{
+						"gate_id": "elevator_gate",
+						"metrics": {
+							"expected_actions": 1.0,
+							"intensity": {
+								"head": 0.6,
+								"pressure": 0.3
+							},
+							"threat": 0.0
+						},
+						"segment_id": "hospital",
+						"to": "hospital_4f"
+					}
+				],
+				"name": "Лифт госпиталя"
+			},
+			"hospital_entrance": {
+				"connections": [
+					{
+						"gate_id": "hospital_route_gate",
+						"metrics": {
+							"expected_actions": 1.0,
+							"intensity": {
+								"head": 0.6,
+								"pressure": 0.3
+							},
+							"threat": 0.0
+						},
+						"segment_id": "hospital",
+						"to": "tower_courtyard"
+					},
+					{
+						"metrics": {
+							"expected_actions": 1.0,
+							"intensity": {
+								"head": 0.6,
+								"pressure": 0.3
+							},
+							"threat": 0.0
+						},
+						"segment_id": "hospital",
+						"to": "hospital_lobby"
+					}
+				],
+				"name": "Вход в госпиталь"
+			},
+			"hospital_lobby": {
+				"connections": [
+					{
+						"metrics": {
+							"expected_actions": 1.0,
+							"intensity": {
+								"head": 0.6,
+								"pressure": 0.3
+							},
+							"threat": 0.0
+						},
+						"segment_id": "hospital",
+						"to": "hospital_entrance"
+					},
+					{
+						"metrics": {
+							"expected_actions": 1.0,
+							"intensity": {
+								"head": 0.6,
+								"pressure": 0.3
+							},
+							"threat": 0.0
+						},
+						"segment_id": "hospital",
+						"to": "hospital_save_room"
+					},
+					{
+						"metrics": {
+							"expected_actions": 1.0,
+							"intensity": {
+								"head": 0.6,
+								"pressure": 0.3
+							},
+							"threat": 0.0
+						},
+						"segment_id": "hospital",
+						"to": "hospital_elevator"
+					}
+				],
+				"name": "Холл госпиталя",
+				"reveals": [
+					"elevator_panel",
+					"elevator_gate",
+					"tape_recorder"
+				]
+			},
+			"hospital_save_room": {
+				"connections": [
+					{
+						"metrics": {
+							"expected_actions": 1.0,
+							"intensity": {
+								"head": 0.6,
+								"pressure": 0.3
+							},
+							"threat": 0.0
+						},
+						"segment_id": "hospital",
+						"to": "hospital_lobby"
+					}
+				],
+				"name": "Комната сохранения госпиталя"
+			},
+			"sickroom": {
+				"connections": [
+					{
+						"gate_id": "sickroom_gate",
+						"metrics": {
+							"expected_actions": 1.0,
+							"intensity": {
+								"head": 0.6,
+								"pressure": 0.3
+							},
+							"threat": 0.0
+						},
+						"segment_id": "hospital",
+						"to": "hospital_4f"
+					},
+					{
+						"metrics": {
+							"expected_actions": 1.0,
+							"intensity": {
+								"head": 0.6,
+								"pressure": 0.3
+							},
+							"threat": 0.0
+						},
+						"segment_id": "hospital",
+						"to": "vaccine_lab"
+					}
+				],
+				"name": "Палата"
+			},
+			"tower_bedroom": {
+				"connections": [
+					{
+						"metrics": {
+							"expected_actions": 1.0,
+							"intensity": {
+								"head": 0.6,
+								"pressure": 0.3
+							},
+							"threat": 0.0
+						},
+						"segment_id": "clock_tower",
+						"to": "tower_hall"
+					}
+				],
+				"name": "Спальня часовой башни",
+				"reveals": [
+					"bezel_key"
+				]
+			},
+			"tower_courtyard": {
+				"connections": [
+					{
+						"gate_id": "chronos_gate",
+						"metrics": {
+							"expected_actions": 1.0,
+							"intensity": {
+								"head": 0.6,
+								"pressure": 0.3
+							},
+							"threat": 0.0
+						},
+						"segment_id": "clock_tower",
+						"to": "tower_mech_room"
+					},
+					{
+						"gate_id": "hospital_route_gate",
+						"metrics": {
+							"expected_actions": 1.0,
+							"intensity": {
+								"head": 0.6,
+								"pressure": 0.3
+							},
+							"threat": 0.0
+						},
+						"segment_id": "hospital",
+						"to": "hospital_entrance"
+					}
+				],
+				"name": "Двор часовой башни",
+				"reveals": [
+					"hospital_route_gate"
+				]
+			},
+			"tower_hall": {
+				"connections": [
+					{
+						"metrics": {
+							"expected_actions": 1.0,
+							"intensity": {
+								"head": 0.6,
+								"pressure": 0.3
+							},
+							"threat": 0.0
+						},
+						"segment_id": "clock_tower",
+						"to": "clock_tower_entry"
+					},
+					{
+						"metrics": {
+							"expected_actions": 1.0,
+							"intensity": {
+								"head": 0.6,
+								"pressure": 0.3
+							},
+							"threat": 0.0
+						},
+						"segment_id": "clock_tower",
+						"to": "tower_bedroom"
+					},
+					{
+						"gate_id": "bezel_gate",
+						"metrics": {
+							"expected_actions": 1.0,
+							"intensity": {
+								"head": 0.6,
+								"pressure": 0.3
+							},
+							"threat": 0.0
+						},
+						"segment_id": "clock_tower",
+						"to": "tower_mech_room"
+					}
+				],
+				"name": "Главный зал часовой башни",
+				"reveals": [
+					"bezel_gate",
+					"chronos_gate",
+					"hospital_route_gate",
+					"winder_key"
+				]
+			},
+			"tower_mech_room": {
+				"connections": [
+					{
+						"gate_id": "bezel_gate",
+						"metrics": {
+							"expected_actions": 1.0,
+							"intensity": {
+								"head": 0.6,
+								"pressure": 0.3
+							},
+							"threat": 0.0
+						},
+						"segment_id": "clock_tower",
+						"to": "tower_hall"
+					},
+					{
+						"gate_id": "chronos_gate",
+						"metrics": {
+							"expected_actions": 1.0,
+							"intensity": {
+								"head": 0.6,
+								"pressure": 0.3
+							},
+							"threat": 0.0
+						},
+						"segment_id": "clock_tower",
+						"to": "tower_courtyard"
+					}
+				],
+				"name": "Механизм часовой башни",
+				"reveals": [
+					"music_box",
+					"chronos_chain",
+					"silver_gear",
+					"gold_gear",
+					"chronos_gear",
+					"chronos_key"
+				]
+			},
+			"vaccine_lab": {
+				"connections": [
+					{
+						"metrics": {
+							"expected_actions": 1.0,
+							"intensity": {
+								"head": 0.6,
+								"pressure": 0.3
+							},
+							"threat": 0.0
+						},
+						"segment_id": "hospital",
+						"to": "sickroom"
+					}
+				],
+				"name": "Лаборатория вакцины",
+				"reveals": [
+					"vaccine_medium",
+					"re3_goal"
+				]
+			}
+		},
+		"metadata": {
+			"benchmark_game": "Resident Evil 3: Nemesis",
+			"scope": "Структурная реконструкция Clock Tower → Hospital; не полная карта кампании.",
+			"sources": [
+				"https://gamefaqs.gamespot.com/ps/198459-resident-evil-3-nemesis/faqs/9313",
+				"https://gamefaqs.gamespot.com/ps/198459-resident-evil-3-nemesis/faqs/24033",
+				"https://www.youtube.com/watch?v=TdNDtPUM8Yk"
+			],
+			"summary": "Часовая башня: заводной и безелевый ключи, музыкальная шкатулка, Chronos Chain, ключ Хроноса и пара шестерён; затем госпиталь с диктофоном, лифтом, ключом палаты и двумя компонентами вакцины."
+		},
+		"profile_id": "survival_horror_benchmark",
+		"relations": [
+			{
+				"id": "rel_bezel",
+				"source": "bezel_key",
+				"target": "bezel_gate",
+				"type": "unlocks"
+			},
+			{
+				"id": "rel_chronos",
+				"source": "chronos_key",
+				"target": "chronos_gate",
+				"type": "unlocks"
+			},
+			{
+				"id": "rel_sickroom",
+				"source": "sickroom_key",
+				"target": "sickroom_gate",
+				"type": "unlocks"
+			},
+			{
+				"id": "rel_chronos_key",
+				"source": "chronos_key",
+				"target": "chronos_gate",
+				"type": "unlocks"
+			},
+			{
+				"id": "rel_hospital_route",
+				"source": "chronos_gear",
+				"target": "hospital_route_gate",
+				"type": "unlocks"
+			}
+		],
+		"reserve_slots": [
+			{
+				"from_location_id": "tower_hall",
+				"id": "slot_nemesis_clock",
+				"limit": 1.0,
+				"segment_id": "clock_tower",
+				"to_location_id": "tower_mech_room",
+				"type": "transition_encounter"
+			},
+			{
+				"from_location_id": "hospital_lobby",
+				"id": "slot_nemesis_hospital",
+				"limit": 1.0,
+				"segment_id": "hospital",
+				"to_location_id": "hospital_entrance",
+				"type": "return_threat"
+			}
+		],
+		"schema_version": 1.0,
+		"seed": 20261222.0,
+		"start_location_id": "downtown_hub",
+		"state_flags": [],
+		"tension_budget": {
+			"channels": [
+				"head",
+				"pressure"
+			],
+			"segments": [
+				{
+					"budget": {
+						"head": 8.0,
+						"pressure": 6.0
+					},
+					"id": "entry"
+				},
+				{
+					"budget": {
+						"head": 14.0,
+						"pressure": 10.0
+					},
+					"id": "clock_tower"
+				},
+				{
+					"budget": {
+						"head": 12.0,
+						"pressure": 10.0
+					},
+					"id": "hospital"
+				}
+			]
+		}
+	},
+	"survival": {
+		"encounters": [
+			{
+				"id": "nemesis_clock_encounter",
+				"name": "Столкновение у часовой башни",
+				"quest_refs": [
+					"chronos_gate"
+				]
+			}
+		],
+		"healing": [
+			{
+				"amount": 1.0,
+				"id": "re3_first_aid",
+				"name": "Аптечный набор",
+				"quest_refs": [
+					"vaccine_base"
+				]
+			}
+		],
+		"placements": [],
+		"resources": [
+			{
+				"amount": 16.0,
+				"id": "re3_ammo",
+				"name": "Боеприпасы",
+				"quest_refs": [
+					"music_box"
+				]
+			}
+		],
+		"saves": [
+			{
+				"id": "hospital_save",
+				"name": "Точка сохранения госпиталя",
+				"quest_refs": [
+					"elevator_panel"
+				]
+			}
+		],
+		"threats": [
+			{
+				"id": "nemesis_pursuit",
+				"name": "Преследование Немезисом",
+				"pressure": 5.0,
+				"quest_refs": [
+					"bezel_gate",
+					"chronos_gate",
+					"re3_goal"
+				]
+			}
+		]
+	}
 }
