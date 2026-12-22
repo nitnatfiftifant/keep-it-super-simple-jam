@@ -1,19 +1,16 @@
-SPATIAL LAYOUT VALIDATOR API FIX
+Basement action interaction fix
 
-Replace this file:
-  gameplay/spatial_layout_validator.gd
+Replace gameplay/clinic_3d.gd with the included file.
 
 Cause:
-  The validator still called CorridorRouter.plan(model, layout), but the current
-  router API exposes route(start, finish, rooms, corridor_width, reserved_cells).
-  This obsolete call caused:
-  Static function "plan()" not found in base "SpatialCorridorRouter".
+The RE9 Grace Basement fixture uses actions with verb "act" for the chemical
+and storage distributors, opening the hatch, and exiting. The 3D runtime handled
+only take/use/inspect, so these interactions returned "Нет подходящего действия."
 
-Change:
-  Removed the stale preload and plan() preflight call. Structural validation of
-  rooms, dimensions, entity positions and player spawn remains intact.
-  Actual corridor routing is performed by SpatialLevelBuilder with the current
-  SpatialCorridorRouter.route() API. If a route cannot be built, the builder
-  reports the affected connection and aborts geometry assembly.
+Fix:
+The runtime now maps verb "act" to TextSession's supported command:
+  действие <action_id>
 
-No Godot compile or runtime test was performed. Replace only this file.
+No quest data, spatial layout, corridor geometry, or TextSession code is changed.
+
+Godot Editor runtime verification was not performed in this environment.

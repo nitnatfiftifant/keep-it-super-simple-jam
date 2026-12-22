@@ -4,4 +4,4 @@
 
 [node name="Clinic3D" type="Node3D" unique_id=2043991666]
 script = ExtResource("1")
-quest_path = "res://tests/fixtures/re9_grace_basement.json"
+quest_path = "res://tests/fixtures/re9_grace_care_center.json"

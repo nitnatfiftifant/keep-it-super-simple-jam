@@ -266,7 +266,7 @@ func _interact() -> void:
 		return
 	var result: Dictionary = {"ok": false, "message": "Нет подходящего действия."}
 	for action: Dictionary in matching_actions:
-		var verb := str(action.get("verb", ""))
+		var verb := str(action.get("verb", "")).to_lower()
 		var command := ""
 		if verb == "take":
 			command = "взять " + entity_id
@@ -275,7 +275,14 @@ func _interact() -> void:
 			command = "использовать " + item_id + " на " + entity_id if not item_id.is_empty() else "использовать " + entity_id
 		elif verb == "inspect":
 			command = "осмотреть " + entity_id
-		if command.is_empty(): continue
+		elif verb == "act":
+			# Action-type interactions are identified by action ID, not entity ID.
+			# TextSession supports: "действие <action_id>".
+			var action_id := str(action.get("id", "")).strip_edges()
+			if not action_id.is_empty():
+				command = "действие " + action_id
+		if command.is_empty():
+			continue
 		result = session.execute_command(command)
 		if bool(result.get("ok", false)):
 			_apply_action_visuals(action, entity_id)
