@@ -1039,11 +1039,7 @@ static func _candidate_positions(
 		else:
 			gap_values = [0.0]
 
-		var tangent_values: Array = (
-			[0.0]
-			if uses_connector
-			else TANGENT_OFFSETS
-		)
+		var tangent_values: Array = TANGENT_OFFSETS
 
 		for gap_value: Variant in gap_values:
 			for side in ["east", "west", "north", "south"]:
@@ -1282,57 +1278,93 @@ static func _connector_relation(
 	var dx := b.x - a.x
 	var dz := b.z - a.z
 
-	# East / west connector.
-	if absf(dz) <= EPSILON:
-		var gap := (
-			absf(dx)
-			- (asize.x + bsize.x) * 0.5
-		)
+	var gap_x := (
+		absf(dx)
+		- (asize.x + bsize.x) * 0.5
+	)
 
+	var gap_z := (
+		absf(dz)
+		- (asize.y + bsize.y) * 0.5
+	)
+
+	# Выбираем ось соединения по величине свободного промежутка.
+	# Вторая координата становится касательной.
+	var use_east_west := gap_x >= gap_z
+
+	if use_east_west:
 		if (
-			gap < min_length - EPSILON
-			or gap > max_length + EPSILON
+			gap_x < min_length - EPSILON
+			or gap_x > max_length + EPSILON
 		):
 			return {"valid": false}
 
-		if required_width > minf(asize.y, bsize.y) - 0.1:
+		# Интервалы дверных проёмов на восточной/западной стенах.
+		var a_min := a.z - asize.y * 0.5
+		var a_max := a.z + asize.y * 0.5
+
+		var b_min := b.z - bsize.y * 0.5
+		var b_max := b.z + bsize.y * 0.5
+
+		var overlap_min := maxf(a_min, b_min)
+		var overlap_max := minf(a_max, b_max)
+		var overlap := overlap_max - overlap_min
+
+		if overlap < required_width + 0.1:
 			return {"valid": false}
+
+		# Общая координата дверного проёма.
+		var port_z := (overlap_min + overlap_max) * 0.5
 
 		return {
 			"valid": true,
+
 			"from_side": "east" if dx > 0.0 else "west",
 			"to_side": "west" if dx > 0.0 else "east",
-			"from_offset": 0.0,
-			"to_offset": 0.0,
-			"length": gap
+
+			"from_offset": port_z - a.z,
+			"to_offset": port_z - b.z,
+
+			"length": gap_x,
+			"overlap": overlap,
+			"axis": "x"
 		}
 
-	# North / south connector.
-	if absf(dx) <= EPSILON:
-		var gap := (
-			absf(dz)
-			- (asize.y + bsize.y) * 0.5
-		)
+	# Северное/южное соединение.
+	if (
+		gap_z < min_length - EPSILON
+		or gap_z > max_length + EPSILON
+	):
+		return {"valid": false}
 
-		if (
-			gap < min_length - EPSILON
-			or gap > max_length + EPSILON
-		):
-			return {"valid": false}
+	var a_min := a.x - asize.x * 0.5
+	var a_max := a.x + asize.x * 0.5
 
-		if required_width > minf(asize.x, bsize.x) - 0.1:
-			return {"valid": false}
+	var b_min := b.x - bsize.x * 0.5
+	var b_max := b.x + bsize.x * 0.5
 
-		return {
-			"valid": true,
-			"from_side": "north" if dz < 0.0 else "south",
-			"to_side": "south" if dz < 0.0 else "north",
-			"from_offset": 0.0,
-			"to_offset": 0.0,
-			"length": gap
-		}
+	var overlap_min := maxf(a_min, b_min)
+	var overlap_max := minf(a_max, b_max)
+	var overlap := overlap_max - overlap_min
 
-	return {"valid": false}
+	if overlap < required_width + 0.1:
+		return {"valid": false}
+
+	var port_x := (overlap_min + overlap_max) * 0.5
+
+	return {
+		"valid": true,
+
+		"from_side": "north" if dz < 0.0 else "south",
+		"to_side": "south" if dz < 0.0 else "north",
+
+		"from_offset": port_x - a.x,
+		"to_offset": port_x - b.x,
+
+		"length": gap_z,
+		"overlap": overlap,
+		"axis": "z"
+	}
 
 
 static func _space_port(
@@ -1380,52 +1412,62 @@ static func _connector_bounds(
 	bsize: Vector2,
 	width: float
 ) -> Rect2:
+	var relation := _connector_relation(
+		a,
+		asize,
+		b,
+		bsize,
+		width,
+		0.0,
+		INF
+	)
+
+	if not bool(relation.get("valid", false)):
+		return Rect2()
+
+	var from_port := _space_port(
+		a,
+		asize,
+		str(relation.from_side),
+		float(relation.from_offset)
+	)
+
+	var to_port := _space_port(
+		b,
+		bsize,
+		str(relation.to_side),
+		float(relation.to_offset)
+	)
+
 	var total_width := width + WALL_THICKNESS * 2.0
 
-	if absf(b.x - a.x) >= absf(b.z - a.z):
-		var direction := signf(b.x - a.x)
-
-		var start_x := (
-			a.x + direction * asize.x * 0.5
-		)
-
-		var end_x := (
-			b.x - direction * bsize.x * 0.5
-		)
-
-		var center_z := (a.z + b.z) * 0.5
+	# Проверяем, что порты действительно лежат на одной оси.
+	if str(relation.axis) == "x":
+		if absf(from_port.z - to_port.z) > EPSILON:
+			return Rect2()
 
 		return Rect2(
 			Vector2(
-				minf(start_x, end_x),
-				center_z - total_width * 0.5
+				minf(from_port.x, to_port.x),
+				from_port.z - total_width * 0.5
 			),
 			Vector2(
-				absf(end_x - start_x),
+				absf(to_port.x - from_port.x),
 				total_width
 			)
 		)
 
-	var direction := signf(b.z - a.z)
-
-	var start_z := (
-		a.z + direction * asize.y * 0.5
-	)
-
-	var end_z := (
-		b.z - direction * bsize.y * 0.5
-	)
-
-	var center_x := (a.x + b.x) * 0.5
+	if absf(from_port.x - to_port.x) > EPSILON:
+		return Rect2()
 
 	return Rect2(
 		Vector2(
-			center_x - total_width * 0.5,
-			minf(start_z, end_z)
+			from_port.x - total_width * 0.5,
+			minf(from_port.z, to_port.z)
 		),
 		Vector2(
 			total_width,
-			absf(end_z - start_z)
+			absf(to_port.z - from_port.z)
 		)
 	)
 
