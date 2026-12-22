@@ -68,12 +68,12 @@ func _run_tests() -> void:
 
 
 func _check_fields(model: SpatialCompositionModel) -> bool:
-	for field_id in ["backbone_progress", "optional_branch", "tension", "openness", "connector_tension"]:
+	for field_id in ["backbone_progress", "optional_branch", "tension", "openness"]:
 		if not model.fields.has(field_id):
 			_fail("Отсутствует поле %s." % field_id)
 			return false
 		var values: Dictionary = model.fields[field_id].get("values", {})
-		var expected_size := model.connectors.size() if field_id == "connector_tension" else model.regions.size()
+		var expected_size := model.regions.size()
 		if values.size() != expected_size:
 			_fail("Поле %s содержит %d значений, ожидалось %d." % [field_id, values.size(), expected_size])
 			return false

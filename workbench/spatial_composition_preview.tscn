@@ -81,8 +81,21 @@ size_flags_horizontal = 3
 size_flags_vertical = 3
 script = ExtResource("2")
 
-[node name="IssuesLabel" type="Label" parent="."]
-unique_name_in_owner = true
+[node name="IssuesScroll" type="ScrollContainer" parent="."]
+custom_minimum_size = Vector2(0, 84)
 layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 0
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 1
+
+[node name="IssuesLabel" type="RichTextLabel" parent="IssuesScroll"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 84)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
 autowrap_mode = 3
+fit_content = false
+scroll_active = true
 text = "Диагностика"

@@ -12,7 +12,7 @@ const ValidatorScript = preload("res://gameplay/spatial_composition_validator.gd
 @onready var _status_label: Label = %CompositionStatus
 @onready var _stats_label: Label = %StatsLabel
 @onready var _canvas: Control = %CompositionCanvas
-@onready var _issues_label: Label = %IssuesLabel
+@onready var _issues_label: RichTextLabel = %IssuesLabel
 
 var _source_topology: Dictionary = {}
 var _last_profile_id := "balanced"
@@ -37,7 +37,15 @@ func _ready() -> void:
 	_field_option.item_selected.connect(_on_field_selected)
 	var parent := get_parent()
 	if parent is TabContainer:
-		parent.set_tab_title(get_index(), "Пространство")
+		# A dynamically inserted TabContainer child can enter _ready() before
+		# TabContainer has synchronized its internal TabBar. Wait one frame
+		# before assigning the title; otherwise get_index() may be 5 while
+		# the TabBar still reports only five tabs (valid indices 0..4).
+		await get_tree().process_frame
+		if is_instance_valid(parent) and get_parent() == parent:
+			var tab_index := get_index()
+			if tab_index >= 0 and tab_index < parent.get_tab_count():
+				parent.set_tab_title(tab_index, "Пространство")
 	var topology_preview := parent.get_node_or_null("TopologyPreview") if parent != null else null
 	if topology_preview != null:
 		if topology_preview.has_signal("topology_generated"):

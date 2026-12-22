@@ -143,9 +143,10 @@ text = "ИНСПЕКТОР"
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
-current_tab = 0
+current_tab = 3
 
 [node name="SelectionTab" type="VBoxContainer" parent="Root/Margins/Content/MainSplit/InspectorPanel/InspectorColumn/InspectorTabs" unique_id=1625462951]
+visible = false
 layout_mode = 2
 metadata/_tab_index = 0
 
@@ -233,7 +234,6 @@ bbcode_enabled = true
 selection_enabled = true
 
 [node name="AnalyticsTab" type="ScrollContainer" parent="Root/Margins/Content/MainSplit/InspectorPanel/InspectorColumn/InspectorTabs" unique_id=2059457554]
-visible = false
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
@@ -352,7 +352,6 @@ show_percentage = false
 [node name="ValidationOutput" type="RichTextLabel" parent="Root/Margins/Content/BottomSplit/ValidationPanel/ValidationColumn" unique_id=1903399360]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 72)
-custom_maximum_size = Vector2(-1, 144)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3

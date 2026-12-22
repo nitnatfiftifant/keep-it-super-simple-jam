@@ -102,7 +102,6 @@ static func apply(model: SpatialCompositionModel, topology: Dictionary, profile_
 	# Propagate regional tension onto the connecting passages. Higher tension
 	# produces narrower passages; the physical realization can later turn this
 	# into actual corridor dimensions and encounter constraints.
-	var connector_tension_values: Dictionary = {}
 	var total_connector_width := 0.0
 	for connector_id_value: Variant in model.connectors.keys():
 		var connector_id := str(connector_id_value)
@@ -120,16 +119,8 @@ static func apply(model: SpatialCompositionModel, topology: Dictionary, profile_
 		connector["semantic_tension"] = edge_tension
 		connector["width"] = base_width * width_factor
 		model.connectors[connector_id] = connector
-		connector_tension_values[connector_id] = edge_tension
 		total_connector_width += float(connector["width"])
 
-	model.fields["connector_tension"] = {
-		"id": "connector_tension",
-		"field_type": "semantic_scalar",
-		"range": [0.0, 1.0],
-		"profile_id": safe_profile,
-		"values": connector_tension_values
-	}
 
 	return {
 		"profile_id": safe_profile,
