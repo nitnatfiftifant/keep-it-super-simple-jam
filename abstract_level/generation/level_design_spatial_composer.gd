@@ -369,7 +369,18 @@ static func compose(
 		"attempts": 0,
 		"max_attempts": int(
 			options.get("max_layout_attempts", 12000)
-		)
+		),
+		"rejection_counts": {
+			"no_candidate_positions": 0,
+			"room_overlap": 0,
+			"vertical_alignment": 0,
+			"connector_relation": 0,
+			"connector_blocked_by_room": 0,
+			"connector_crossing_existing": 0,
+			"connector_crossing_candidate": 0,
+			"shared_port": 0
+		},
+		"first_expansion": {}
 	}
 
 	var solved := _search_embedding(
@@ -386,7 +397,9 @@ static func compose(
 	result.diagnostics = {
 		"search_attempts": int(state.attempts),
 		"search_limit": int(state.max_attempts),
-		"placed_spaces": centers.size()
+		"placed_spaces": centers.size(),
+		"rejection_counts": state.rejection_counts.duplicate(true),
+		"first_expansion": state.first_expansion.duplicate(true)
 	}
 
 	if not solved:
@@ -879,6 +892,36 @@ static func _search_embedding(
 		placed
 	)
 
+	if state.first_expansion.is_empty():
+		var linked_transitions: Array[String] = []
+
+		for raw_tid: Variant in adjacency[chosen_id]:
+			var tid := str(raw_tid)
+			var tr: Dictionary = design.transitions[tid]
+
+			var other := (
+				str(tr.to_space_id)
+				if str(tr.from_space_id) == chosen_id
+				else str(tr.from_space_id)
+			)
+
+			if placed.has(other):
+				linked_transitions.append(tid)
+
+		state.first_expansion = {
+			"space_id": chosen_id,
+			"linked_transitions": linked_transitions,
+			"candidate_positions": candidates.size(),
+			"room_size": [
+				room_sizes[chosen_id].x,
+				room_sizes[chosen_id].y
+			]
+		}
+
+	if candidates.is_empty():
+		_record_rejection(state, "no_candidate_positions")
+		return false
+
 	for candidate: Vector2 in candidates:
 		state.attempts = int(state.attempts) + 1
 
@@ -894,7 +937,8 @@ static func _search_embedding(
 			room_sizes,
 			floor_by_space,
 			centers,
-			placed
+			placed,
+			state
 		):
 			continue
 
@@ -1075,7 +1119,8 @@ static func _candidate_valid(
 	room_sizes: Dictionary,
 	floor_by_space: Dictionary,
 	centers: Dictionary,
-	placed: Dictionary
+	placed: Dictionary,
+	state: Dictionary
 ) -> bool:
 	var own_size: Vector2 = room_sizes[sid]
 
@@ -1094,6 +1139,7 @@ static func _candidate_valid(
 			absf(p.y - oc.z)
 				< (own_size.y + os.y) * 0.5 - EPSILON
 		):
+			_record_rejection(state, "room_overlap")
 			return false
 
 	var candidate_connector_rects: Array[Rect2] = []
@@ -1120,6 +1166,7 @@ static func _candidate_valid(
 				absf(p.x - oc.x) > EPSILON
 				or absf(p.y - oc.z) > EPSILON
 			):
+				_record_rejection(state, "vertical_alignment")
 				return false
 
 			continue
@@ -1145,6 +1192,7 @@ static func _candidate_valid(
 			)
 
 			if not bool(relation.get("valid", false)):
+				_record_rejection(state, "connector_relation")
 				return false
 
 			var connector_rect := _connector_bounds(
@@ -1165,7 +1213,8 @@ static func _candidate_valid(
 				room_sizes,
 				floor_by_space,
 				centers,
-				placed
+				placed,
+				state
 			):
 				return false
 
@@ -1174,6 +1223,10 @@ static func _candidate_valid(
 					connector_rect,
 					existing_rect
 				):
+					_record_rejection(
+						state,
+						"connector_crossing_candidate"
+					)
 					return false
 
 			candidate_connector_rects.append(connector_rect)
@@ -1188,6 +1241,7 @@ static func _candidate_valid(
 			)
 
 			if not bool(relation.get("valid", false)):
+				_record_rejection(state, "shared_port")
 				return false
 
 	return true
@@ -1395,7 +1449,8 @@ static func _connector_clear(
 	room_sizes: Dictionary,
 	floor_by_space: Dictionary,
 	centers: Dictionary,
-	placed: Dictionary
+	placed: Dictionary,
+	state: Dictionary
 ) -> bool:
 	# A corridor cannot pass through an unrelated room.
 	for room_id: String in placed:
@@ -1423,6 +1478,10 @@ static func _connector_clear(
 		)
 
 		if _rects_overlap(candidate_rect, room_rect):
+			_record_rejection(
+				state,
+				"connector_blocked_by_room"
+			)
 			return false
 
 	# A corridor cannot cross an already placed corridor.
@@ -1469,6 +1528,10 @@ static func _connector_clear(
 		)
 
 		if _rects_overlap(candidate_rect, existing_rect):
+			_record_rejection(
+				state,
+				"connector_crossing_existing"
+			)
 			return false
 
 	return true
@@ -1730,3 +1793,16 @@ static func _error(
 	message: String
 ) -> void:
 	result.issues.append(message)
+
+
+static func _record_rejection(
+	state: Dictionary,
+	reason: String
+) -> void:
+	var counts: Dictionary = state.get(
+		"rejection_counts",
+		{}
+	)
+
+	counts[reason] = int(counts.get(reason, 0)) + 1
+	state["rejection_counts"] = counts
