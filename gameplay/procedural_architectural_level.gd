@@ -2,19 +2,19 @@ extends "res://gameplay/architectural_blockout_builder.gd"
 class_name ProceduralArchitecturalLevel
 
 const LevelModelScript = preload(
-	"res://abstract_level/model/level_model.gd"
+    "res://abstract_level/model/level_model.gd"
 )
 const SpatialDemand = preload(
-	"res://abstract_level/generation/level_design_spatial_demand.gd"
+    "res://abstract_level/generation/level_design_spatial_demand.gd"
 )
-const SpatialComposer = preload(
-	"res://abstract_level/generation/level_design_spatial_composer.gd"
+const SpatialComposerV3 = preload(
+    "res://abstract_level/generation/level_design_spatial_composer_v3.gd"
 )
 const QuestBootstrapAdapter = preload(
-	"res://abstract_level/generation/quest_location_bootstrap_adapter.gd"
+    "res://abstract_level/generation/quest_location_bootstrap_adapter.gd"
 )
 const RoomComposer = preload(
-	"res://abstract_level/generation/level_design_room_composer.gd"
+    "res://abstract_level/generation/level_design_room_composer.gd"
 )
 
 @export_group("Procedural Generation")
@@ -22,6 +22,10 @@ const RoomComposer = preload(
 @export var start_location_id := ""
 @export var generate_on_ready := true
 @export var allow_quest_location_bootstrap := true
+
+@export_group("Spatial Composition")
+@export_range(1, 16, 1) var spatial_candidate_count := 8
+@export var spatial_layout_seed := 0
 
 @export_group("Room Composition")
 @export var enable_room_composition := true
@@ -73,7 +77,7 @@ func generate_level() -> bool:
     if package.level_design == null:
         if not allow_quest_location_bootstrap:
             push_error(
-				"[PACKAGE] Missing 'level_design' layer and bootstrap fallback is disabled."
+                "[PACKAGE] Missing 'level_design' layer and bootstrap fallback is disabled."
             )
             return false
 
@@ -135,13 +139,13 @@ func generate_level() -> bool:
     if _has_errors(demand.get("source_issues", [])):
         _print_issues(
             demand.get("source_issues", []),
-			"SPATIAL DEMAND"
+            "SPATIAL DEMAND"
         )
         return false
 
     _print_issues(
         demand.get("source_issues", []),
-		"SPATIAL DEMAND"
+        "SPATIAL DEMAND"
     )
 
     print(
@@ -151,25 +155,43 @@ func generate_level() -> bool:
         ]
     )
 
-    # 6. Compose the macro spatial layout.
-    var composition: Dictionary = SpatialComposer.compose(
+    # 6. Generate and rank several graph embeddings. The mission start is
+    # restored by V3 after each temporary embedding root has been evaluated.
+    var composition: Dictionary = SpatialComposerV3.compose_candidates(
         design,
         demand,
-        {"start_space_id": resolved_start}
+        {
+            "start_space_id": resolved_start,
+            "candidate_count": spatial_candidate_count,
+            "seed": spatial_layout_seed,
+            "selection_pool_size": 4
+        }
     )
 
     if not bool(composition.get("success", false)):
         _print_issues(
             composition.get("issues", []),
-			"SPATIAL COMPOSER"
+            "SPATIAL COMPOSER V3"
         )
-        print("[COMPOSER] Diagnostics: %s" % str(composition.get("diagnostics", {})))
+        print("[COMPOSER V3] Diagnostics: %s" % str(composition.get("diagnostics", {})))
         return false
 
     var layout: Dictionary = composition.layout
+    var composer_diagnostics: Dictionary = composition.get("diagnostics", {})
 
     print(
-        "[5] Architectural Layout: spaces=%d transitions=%d connectors=%d vertical=%d floors=%d" % [
+        "[5] Spatial Composer V3: tested=%d valid=%d distinct=%d selected_root=%s seed=%d score=%.2f" % [
+            int(composer_diagnostics.get("candidate_count_tested", 0)),
+            int(composer_diagnostics.get("candidate_count_valid", 0)),
+            int(composer_diagnostics.get("distinct_layouts", 0)),
+            str(composer_diagnostics.get("selected_embedding_root", "")),
+            spatial_layout_seed,
+            float(composer_diagnostics.get("selected_score", 0.0))
+        ]
+    )
+
+    print(
+        "[5.1] Architectural Layout: spaces=%d transitions=%d connectors=%d vertical=%d floors=%d" % [
             layout.get("spaces", []).size(),
             layout.get("transitions", []).size(),
             layout.get("connectors", []).size(),
@@ -200,7 +222,7 @@ func generate_level() -> bool:
         if not bool(room_composition.get("success", false)):
             _print_issues(
                 room_composition.get("issues", []),
-				"ROOM COMPOSITION"
+                "ROOM COMPOSITION"
             )
             return false
 
@@ -233,7 +255,7 @@ func generate_level() -> bool:
     if not success:
         _print_issues(
             architecture_issues,
-			"ARCHITECTURAL BUILDER"
+            "ARCHITECTURAL BUILDER"
         )
         push_error("[PIPELINE] Architectural synthesis failed.")
         return false
@@ -257,7 +279,7 @@ func generate_level() -> bool:
     print("========================================")
 
     print(
-        "Package: %s | Spaces: %d | Floors: %d | Horizontal: %d | Connectors: %d | Vertical: %d | RoomPartitions: %d | RoomFixtures: %d | Bootstrap: %s" % [
+        "Package: %s | Spaces: %d | Floors: %d | Horizontal: %d | Connectors: %d | Vertical: %d | RoomPartitions: %d | RoomFixtures: %d | Bootstrap: %s | LayoutSeed: %d | EmbeddingRoot: %s" % [
             package.level_id,
             layout.get("spaces", []).size(),
             int(composition.get("floor_count", 1)),
@@ -266,7 +288,9 @@ func generate_level() -> bool:
             layout.get("vertical_transitions", []).size(),
             int(room_geometry_stats.get("partition_segments", 0)),
             int(room_geometry_stats.get("fixtures", 0)),
-            "yes" if bootstrap_used else "no"
+            "yes" if bootstrap_used else "no",
+            spatial_layout_seed,
+            str(composer_diagnostics.get("selected_embedding_root", ""))
         ]
     )
 

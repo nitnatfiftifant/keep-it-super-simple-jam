@@ -19,8 +19,9 @@ const SCHEMA_VERSION := 1
 const VALID_SIDES := ["north", "east", "south", "west"]
 const MIN_PARTITION_ROOM_SIZE := 5.8
 const DEFAULT_PARTITION_INSET := 1.9
-const DEFAULT_PARTITION_HEIGHT := 2.35
-const DEFAULT_PARTITION_THICKNESS := 0.16
+const DEFAULT_PARTITION_HEIGHT := 1.35
+const DEFAULT_PARTITION_THICKNESS := 0.12
+const PARTITION_SPAN_RATIO := 0.72
 const DEFAULT_OPENING_WIDTH := 1.6
 const PARTITION_END_MARGIN := 0.4
 const ZONE_GAP := 0.08
@@ -471,8 +472,13 @@ static func _make_partition(
 		else normal_extent * 0.5 - inset
 	)
 
-	var tangent_min := -tangent_extent * 0.5 + PARTITION_END_MARGIN
-	var tangent_max := tangent_extent * 0.5 - PARTITION_END_MARGIN
+	# Use a partial-height screen rather than a full room-wide divider.
+	# Leaving open ends makes the secondary area read as a functional pocket,
+	# not as a second box carved out by an obvious BSP wall.
+	var usable_span := maxf(0.0, tangent_extent - PARTITION_END_MARGIN * 2.0)
+	var partition_span := minf(usable_span, tangent_extent * PARTITION_SPAN_RATIO)
+	var tangent_min := -partition_span * 0.5
+	var tangent_max := partition_span * 0.5
 
 	if tangent_max - tangent_min < 2.0:
 		return {}
@@ -557,15 +563,17 @@ static func _make_partition(
 	if remaining_wall_length < maxf(1.25, (tangent_max - tangent_min) * 0.22):
 		return {}
 
+	# Keep internal dividers visually subordinate to the room shell.
+	# Authored values are respected within a half-wall / screen range.
 	var partition_height := clampf(
 		float(settings.get("partition_height_m", DEFAULT_PARTITION_HEIGHT)),
-		2.1,
-		3.0
+		0.75,
+		1.65
 	)
 	var partition_thickness := clampf(
 		float(settings.get("partition_thickness_m", DEFAULT_PARTITION_THICKNESS)),
-		0.10,
-		0.28
+		0.08,
+		0.20
 	)
 
 	var fixed_coordinate := (
