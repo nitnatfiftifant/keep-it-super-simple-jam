@@ -1,131 +1,21 @@
-SPATIAL ROUTING + STAIRWELL REWORK
-=================================
+Corridor network rebuild
 
-Это замена предыдущей версии пространственного генератора. Не накладывайте
-поверх неё старый spatial_stair_fix.zip: этот архив заменяет три скрипта
-и добавляет отдельный маршрутизатор.
+Replace:
+  gameplay/spatial_level_builder.gd
+Add:
+  gameplay/spatial_corridor_router.gd
 
-УСТАНОВКА
----------
-Распаковать поверх проекта Godot, сохранив пути:
+What changed:
+- Horizontal corridors are routed on a shared 2D grid using A*.
+- Room footprints are expanded by half the corridor width plus clearance and treated as obstacles.
+- Each corridor route is reserved before the next route is planned, preventing unrelated routes from crossing or merging just because they are nearby.
+- Corridor floors and walls are generated from the union of occupied grid cells. Shared internal edges are omitted, so T-junctions and crossings within the same connected route footprint do not receive duplicate internal walls.
+- Existing room walls retain door openings; the corridor network reaches those openings through short connector segments.
+- Vertical links remain separate and are not part of this horizontal-network pass.
 
-  gameplay/spatial_corridor_router.gd       [НОВЫЙ]
-  gameplay/spatial_layout_generator.gd      [ЗАМЕНИТЬ]
-  gameplay/spatial_level_builder.gd         [ЗАМЕНИТЬ]
-  gameplay/spatial_layout_validator.gd      [ЗАМЕНИТЬ]
-
-Добавить fixtures из tests/fixtures/:
-  spatial_rooms_compact.json
-  spatial_rooms_wide_hall.json
-  spatial_rooms_long_archive.json
-  spatial_rooms_large_chamber.json
-  spatial_rooms_vertical_test.json
-  spatial_rooms_re9_basement_vertical.json
-  spatial_test_matrix.json
-
-clinic_3d.gd, QuestModel и Workbench не меняются.
-
-ЧТО ИЗМЕНЕНО
-------------
-1. Автоматическая раскладка размещает помещения в плоскости X/Z. Обычная
-   связь больше не может случайно поднять помещение на другой этаж.
-2. Этаж задаётся только явной меткой вертикального перехода.
-3. Маршрутизатор прокладывает каждый коридор поиском пути вокруг всех
-   помещений. Учитывается ширина прохода, толщина стен и дополнительный
-   зазор. Стыки между координатами сетки и реальными дверными проёмами также
-   прокладываются ортогонально, без диагонального среза углов. Проверяются
-   короткие участки от дверных проёмов до маршрута.
-4. Один вертикальный переход состоит из трёх частей:
-   - горизонтальный подход на этаже исходной комнаты;
-   - отдельный прямой лестничный пролёт с коллизионной наклонной основой,
-     визуальными проступями и боковыми перилами;
-   - горизонтальный подход на этаже целевой комнаты.
-5. Наклонная основа не продлевается внутрь комнат. Полы комнат остаются
-   цельными; верхний и нижний подходы служат площадками и стыкуются с пролётом.
-6. Локальная нормаль наклонной основы направлена вверх как при подъёме, так и
-   при спуске. Визуальные проступи не имеют собственной коллизии, поэтому
-   капсула игрока не должна цепляться за каждый отдельный выступ.
-7. На поворотах коридора добавляются квадратные участки пола, а боковые стены
-   подрезаются так, чтобы внутренние и внешние углы сходились без поперечной
-   стенки. Все участки маршрута остаются ортогональными. Дополнительно
-   проверяются короткие соединительные отрезки от A* маршрута к дверным
-   проёмам, чтобы округление координат не создавало диагональный срез в стену.
-8. Валидатор использует тот же маршрутизатор, что и builder. Точная упрощённая
-   траектория проверяется повторно против габаритов всех помещений. Маршрут,
-   который пересекает соседнее помещение или не вмещает лестничный участок,
-   отклоняется до построения геометрии.
-9. Физическая дверь вертикального перехода ставится в проёме комнаты, указанной
-   у gate-сущности в location_id. Она не привязывается автоматически к нижнему
-   этажу и не ставится в середину лестничного пролёта.
-
-КАК УКАЗЫВАТЬ ЭТАЖНОСТЬ
-----------------------
-В quest JSON вертикальный переход задаётся на одной стороне связи:
-
-  {
-    "to": "third_floor",
-    "spatial_type": "stairwell",
-    "spatial_level_delta": 1
-  }
-
-spatial_level_delta относится к направлению от текущей локации к `to`:
-  1  = целевая локация на один этаж выше;
-  -1 = целевая локация на один этаж ниже;
-  2  = перепад на два этажа и т.д.
-
-Обратную связь не нужно помечать второй раз. Генератор вычисляет уровни
-помещений по этим ограничениям и проверяет конфликты этажности в циклах.
-Текущая высота этажа в автоматической раскладке — 3.5 м, расстояние
-между центрами соседних ячеек — 20 м. Это оставляет место для прохода,
-нижней/верхней площадок и отдельного лестничного участка.
-
-Для уже готового spatial JSON этажность можно задать массивом:
-
-  "vertical_connections": [
-    {"from": "reception", "to": "archive", "type": "stairwell"}
-  ]
-
-При этом Y в position у `archive` должен отличаться от Y `reception`.
-В комплекте есть готовый пример `spatial_rooms_vertical_test.json`.
-
-ПОРЯДОК ПРОВЕРКИ В GODOT
------------------------
-Открыть gameplay/clinic_3d.tscn и запускать через F6.
-
-1. Сначала проверить обычные сценарии с пустым spatial_path:
-   - RE9 Grace Basement: хаб на шесть выходов;
-   - RE9 Care Center: центральный холл на пять выходов;
-   - RE2 RPD: циклы и альтернативные пути;
-   - RE3: крупный связный граф.
-
-2. Для проверки лестницы на небольшом уровне выбрать:
-   quest_path   = res://tests/fixtures/sample_clinic.json
-   spatial_path = res://tests/fixtures/spatial_rooms_vertical_test.json
-
-3. Для проверки на исходном графе RE9 Basement выбрать:
-   quest_path   = res://tests/fixtures/re9_grace_basement.json
-   spatial_path = res://tests/fixtures/spatial_rooms_re9_basement_vertical.json
-
-4. На лестничном сценарии пройти с нижнего уровня на верхний и обратно.
-   Проверить ровный нижний подход, входную площадку, подъём, верхнюю площадку,
-   ровный верхний подход и дверь. RE9 sidecar является тестовой раскладкой,
-   а не утверждением о точной геометрии оригинальной карты.
-
-ВАЖНЫЕ ОГРАНИЧЕНИЯ
-------------------
-- Поддерживается прямой лестничный переход (stairwell/stairs/stair), но не лифт
-  и не лестница с несколькими маршами/поворотными площадками.
-- Вертикальная связь должна иметь горизонтальное расстояние между дверными
-  сторонами помещений. Вертикальный шахтный переход с полностью совпадающими
-  X/Z центрами помещений пока не моделируется как отдельный shaft connector.
-- A* обходит помещения по их X/Z footprint даже на других этажах. Это
-  консервативно и предотвращает прокладку прохода под/через соседние комнаты,
-  но иногда создаёт длинный обход.
-- Автоматическая раскладка создаёт пространственную интерпретацию графа,
-  а не точную копию оригинальной карты игры.
-
-ПРОВЕРКА
---------
-Архив и JSON проверяются отдельно. Godot Editor в среде подготовки недоступен,
-поэтому GDScript-компиляция и физическое прохождение не подтверждены.
-Запускать только через редактор Godot, сцена gameplay/clinic_3d.tscn (F6).
+Important limitations / verification:
+- Godot was not available in this environment. This package has not been compiled or run in Godot.
+- This is a first network topology pass. Dense maps can legitimately fail routing if there is no clearance for independent corridors; the builder returns an error instead of silently overlapping geometry.
+- The current implementation rasterizes corridor footprints on a 0.9 m grid. The nominal corridor width is 2.7 m.
+- Existing vertical-link behavior is intentionally left separate; this update does not claim to fix stairwell geometry.
+- Please test a T-junction, a four-way junction, and two parallel links before relying on a larger fixture.
