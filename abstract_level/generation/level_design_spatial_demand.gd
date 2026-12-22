@@ -1,16 +1,15 @@
-
 extends RefCounted
 class_name LevelDesignSpatialDemand
 
 ## Converts semantic LevelDesignModel into explicit spatial requirements.
-## Also provides an early feasibility estimate.
-##
-## This is NOT a layout generator.
-## It must not assign final coordinates or alter mission topology.
+## Does not assign coordinates or modify mission topology.
 
 const SCHEMA_VERSION := 1
-
 const DEFAULT_CIRCULATION_RATIO := 0.18
+
+const DEFAULT_CONNECTOR_MIN_LENGTH := 2.0
+const DEFAULT_CONNECTOR_PREFERRED_LENGTH := 3.0
+
 
 static func build(
 	design: LevelDesignModel,
@@ -26,18 +25,29 @@ static func build(
 	}
 
 	if design == null:
-		_add_issue(result, "ERROR", "SOURCE_MODEL_MISSING",
-			"LevelDesignModel отсутствует.")
+		_add_issue(
+			result,
+			"ERROR",
+			"SOURCE_MODEL_MISSING",
+			"LevelDesignModel отсутствует."
+		)
 		return result
 
 	result.level_id = design.level_id
 
 	if design.spaces.is_empty():
-		_add_issue(result, "ERROR", "SPACES_EMPTY",
-			"LevelDesignModel не содержит LevelSpace.")
+		_add_issue(
+			result,
+			"ERROR",
+			"SPACES_EMPTY",
+			"LevelDesignModel не содержит LevelSpace."
+		)
 		return result
 
-	# First pass: create spatial requirements for every space.
+	# ---------------------------------------------------------
+	# 1. Room spatial demands
+	# ---------------------------------------------------------
+
 	var space_ids: Array = design.spaces.keys()
 	space_ids.sort()
 
@@ -53,53 +63,91 @@ static func build(
 		var properties: Variant = source.get("target_properties", {})
 
 		if typeof(properties) != TYPE_DICTIONARY:
-			_add_issue(result, "ERROR", "TARGET_PROPERTIES_INVALID",
-				"target_properties пространства %s должен быть Dictionary." % space_id)
+			_add_issue(
+				result,
+				"ERROR",
+				"TARGET_PROPERTIES_INVALID",
+				"target_properties пространства %s должен быть Dictionary." % space_id
+			)
 			properties = {}
 
 		var explicit: Variant = properties.get("spatial_demand", {})
-		if typeof(explicit) != TYPE_DICTIONARY:
-			_add_issue(result, "ERROR", "SPATIAL_DEMAND_INVALID",
-				"spatial_demand пространства %s должен быть Dictionary." % space_id)
-			explicit = {}
 
-		var demand := preset.duplicate(true)
+		if typeof(explicit) != TYPE_DICTIONARY:
+			_add_issue(
+				result,
+				"ERROR",
+				"SPATIAL_DEMAND_INVALID",
+				"spatial_demand пространства %s должен быть Dictionary." % space_id
+			)
+			explicit = {}
 
 		# Explicit requirements override role-based defaults.
 		for key: Variant in explicit:
-			demand[str(key)] = explicit[key]
+			preset[str(key)] = explicit[key]
 
-		var minimum := float(demand.get("min_area_m2", 25.0))
-		var preferred := float(demand.get("target_area_m2", 45.0))
-		var maximum := float(demand.get("max_area_m2", 80.0))
-		var min_width := float(demand.get("min_width_m", 4.5))
-		var min_depth := float(demand.get("min_depth_m", 4.5))
-		var clear_height := float(demand.get("clear_height_m", 3.0))
-		var max_aspect := float(demand.get("max_aspect_ratio", 2.5))
+		var minimum := float(preset.get("min_area_m2", 25.0))
+		var preferred := float(preset.get("target_area_m2", 45.0))
+		var maximum := float(preset.get("max_area_m2", 80.0))
+
+		var min_width := float(preset.get("min_width_m", 4.5))
+		var min_depth := float(preset.get("min_depth_m", 4.5))
+
+		var clear_height := float(
+			preset.get("clear_height_m", 3.0)
+		)
+
+		var max_aspect := float(
+			preset.get("max_aspect_ratio", 2.5)
+		)
 
 		if minimum <= 0.0 or preferred <= 0.0 or maximum <= 0.0:
-			_add_issue(result, "ERROR", "AREA_INVALID",
-				"Площади пространства %s должны быть положительными." % space_id)
+			_add_issue(
+				result,
+				"ERROR",
+				"AREA_INVALID",
+				"Площади пространства %s должны быть положительными." % space_id
+			)
 
 		if minimum > preferred or preferred > maximum:
-			_add_issue(result, "ERROR", "AREA_RANGE_INVALID",
-				"Требуется min_area <= target_area <= max_area для %s." % space_id)
+			_add_issue(
+				result,
+				"ERROR",
+				"AREA_RANGE_INVALID",
+				"Требуется min_area <= target_area <= max_area для %s." % space_id
+			)
 
 		if min_width <= 0.0 or min_depth <= 0.0:
-			_add_issue(result, "ERROR", "DIMENSIONS_INVALID",
-				"Минимальные размеры пространства %s должны быть положительными." % space_id)
+			_add_issue(
+				result,
+				"ERROR",
+				"DIMENSIONS_INVALID",
+				"Минимальные размеры пространства %s должны быть положительными." % space_id
+			)
 
 		if clear_height < 2.0:
-			_add_issue(result, "ERROR", "CLEAR_HEIGHT_INVALID",
-				"Высота пространства %s меньше допустимых 2 метров." % space_id)
+			_add_issue(
+				result,
+				"ERROR",
+				"CLEAR_HEIGHT_INVALID",
+				"Высота пространства %s меньше допустимых 2 метров." % space_id
+			)
 
 		if max_aspect < 1.0:
-			_add_issue(result, "ERROR", "ASPECT_RATIO_INVALID",
-				"max_aspect_ratio пространства %s должен быть >= 1." % space_id)
+			_add_issue(
+				result,
+				"ERROR",
+				"ASPECT_RATIO_INVALID",
+				"max_aspect_ratio пространства %s должен быть >= 1." % space_id
+			)
 
 		if min_width * min_depth > minimum:
-			_add_issue(result, "WARNING", "AREA_BELOW_DIMENSION_BOUND",
-				"Минимальная площадь %s меньше произведения минимальных габаритов." % space_id)
+			_add_issue(
+				result,
+				"WARNING",
+				"AREA_BELOW_DIMENSION_BOUND",
+				"Минимальная площадь %s меньше произведения минимальных габаритов." % space_id
+			)
 
 		var affordances: Array = source.get("affordances", [])
 
@@ -107,7 +155,9 @@ static func build(
 			"id": space_id,
 			"name": str(source.get("name", space_id)),
 			"role": role,
-			"quest_location_id": str(source.get("quest_location_id", "")),
+			"quest_location_id": str(
+				source.get("quest_location_id", "")
+			),
 			"place_ids": source.get("place_ids", []).duplicate(true),
 			"subplace_ids": source.get("subplace_ids", []).duplicate(true),
 
@@ -120,22 +170,29 @@ static func build(
 			"clear_height_m": clear_height,
 			"max_aspect_ratio": max_aspect,
 
-			"capacity": int(demand.get("capacity", 0)),
-			"min_entry_count": int(demand.get("min_entry_count", 0)),
-			"preferred_entry_count": int(demand.get("preferred_entry_count", 0)),
+			"capacity": int(preset.get("capacity", 0)),
+			"min_entry_count": int(
+				preset.get("min_entry_count", 0)
+			),
+			"preferred_entry_count": int(
+				preset.get("preferred_entry_count", 0)
+			),
 
 			"vertical_clearance_m": float(
-				demand.get("vertical_clearance_m", clear_height)
+				preset.get("vertical_clearance_m", clear_height)
 			),
 			"floor_relation": str(
-				demand.get("floor_relation", "any")
+				preset.get("floor_relation", "any")
 			),
 
 			"affordances": affordances.duplicate(true),
 			"source_properties": properties.duplicate(true)
 		}
 
-	# Second pass: transitions become explicit connection demands.
+	# ---------------------------------------------------------
+	# 2. Transition spatial demands
+	# ---------------------------------------------------------
+
 	var transition_ids: Array = design.transitions.keys()
 	transition_ids.sort()
 
@@ -147,48 +204,161 @@ static func build(
 		var to_id := str(source.get("to_space_id", ""))
 
 		if not result.spaces.has(from_id) or not result.spaces.has(to_id):
-			_add_issue(result, "ERROR", "TRANSITION_ENDPOINT_MISSING",
-				"Transition %s ссылается на отсутствующее пространство." % transition_id)
+			_add_issue(
+				result,
+				"ERROR",
+				"TRANSITION_ENDPOINT_MISSING",
+				"Transition %s ссылается на отсутствующее пространство." % transition_id
+			)
 			continue
 
-		var kind := str(source.get("kind", "connection")).to_lower()
+		var kind := str(
+			source.get("kind", "connection")
+		).to_lower()
+
 		var preset := _transition_preset(kind)
 
 		var explicit: Variant = source.get("spatial_demand", {})
-		if typeof(explicit) == TYPE_DICTIONARY:
-			for key: Variant in explicit:
-				preset[str(key)] = explicit[key]
+
+		if typeof(explicit) != TYPE_DICTIONARY:
+			_add_issue(
+				result,
+				"ERROR",
+				"TRANSITION_SPATIAL_DEMAND_INVALID",
+				"spatial_demand Transition %s должен быть Dictionary." % transition_id
+			)
+			explicit = {}
+
+		# Transition-specific values override kind defaults.
+		for key: Variant in explicit:
+			preset[str(key)] = explicit[key]
+
+		var geometry_mode := str(
+			preset.get("geometry_mode", "connector")
+		).to_lower()
+
+		var min_connector_length := float(
+			preset.get(
+				"min_connector_length_m",
+				DEFAULT_CONNECTOR_MIN_LENGTH
+			)
+		)
+
+		var preferred_connector_length := float(
+			preset.get(
+				"preferred_connector_length_m",
+				DEFAULT_CONNECTOR_PREFERRED_LENGTH
+			)
+		)
 
 		var transition_demand := {
 			"id": transition_id,
 			"from_space_id": from_id,
 			"to_space_id": to_id,
 			"kind": kind,
-			"directionality": str(source.get("directionality", "bidirectional")),
-			"route_roles": source.get("route_roles", []).duplicate(true),
 
-			"min_width_m": float(preset.get("min_width_m", 1.2)),
-			"preferred_width_m": float(preset.get("preferred_width_m", 2.0)),
-			"min_clear_height_m": float(preset.get("min_clear_height_m", 2.4)),
+			"directionality": str(
+				source.get("directionality", "bidirectional")
+			),
 
-			"vertical": bool(preset.get("vertical", false)),
-			"min_vertical_rise_m": float(preset.get("min_vertical_rise_m", 0.0)),
+			"route_roles": source.get(
+				"route_roles", []
+			).duplicate(true),
+
+			"min_width_m": float(
+				preset.get("min_width_m", 1.2)
+			),
+
+			"preferred_width_m": float(
+				preset.get("preferred_width_m", 2.0)
+			),
+
+			"min_clear_height_m": float(
+				preset.get("min_clear_height_m", 2.4)
+			),
+
+			"vertical": bool(
+				preset.get("vertical", false)
+			),
+
+			"min_vertical_rise_m": float(
+				preset.get("min_vertical_rise_m", 0.0)
+			),
+
 			"preferred_vertical_rise_m": float(
 				preset.get("preferred_vertical_rise_m", 0.0)
-			)
+			),
+
+			"geometry_mode": geometry_mode,
+
+			"min_connector_length_m": min_connector_length,
+
+			"preferred_connector_length_m": preferred_connector_length
 		}
 
 		if transition_demand.min_width_m <= 0.0:
-			_add_issue(result, "ERROR", "TRANSITION_WIDTH_INVALID",
-				"Некорректная ширина Transition %s." % transition_id)
+			_add_issue(
+				result,
+				"ERROR",
+				"TRANSITION_WIDTH_INVALID",
+				"Некорректная минимальная ширина Transition %s." % transition_id
+			)
 
 		if transition_demand.preferred_width_m < transition_demand.min_width_m:
-			_add_issue(result, "ERROR", "TRANSITION_WIDTH_RANGE_INVALID",
-				"preferred_width меньше min_width у %s." % transition_id)
+			_add_issue(
+				result,
+				"ERROR",
+				"TRANSITION_WIDTH_RANGE_INVALID",
+				"preferred_width меньше min_width у %s." % transition_id
+			)
+
+		if transition_demand.min_width_m > 6.0:
+			_add_issue(
+				result,
+				"ERROR",
+				"TRANSITION_WIDTH_UNSUPPORTED",
+				"Composer пока поддерживает горизонтальные проёмы шириной не более 6 метров: %s." % transition_id
+			)
+
+		if transition_demand.preferred_width_m > 6.0:
+			_add_issue(
+				result,
+				"ERROR",
+				"TRANSITION_PREFERRED_WIDTH_UNSUPPORTED",
+				"preferred_width Transition %s превышает 6 метров." % transition_id
+			)
+
+		if not ["connector", "shared_wall"].has(geometry_mode):
+			_add_issue(
+				result,
+				"ERROR",
+				"TRANSITION_GEOMETRY_MODE_INVALID",
+				"geometry_mode Transition %s должен быть connector или shared_wall." % transition_id
+			)
+
+		if not transition_demand.vertical and geometry_mode == "connector":
+			if min_connector_length < 1.0:
+				_add_issue(
+					result,
+					"ERROR",
+					"CONNECTOR_MIN_LENGTH_INVALID",
+					"Минимальная длина соединителя %s должна быть не меньше 1 метра." % transition_id
+				)
+
+			if preferred_connector_length < min_connector_length:
+				_add_issue(
+					result,
+					"ERROR",
+					"CONNECTOR_LENGTH_RANGE_INVALID",
+					"Предпочтительная длина соединителя %s меньше минимальной." % transition_id
+				)
 
 		result.transitions[transition_id] = transition_demand
 
-	# Third pass: connection requirements are derived from actual topology.
+	# ---------------------------------------------------------
+	# 3. Topological entry counts
+	# ---------------------------------------------------------
+
 	var entry_counts: Dictionary = {}
 
 	for space_id: String in result.spaces:
@@ -197,19 +367,32 @@ static func build(
 	for transition: Dictionary in result.transitions.values():
 		var from_id: String = transition.from_space_id
 		var to_id: String = transition.to_space_id
+
 		entry_counts[from_id] += 1
 		entry_counts[to_id] += 1
 
 	for space_id: String in result.spaces:
 		var space_demand: Dictionary = result.spaces[space_id]
-		var required_entries := int(space_demand.min_entry_count)
-		var actual_entries := int(entry_counts[space_id])
+
+		var required_entries := int(
+			space_demand.min_entry_count
+		)
+
+		var actual_entries := int(
+			entry_counts[space_id]
+		)
 
 		if required_entries > actual_entries:
-			_add_issue(result, "WARNING", "ENTRY_DEMAND_UNSATISFIED",
+			_add_issue(
+				result,
+				"WARNING",
+				"ENTRY_DEMAND_UNSATISFIED",
 				"Пространство %s требует %d входов, но имеет %d связей." % [
-					space_id, required_entries, actual_entries
-				])
+					space_id,
+					required_entries,
+					actual_entries
+				]
+			)
 
 		space_demand["topological_entry_count"] = actual_entries
 		result.spaces[space_id] = space_demand
@@ -218,11 +401,14 @@ static func build(
 		result.start_space_id = str(space_ids[0])
 
 	if not result.spaces.has(result.start_space_id):
-		_add_issue(result, "ERROR", "START_SPACE_INVALID",
-			"start_space_id не соответствует существующему пространству.")
+		_add_issue(
+			result,
+			"ERROR",
+			"START_SPACE_INVALID",
+			"start_space_id не соответствует существующему пространству."
+		)
 
 	return result
-
 
 
 static func analyze(
@@ -255,13 +441,15 @@ static func analyze(
 		"limitations": [
 			"Оценка не является физическим размещением помещений.",
 			"Оценка не доказывает геометрическую проходимость переходов.",
-			"Площадь циркуляции рассчитывается как приближение.",
+			"Площадь циркуляции рассчитывается как приближение, а не сумма геометрии коридоров.",
 			"Количество этажей является нижней оценкой по вертикальным требованиям."
 		]
 	}
 
 	if int(demand.get("schema_version", 0)) != SCHEMA_VERSION:
-		report.errors.append("Неподдерживаемая версия Spatial Demand.")
+		report.errors.append(
+			"Неподдерживаемая версия Spatial Demand."
+		)
 		report.status = "INFEASIBLE"
 		return report
 
@@ -281,14 +469,19 @@ static func analyze(
 			continue
 
 		var issue: Dictionary = issue_value
-		var message := str(issue.get("message", "Unknown issue"))
+		var message := str(
+			issue.get("message", "Unknown issue")
+		)
 
 		if str(issue.get("severity", "ERROR")) == "ERROR":
 			report.errors.append(message)
 		else:
 			report.warnings.append(message)
 
-	# Build the actual directed/undirected connectivity graph.
+	# ---------------------------------------------------------
+	# Connectivity
+	# ---------------------------------------------------------
+
 	var adjacency: Dictionary = {}
 
 	for space_id: String in spaces:
@@ -296,8 +489,14 @@ static func analyze(
 
 	for transition_id: String in transitions:
 		var transition: Dictionary = transitions[transition_id]
-		var from_id := str(transition.get("from_space_id", ""))
-		var to_id := str(transition.get("to_space_id", ""))
+
+		var from_id := str(
+			transition.get("from_space_id", "")
+		)
+
+		var to_id := str(
+			transition.get("to_space_id", "")
+		)
 
 		if not adjacency.has(from_id) or not adjacency.has(to_id):
 			report.errors.append(
@@ -307,22 +506,35 @@ static func analyze(
 
 		adjacency[from_id].append(to_id)
 
-		if str(transition.get("directionality", "bidirectional")) == "bidirectional":
+		if str(
+			transition.get("directionality", "bidirectional")
+		) == "bidirectional":
 			adjacency[to_id].append(from_id)
 
 		if bool(transition.get("vertical", false)):
 			report.vertical_transition_count += 1
 
-	# Validate and accumulate room areas.
+	# ---------------------------------------------------------
+	# Area requirements
+	# ---------------------------------------------------------
+
 	var minimum_area := 0.0
 	var preferred_area := 0.0
 
 	for space_id: String in spaces:
 		var space: Dictionary = spaces[space_id]
 
-		var min_value := float(space.get("min_area_m2", 0.0))
-		var preferred_value := float(space.get("target_area_m2", 0.0))
-		var max_value := float(space.get("max_area_m2", 0.0))
+		var min_value := float(
+			space.get("min_area_m2", 0.0)
+		)
+
+		var preferred_value := float(
+			space.get("target_area_m2", 0.0)
+		)
+
+		var max_value := float(
+			space.get("max_area_m2", 0.0)
+		)
 
 		if min_value <= 0.0 or preferred_value <= 0.0 or max_value <= 0.0:
 			report.errors.append(
@@ -342,33 +554,50 @@ static func analyze(
 	report.minimum_room_area_m2 = minimum_area
 	report.preferred_room_area_m2 = preferred_area
 
-	# Estimate circulation overhead.
+	# Circulation remains a broad area estimate.
 	var circulation_ratio := maxf(
 		0.0,
-		float(options.get("circulation_ratio", DEFAULT_CIRCULATION_RATIO))
+		float(
+			options.get(
+				"circulation_ratio",
+				DEFAULT_CIRCULATION_RATIO
+			)
+		)
 	)
 
 	var minimum_circulation := minimum_area * circulation_ratio
 	var preferred_circulation := preferred_area * circulation_ratio
 
 	report.estimated_circulation_area_m2 = preferred_circulation
+
 	report.estimated_minimum_total_area_m2 = (
 		minimum_area + minimum_circulation
 	)
+
 	report.estimated_preferred_total_area_m2 = (
 		preferred_area + preferred_circulation
 	)
 
-	# Reachability from the mission start.
-	var start_id := str(options.get(
-		"start_space_id",
-		demand.get("start_space_id", "")
-	))
+	# ---------------------------------------------------------
+	# Reachability
+	# ---------------------------------------------------------
+
+	var start_id := str(
+		options.get(
+			"start_space_id",
+			demand.get("start_space_id", "")
+		)
+	)
 
 	if not adjacency.has(start_id):
-		report.errors.append("Не задана корректная стартовая область.")
+		report.errors.append(
+			"Не задана корректная стартовая область."
+		)
 	else:
-		var visited: Dictionary = {start_id: true}
+		var visited: Dictionary = {
+			start_id: true
+		}
+
 		var queue: Array[String] = [start_id]
 		var cursor := 0
 
@@ -396,18 +625,23 @@ static func analyze(
 				)
 			)
 
-	# Estimate the minimum number of floors.
-	# Vertical requirements and area requirements are independent.
+	# ---------------------------------------------------------
+	# Minimum floor estimate
+	# ---------------------------------------------------------
+
 	var minimum_vertical_floors := 1
 
 	for transition_id: String in transitions:
 		var transition: Dictionary = transitions[transition_id]
-		var kind := str(transition.get("kind", "")).to_lower()
+		var kind := str(
+			transition.get("kind", "")
+		).to_lower()
 
 		if (
 			kind.contains("stair")
 			or kind.contains("elevator")
 			or kind.contains("lift")
+			or bool(transition.get("vertical", false))
 		):
 			minimum_vertical_floors = 2
 			break
@@ -415,6 +649,7 @@ static func analyze(
 	if minimum_vertical_floors == 1:
 		for space_id: String in spaces:
 			var space: Dictionary = spaces[space_id]
+
 			var floor_relation := str(
 				space.get("floor_relation", "")
 			).to_lower()
@@ -426,6 +661,7 @@ static func analyze(
 	var floor_budget := float(
 		options.get("floor_area_budget_m2", 0.0)
 	)
+
 	var available_floors := int(
 		options.get("available_floor_count", 1)
 	)
@@ -463,7 +699,6 @@ static func analyze(
 			"Пространственные требования превышают доступный бюджет этажей или площади."
 		)
 
-	# Final classification.
 	if not report.errors.is_empty():
 		report.status = "INFEASIBLE"
 	elif not report.warnings.is_empty():
@@ -566,58 +801,71 @@ static func _role_preset(role: String) -> Dictionary:
 
 
 static func _transition_preset(kind: String) -> Dictionary:
+	var common := {
+		"geometry_mode": "connector",
+		"min_connector_length_m": DEFAULT_CONNECTOR_MIN_LENGTH,
+		"preferred_connector_length_m": DEFAULT_CONNECTOR_PREFERRED_LENGTH
+	}
+
 	if kind.contains("stair") or kind.contains("ladder"):
-		return {
+		common.merge({
 			"min_width_m": 1.2,
 			"preferred_width_m": 1.8,
 			"min_clear_height_m": 2.2,
 			"vertical": true,
 			"min_vertical_rise_m": 2.4,
 			"preferred_vertical_rise_m": 3.6
-		}
+		}, true)
+		return common
 
 	if kind.contains("elevator") or kind.contains("lift"):
-		return {
+		common.merge({
 			"min_width_m": 1.6,
 			"preferred_width_m": 2.2,
 			"min_clear_height_m": 2.4,
 			"vertical": true,
 			"min_vertical_rise_m": 2.4,
 			"preferred_vertical_rise_m": 4.0
-		}
+		}, true)
+		return common
 
 	if kind.contains("ramp"):
-		return {
+		common.merge({
 			"min_width_m": 1.5,
 			"preferred_width_m": 2.0,
 			"min_clear_height_m": 2.4,
 			"vertical": true,
 			"min_vertical_rise_m": 0.3,
 			"preferred_vertical_rise_m": 1.0
-		}
+		}, true)
+		return common
 
 	if kind.contains("open_passage"):
-		return {
+		common.merge({
 			"min_width_m": 2.0,
 			"preferred_width_m": 3.0,
 			"min_clear_height_m": 2.6,
 			"vertical": false
-		}
+		}, true)
+		return common
 
 	if kind.contains("corridor"):
-		return {
+		common.merge({
 			"min_width_m": 1.8,
 			"preferred_width_m": 2.4,
 			"min_clear_height_m": 2.4,
 			"vertical": false
-		}
+		}, true)
+		return common
 
-	return {
+	common.merge({
 		"min_width_m": 1.2,
 		"preferred_width_m": 1.8,
 		"min_clear_height_m": 2.4,
 		"vertical": false
-	}
+	}, true)
+
+	return common
 
 
 static func _add_issue(

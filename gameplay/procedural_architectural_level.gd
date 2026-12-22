@@ -1,4 +1,3 @@
-
 extends "res://gameplay/architectural_blockout_builder.gd"
 class_name ProceduralArchitecturalLevel
 
@@ -11,11 +10,15 @@ const SpatialDemand = preload(
 const SpatialComposer = preload(
 	"res://abstract_level/generation/level_design_spatial_composer.gd"
 )
+const QuestBootstrapAdapter = preload(
+	"res://abstract_level/generation/quest_location_bootstrap_adapter.gd"
+)
 
 @export_group("Procedural Generation")
 @export var start_space_id := ""
 @export var start_location_id := ""
 @export var generate_on_ready := true
+@export var allow_quest_location_bootstrap := true
 
 
 func _ready() -> void:
@@ -42,47 +45,67 @@ func generate_level() -> bool:
         push_error("[PACKAGE] Invalid JSON root.")
         return false
 
-    var package = LevelModelScript.from_dictionary(parsed)
+    var package: LevelModel = LevelModelScript.from_dictionary(parsed)
 
     if _has_errors(package.source_issues):
         _print_issues(package.source_issues, "PACKAGE")
         return false
 
     print(
-		"[1] Level Package: id=%s | locations=%d | entities=%d"
-        % [
+        "[1] Level Package: id=%s | locations=%d | entities=%d" % [
             package.level_id,
             package.locations.size(),
             package.entities.size()
         ]
     )
 
-    # 2. Require LevelDesign for architectural generation.
+    # 2. Use authored LevelDesign when available. Otherwise create a clearly
+    # marked provisional macro-space graph from Quest Locations.
+    var bootstrap_used := false
+
     if package.level_design == null:
-        push_error(
-			"[PACKAGE] Missing 'level_design' layer. "
-            + "Quest Locations are not physical rooms. "
-            + "Add a LevelDesign layer to this package."
+        if not allow_quest_location_bootstrap:
+            push_error(
+				"[PACKAGE] Missing 'level_design' layer and bootstrap fallback is disabled."
+            )
+            return false
+
+        var bootstrap: Dictionary = QuestBootstrapAdapter.build(package)
+
+        if not bool(bootstrap.get("success", false)):
+            _print_issues(bootstrap.get("issues", []), "QUEST BOOTSTRAP")
+            push_error("[PACKAGE] Cannot derive provisional LevelDesignModel from QuestModel.")
+            return false
+
+        package.level_design = bootstrap.design
+        bootstrap_used = true
+
+        print(
+            "[BOOTSTRAP] Created provisional macro-spaces=%d transitions=%d. This is a topology preview, not an authored room plan." % [
+                bootstrap.design.spaces.size(),
+                bootstrap.design.transitions.size()
+            ]
         )
-        return false
 
     var design: LevelDesignModel = package.level_design
 
+    # 3. Validate LevelDesign independently of Quest/Survival loading.
     var design_issues: Array = package.validate_level_design()
 
     if _has_errors(design_issues):
         _print_issues(design_issues, "LEVEL DESIGN")
         return false
 
+    _print_issues(design_issues, "LEVEL DESIGN")
+
     print(
-		"[2] LevelDesignModel: spaces=%d transitions=%d"
-        % [
+        "[2] LevelDesignModel: spaces=%d transitions=%d" % [
             design.spaces.size(),
             design.transitions.size()
         ]
     )
 
-    # 3. Resolve physical starting space.
+    # 4. Resolve physical starting space.
     var resolved_start := _resolve_start_space(
         design,
         package.start_location_id
@@ -90,14 +113,13 @@ func generate_level() -> bool:
 
     if resolved_start.is_empty():
         push_error(
-			"[PACKAGE] Cannot resolve start LevelSpace for Quest Location '%s'."
-            % package.start_location_id
+            "[PACKAGE] Cannot resolve start LevelSpace for Quest Location '%s'." % package.start_location_id
         )
         return false
 
     print("[3] Start space: " + resolved_start)
 
-    # 4. Build spatial requirements.
+    # 5. Build spatial requirements.
     var demand: Dictionary = SpatialDemand.build(
         design,
         {"start_space_id": resolved_start}
@@ -110,15 +132,19 @@ func generate_level() -> bool:
         )
         return false
 
+    _print_issues(
+        demand.get("source_issues", []),
+		"SPATIAL DEMAND"
+    )
+
     print(
-		"[4] Spatial Demand: spaces=%d transitions=%d"
-        % [
+        "[4] Spatial Demand: spaces=%d transitions=%d" % [
             demand.get("spaces", {}).size(),
             demand.get("transitions", {}).size()
         ]
     )
 
-    # 5. Compose physical layout.
+    # 6. Compose the spatial layout.
     var composition: Dictionary = SpatialComposer.compose(
         design,
         demand,
@@ -130,21 +156,22 @@ func generate_level() -> bool:
             composition.get("issues", []),
 			"SPATIAL COMPOSER"
         )
+        print("[COMPOSER] Diagnostics: %s" % str(composition.get("diagnostics", {})))
         return false
 
     var layout: Dictionary = composition.layout
 
     print(
-		"[5] Architectural Layout: spaces=%d transitions=%d vertical=%d floors=%d"
-        % [
+        "[5] Architectural Layout: spaces=%d transitions=%d connectors=%d vertical=%d floors=%d" % [
             layout.get("spaces", []).size(),
             layout.get("transitions", []).size(),
+            layout.get("connectors", []).size(),
             layout.get("vertical_transitions", []).size(),
             int(composition.get("floor_count", 1))
         ]
     )
 
-    # 6. Build geometry using the complete LevelModel.
+    # 7. Build geometry using the complete LevelModel as Quest context.
     print("[6] Calling ArchitecturalBlockoutBuilder...")
 
     var success := build_architecture(
@@ -167,13 +194,14 @@ func generate_level() -> bool:
     print("========================================")
 
     print(
-		"Package: %s | Spaces: %d | Floors: %d | Horizontal: %d | Vertical: %d"
-        % [
+        "Package: %s | Spaces: %d | Floors: %d | Horizontal: %d | Connectors: %d | Vertical: %d | Bootstrap: %s" % [
             package.level_id,
             layout.get("spaces", []).size(),
             int(composition.get("floor_count", 1)),
             layout.get("transitions", []).size(),
-            layout.get("vertical_transitions", []).size()
+            layout.get("connectors", []).size(),
+            layout.get("vertical_transitions", []).size(),
+            "yes" if bootstrap_used else "no"
         ]
     )
 
@@ -184,15 +212,13 @@ func _resolve_start_space(
     design: LevelDesignModel,
     quest_start_location_id: String
 ) -> String:
-
     # Explicit physical override.
     if not start_space_id.is_empty():
         if design.spaces.has(start_space_id):
             return start_space_id
 
         push_warning(
-			"[PACKAGE] start_space_id '%s' does not exist."
-            % start_space_id
+            "[PACKAGE] start_space_id '%s' does not exist." % start_space_id
         )
 
     var location_id := quest_start_location_id
@@ -216,12 +242,12 @@ func _resolve_start_space(
 
     matching_ids.sort()
 
-    # Prefer explicitly marked start space.
+    # Prefer explicitly marked start LevelSpace.
     for space_id: String in matching_ids:
         if bool(design.spaces[space_id].get("is_start", false)):
             return space_id
 
-    # Deterministic fallback.
+    # Deterministic fallback if one Quest Location owns multiple spaces.
     return matching_ids[0]
 
 
@@ -242,15 +268,20 @@ func _print_issues(issues: Array, source: String) -> void:
     for issue_value: Variant in issues:
         if typeof(issue_value) == TYPE_DICTIONARY:
             var issue: Dictionary = issue_value
+            var severity := str(issue.get("severity", "INFO")).to_upper()
 
-            print(
-				"[%s][%s][%s] %s"
-                % [
+            if severity == "WARNING":
+                print("[%s][WARNING][%s] %s" % [
                     source,
-                    str(issue.get("severity", "INFO")),
                     str(issue.get("code", "")),
                     str(issue.get("message", ""))
-                ]
-            )
+                ])
+            else:
+                print("[%s][%s][%s] %s" % [
+                    source,
+                    severity,
+                    str(issue.get("code", "")),
+                    str(issue.get("message", ""))
+                ])
         else:
             print("[%s] %s" % [source, str(issue_value)])
