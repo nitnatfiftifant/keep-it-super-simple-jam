@@ -1,29 +1,46 @@
-LEVEL STRUCTURE WORKBENCH - FIRST SLICE
+Level Design Console Report
+===========================
 
-Добавить в проект:
-  gameplay/level_structure_workbench.gd
-  gameplay/level_structure_workbench.tscn
-  gameplay/level_structure_map_canvas.gd
+Добавляет подробный текстовый отчёт в Godot Output при запуске Level Design Blockout.
+Никаких окон, вкладок, UI или изменения игровой камеры.
 
-Запуск:
-  Открыть gameplay/level_structure_workbench.tscn в Godot Editor и нажать F6.
+Файлы в архиве:
+  gameplay/level_design_console_report.gd
 
-Использует существующие fixtures:
-  tests/fixtures/sample_clinic.json
-  tests/fixtures/sample_clinic_level_design.json
-  tests/fixtures/sample_clinic_level_design_layout.json
+Установка:
+1. Скопируй gameplay/level_design_console_report.gd в одноимённую папку проекта.
+2. Открой gameplay/level_design_blockout.gd.
+3. Добавь preload рядом с остальными const:
 
-Возможности:
-- Пространственная карта сверху с реальными координатами из Spatial Layout.
-- Отображение LevelSpaces, переходов, маршрутов, anchors, landmarks и spawn.
-- Переключение видимости слоёв.
-- Масштабирование колесом и перемещение средней кнопкой мыши.
-- Иерархия Quest Locations, Places, LevelSpaces, Transitions, Routes, Anchors, Event Placements и Landmarks.
-- Инспектор показывает логические данные и физические координаты.
-- Диагностика стартового пространства и базовая сводка структуры.
+   const ConsoleReportScript = preload("res://gameplay/level_design_console_report.gd")
 
-Ограничения:
-- Это первый 2D structural/spatial inspector, не редактор данных.
-- Floor selector, 3D viewport, видимость и tension heatmaps, выбор переходов кликом и диагностика реальных линий видимости пока не реализованы.
-- Схема отображает данные моделей, а не пытается восстанавливать структуру из мешей.
-- Проверка запуска Godot не выполнялась в этой среде.
+4. В _ready(), сразу после успешного builder.build(...), добавь:
+
+   ConsoleReportScript.print_report(model, design, layout)
+
+   То есть после:
+   if not builder.build(model, design, layout):
+       push_error("Не удалось построить Level Design Blockout.")
+       return
+
+   и до _build_player().
+
+Отчёт печатается один раз при успешном построении Blockout.
+
+Содержимое:
+- стартовое пространство, Quest Location и точная позиция игрока;
+- Places -> Subplaces -> LevelSpaces;
+- геометрия LevelSpaces: центр и размер;
+- все Transition: логические связи, тип, gate, route roles, физические стороны/смещения,
+  ширина/высота проёма и вычисленные мировые координаты обоих портов;
+- Anchors и их физические координаты/размеры/поворот;
+- EventPlacements с Entity, Action, Space, Subplace, Anchor и физической позицией;
+- Landmarks, Routes, Sequences и Design Constraints;
+- диагностические сообщения LevelDesign и Spatial Layout validators;
+- итоговые счётчики.
+
+Отчёт строится из LevelDesignModel, QuestModel и Spatial Layout JSON, а не из мешей.
+
+Проверка:
+Архив проверен на целостность. GDScript не запускался в Godot Editor в этой среде.
+После установки запусти gameplay/level_design_blockout.tscn через F6 и смотри Output.
