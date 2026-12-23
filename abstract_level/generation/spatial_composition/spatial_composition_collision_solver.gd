@@ -46,8 +46,8 @@ static func measure_collision_residual(
 				var normal_delta := delta.x if axis_x else delta.y
 				var normal_sign := float(constraint.get("normal_sign", 1.0))
 				var tangent_excess := absf(tangent_delta) - maxf(
-					0.0, tangent_extent - required_portal
-				)
+	0.0, tangent_extent - required_portal * 0.5
+)
 				var signed_normal_distance := normal_delta * normal_sign
 				var normal_penetration = (
 					normal_extent + clearance - signed_normal_distance
@@ -239,8 +239,8 @@ static func _resolve_room_overlaps(
 					var tangent_delta := delta.y if portal_axis_x else delta.x
 
 					var maximum_tangent_offset = (
-						tangent_extent - required_portal
-					)
+	tangent_extent - required_portal * 0.5
+)
 
 					if maximum_tangent_offset < -VALIDATION_EPSILON:
 						return {
@@ -834,9 +834,9 @@ static func _collect_top_violations(
 				var normal_delta := delta.x if axis_x else delta.y
 
 				tangent_excess = maxf(
-					0.0,
-					absf(tangent_delta) - maxf(0.0, tangent_extent - required_portal)
-				)
+	0.0,
+	absf(tangent_delta) - maxf(0.0, tangent_extent - required_portal * 0.5)
+)
 
 				normal_penetration = maxf(
 					0.0,
