@@ -53,32 +53,73 @@ func _run_matrix() -> void:
 	print("========================================")
 	print(" CONTINUOUS SPATIAL COMPOSER REGRESSION ")
 	print("========================================")
+
 	var continuous_pass := 0
 	var legacy_pass := 0
 	var failed := 0
 	var skipped := 0
+
+	# Полные диагностики сохраняются отдельно от консольного вывода.
+	var failure_reports: Array[Dictionary] = []
+
 	for scenario_path: String in SCENARIOS:
 		var scenario := _load_scenario(scenario_path)
+
 		if not bool(scenario.get("valid", false)):
 			failed += 1
-			print("[SPATIAL TEST][FAIL] %s: %s" % [scenario_path.get_file(), str(scenario.get("reason", "Не удалось загрузить сценарий."))])
+			print(
+				"[SPATIAL TEST][FAIL] %s: %s" % [
+					scenario_path.get_file(),
+					str(scenario.get("reason", "Не удалось загрузить сценарий."))
+				]
+			)
 			continue
+
 		if bool(scenario.get("skip", false)):
 			skipped += 1
-			print("[SPATIAL TEST][SKIP] %s: %s" % [scenario_path.get_file(), str(scenario.get("reason", "Нет LevelDesignModel."))])
+			print(
+				"[SPATIAL TEST][SKIP] %s: %s" % [
+					scenario_path.get_file(),
+					str(scenario.get("reason", "Нет LevelDesignModel."))
+				]
+			)
 			continue
+
 		var design: LevelDesignModel = scenario.design
-		var start_space_id := _resolve_start_space(design, str(scenario.get("start_location_id", "")))
+		var start_space_id := _resolve_start_space(
+			design,
+			str(scenario.get("start_location_id", ""))
+		)
+
 		if start_space_id.is_empty():
 			failed += 1
-			print("[SPATIAL TEST][FAIL] %s: Не найден стартовый LevelSpace." % scenario_path.get_file())
+			print(
+				"[SPATIAL TEST][FAIL] %s: Не найден стартовый LevelSpace." %
+				scenario_path.get_file()
+			)
 			continue
-		var demand := SpatialDemand.build(design, {"start_space_id": start_space_id})
-		demand = SpatialProfileResolver.apply(design, demand, {"actor_profile": ACTOR_PROFILE})
+
+		var demand := SpatialDemand.build(
+			design,
+			{"start_space_id": start_space_id}
+		)
+
+		demand = SpatialProfileResolver.apply(
+			design,
+			demand,
+			{"actor_profile": ACTOR_PROFILE}
+		)
+
 		if _has_errors(demand.get("source_issues", [])):
 			failed += 1
-			print("[SPATIAL TEST][FAIL] %s: Ошибки Spatial Demand: %s" % [scenario_path.get_file(), _issue_summary(demand.get("source_issues", []))])
+			print(
+				"[SPATIAL TEST][FAIL] %s: Ошибки Spatial Demand: %s" % [
+					scenario_path.get_file(),
+					_issue_summary(demand.get("source_issues", []))
+				]
+			)
 			continue
+
 		var result: Dictionary = SpatialComposer.compose_candidates(
 			design,
 			demand,
@@ -89,39 +130,98 @@ func _run_matrix() -> void:
 				"selection_pool_size": 4
 			}
 		)
+
 		if not bool(result.get("success", false)):
 			failed += 1
+
+			var result_issues: Array = result.get("issues", [])
+			var result_diagnostics: Dictionary = result.get(
+				"diagnostics",
+				{}
+			)
+
+			# Сохраняем полную диагностику, не сокращая её.
+			failure_reports.append({
+				"scenario": scenario_path,
+				"issues": result_issues.duplicate(true),
+				"diagnostics": result_diagnostics.duplicate(true)
+			})
+
+			# В Output выводим только агрегированную сводку.
 			print(
-				"[SPATIAL TEST][FAIL] %s: %s | diagnostics=%s" % [
+				"[SPATIAL TEST][FAIL] %s: %s | %s" % [
 					scenario_path.get_file(),
-					_issue_summary(result.get("issues", [])),
-					JSON.stringify(result.get("diagnostics", {}))
+					_issue_summary(result_issues),
+					_format_failure_console_summary(result_diagnostics)
 				]
 			)
 			continue
+
 		var layout: Dictionary = result.layout
-		var invariant_issues := _validate_layout_contract(design, demand, layout)
+
+		var invariant_issues := _validate_layout_contract(
+			design,
+			demand,
+			layout
+		)
+
 		if not invariant_issues.is_empty():
 			failed += 1
-			print("[SPATIAL TEST][FAIL] %s: %s" % [scenario_path.get_file(), _issue_summary(invariant_issues)])
+			print(
+				"[SPATIAL TEST][FAIL] %s: %s" % [
+					scenario_path.get_file(),
+					_issue_summary(invariant_issues)
+				]
+			)
 			continue
-		var room_composition: Dictionary = RoomComposer.compose(design, demand, layout, {"variant_index": 0})
+
+		var room_composition: Dictionary = RoomComposer.compose(
+			design,
+			demand,
+			layout,
+			{"variant_index": 0}
+		)
+
 		if not bool(room_composition.get("success", false)):
 			failed += 1
-			print("[SPATIAL TEST][FAIL] %s: Room Composition: %s" % [scenario_path.get_file(), _issue_summary(room_composition.get("issues", []))])
+			print(
+				"[SPATIAL TEST][FAIL] %s: Room Composition: %s" % [
+					scenario_path.get_file(),
+					_issue_summary(room_composition.get("issues", []))
+				]
+			)
 			continue
+
 		layout = room_composition.layout
-		var geometry_issues: Array = PolygonalBuilderScript.validate_polygonal_architecture(design, layout)
+
+		var geometry_issues: Array = (
+			PolygonalBuilderScript.validate_polygonal_architecture(
+				design,
+				layout
+			)
+		)
+
 		if not geometry_issues.is_empty():
 			failed += 1
-			print("[SPATIAL TEST][FAIL] %s: Geometry: %s" % [scenario_path.get_file(), _issue_summary(geometry_issues)])
+			print(
+				"[SPATIAL TEST][FAIL] %s: Geometry: %s" % [
+					scenario_path.get_file(),
+					_issue_summary(geometry_issues)
+				]
+			)
 			continue
-		var used_legacy := bool(result.get("diagnostics", {}).get("legacy_fallback", false))
+
+		var used_legacy := bool(
+			result.get("diagnostics", {}).get("legacy_fallback", false)
+		)
+
 		if used_legacy:
 			legacy_pass += 1
 		else:
 			continuous_pass += 1
+
 		var status := "LEGACY PASS" if used_legacy else "PASS"
+
 		print(
 			"[SPATIAL TEST][%s] %s | spaces=%d transitions=%d floors=%d embedding=%s retries=%d candidates=%d distinct=%d" % [
 				status,
@@ -135,20 +235,49 @@ func _run_matrix() -> void:
 				int(result.get("diagnostics", {}).get("distinct_layouts", 0))
 			]
 		)
+
 	var shared_wall_result := _run_shared_wall_regression()
+
 	if bool(shared_wall_result.get("success", false)):
 		continuous_pass += 1
-		print("[SPATIAL TEST][PASS] synthetic_shared_wall | %s" % str(shared_wall_result.get("message", "shared-wall ports coincide")))
+		print(
+			"[SPATIAL TEST][PASS] synthetic_shared_wall | %s" %
+			str(shared_wall_result.get("message", "shared-wall ports coincide"))
+		)
 	else:
 		failed += 1
-		print("[SPATIAL TEST][FAIL] synthetic_shared_wall: %s" % str(shared_wall_result.get("message", "unknown failure")))
+		print(
+			"[SPATIAL TEST][FAIL] synthetic_shared_wall: %s" %
+			str(shared_wall_result.get("message", "unknown failure"))
+		)
+
 	print(
 		"[SPATIAL TEST] COMPLETE | continuous_pass=%d legacy_pass=%d failed=%d skipped=%d total=%d" % [
-			continuous_pass, legacy_pass, failed, skipped, SCENARIOS.size() + 1
+			continuous_pass,
+			legacy_pass,
+			failed,
+			skipped,
+			SCENARIOS.size() + 1
 		]
 	)
-	# This is specifically a continuous-composer regression. A legacy-only
-	# success is useful runtime fallback, but it is not a passing solver test.
+
+	# Полный отчёт создаётся только при наличии отказов Composer.
+	if not failure_reports.is_empty():
+		var report_path = _write_diagnostics_report(
+			failure_reports,
+			{
+				"continuous_pass": continuous_pass,
+				"legacy_pass": legacy_pass,
+				"failed": failed,
+				"skipped": skipped,
+				"total": SCENARIOS.size() + 1
+			}
+		)
+
+		if not report_path.is_empty():
+			print("[SPATIAL TEST] FULL DIAGNOSTICS: %s" % report_path)
+
+	# Legacy-only success не считается успешным тестом continuous solver.
 	get_tree().quit(1 if failed > 0 or legacy_pass > 0 else 0)
 
 
@@ -366,3 +495,152 @@ func _issue_summary(issues: Array) -> String:
 		else:
 			parts.append(str(issue_value))
 	return "; ".join(parts)
+
+
+func _format_failure_console_summary(diagnostics: Dictionary) -> String:
+	var candidate_failures: Array = diagnostics.get(
+		"continuous_failure_summary",
+		[]
+	)
+
+	var transition_counts: Dictionary = {}
+
+	var max_depth := 0
+	var max_nodes := 0
+	var max_transitions := 0
+
+	for candidate_failure_value: Variant in candidate_failures:
+		if typeof(candidate_failure_value) != TYPE_DICTIONARY:
+			continue
+
+		var candidate_failure: Dictionary = candidate_failure_value
+
+		var solver_diagnostics: Dictionary = candidate_failure.get(
+			"solver_diagnostics",
+			{}
+		)
+
+		var portal_search: Dictionary = solver_diagnostics.get(
+			"portal_search",
+			{}
+		)
+
+		if portal_search.is_empty():
+			continue
+
+		max_depth = maxi(
+			max_depth,
+			int(portal_search.get("max_depth", 0))
+		)
+
+		max_nodes = maxi(
+			max_nodes,
+			int(portal_search.get("nodes", 0))
+		)
+
+		var candidate_counts: Dictionary = portal_search.get(
+			"candidate_counts",
+			{}
+		)
+
+		max_transitions = maxi(
+			max_transitions,
+			candidate_counts.size()
+		)
+
+		var dead_end := str(
+			portal_search.get("dead_end_transition", "")
+		)
+
+		if not dead_end.is_empty():
+			transition_counts[dead_end] = (
+				int(transition_counts.get(dead_end, 0)) + 1
+			)
+
+	var dominant_transition := ""
+	var dominant_count := 0
+
+	for transition_value: Variant in transition_counts.keys():
+		var transition_id := str(transition_value)
+		var count := int(transition_counts[transition_id])
+
+		if count > dominant_count:
+			dominant_transition = transition_id
+			dominant_count = count
+
+	var tested := int(diagnostics.get("candidate_count_tested", 0))
+
+	var dominant_text := "none"
+
+	if not dominant_transition.is_empty():
+		dominant_text = "%s (%d/%d)" % [
+			dominant_transition,
+			dominant_count,
+			candidate_failures.size()
+		]
+
+	return (
+		"candidates=%d portal_depth=%d/%d max_nodes=%d dead_end=%s"
+		% [
+			tested,
+			max_depth,
+			max_transitions,
+			max_nodes,
+			dominant_text
+		]
+	)
+
+
+func _write_diagnostics_report(
+	failure_reports: Array[Dictionary],
+	summary: Dictionary
+) -> String:
+	var directory_path := ProjectSettings.globalize_path(
+		"user://diagnostics"
+	)
+
+	var directory_error := DirAccess.make_dir_recursive_absolute(
+		directory_path
+	)
+
+	if directory_error != OK:
+		push_warning(
+			"Не удалось создать каталог diagnostics: %s" %
+			error_string(directory_error)
+		)
+		return ""
+
+	var timestamp := (
+		Time.get_datetime_string_from_system()
+		.replace(":", "-")
+	)
+
+	var file_name := (
+		"continuous_spatial_composer_%s_%d.json" %
+		[timestamp, Time.get_ticks_msec()]
+	)
+
+	var user_path := "user://diagnostics/" + file_name
+
+	var report := {
+		"schema_version": 1,
+		"generated_at": Time.get_datetime_string_from_system(),
+		"summary": summary.duplicate(true),
+		"failure_count": failure_reports.size(),
+		"failures": failure_reports.duplicate(true)
+	}
+
+	var file := FileAccess.open(user_path, FileAccess.WRITE)
+
+	if file == null:
+		push_warning(
+			"Не удалось записать диагностику: %s" %
+			error_string(FileAccess.get_open_error())
+		)
+		return ""
+
+	file.store_string(JSON.stringify(report, "\t"))
+	file.flush()
+	file.close()
+
+	return user_path
