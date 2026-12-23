@@ -1558,14 +1558,9 @@ static func _append_alternative_connector_relations(
 						"to_side": to_name,
 						"from_offset": from_offset,
 						"to_offset": to_offset,
-
-						# Независимые координаты концов.
 						"from_coordinate": from_coordinate,
 						"to_coordinate": to_coordinate,
-
-						# Оставляем старое поле для совместимости.
 						"port_coordinate": from_coordinate,
-
 						"from_key": from_id + "|" + from_name,
 						"to_key": to_id + "|" + to_name,
 						"width": width,
@@ -1574,11 +1569,6 @@ static func _append_alternative_connector_relations(
 						"corridor_rect": corridor_rect
 					}
 
-					var other_axis := (
-						"z" if axis == "x" else "x"
-					)
-
-					candidate["axis"] = other_axis
 					variants.append(candidate)
 
 			if not variants.is_empty():
