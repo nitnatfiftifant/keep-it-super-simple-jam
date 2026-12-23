@@ -741,6 +741,7 @@ static func _relax_positions(
 				positions[str(member_value)] = next_position
 
 
+
 static func _resolve_room_overlaps(
 	design: LevelDesignModel,
 	transition_demands: Dictionary,
@@ -797,30 +798,28 @@ static func _resolve_room_overlaps(
 					- absf(delta.y)
 				)
 
-				if overlap_x <= 0.001 or overlap_y <= 0.001:
-					continue
-
 				var group_a := str(group_by_space.get(a, a))
 				var group_b := str(group_by_space.get(b, b))
 
-				if group_a == group_b:
+				if group_a == group_b and overlap_x > 0.001 and overlap_y > 0.001:
 					return {
 						"valid": false,
 						"reason": "Вертикальная группа содержит два пересекающихся пространства одного этажа: %s / %s." % [a, b]
 					}
 
-				var required_portal_overlap = _pair_portal_requirement(
+				# Ограничение ширины портала независимо от пересечения комнат.
+				# Connector предполагает физический зазор между помещениями,
+				# поэтому проверять портал только внутри overlap-ветки нельзя.
+				var required_portal_overlap := _pair_portal_requirement(
 					design,
 					transition_demands,
 					a,
 					b
 				)
 
-				var portal_axis_x := absf(delta.x) >= absf(delta.y)
-
-				# Для связанных пространств сначала сохраняем достаточную
-				# ширину общей зоны стен под портал.
 				if required_portal_overlap > 0.0:
+					var portal_axis_x := absf(delta.x) >= absf(delta.y)
+
 					var tangent_delta := (
 						delta.y if portal_axis_x else delta.x
 					)
@@ -871,7 +870,10 @@ static func _resolve_room_overlaps(
 						if not movable_a and not movable_b:
 							return {
 								"valid": false,
-								"reason": "Невозможно совместить порталы закреплённых пространств %s и %s." % [a, b]
+								"reason": "Невозможно совместить порталы закреплённых пространств %s и %s." % [
+									a,
+									b
+								]
 							}
 
 						if movable_a and movable_b:
@@ -902,16 +904,22 @@ static func _resolve_room_overlaps(
 						moved = true
 						continue
 
+				# Только после коррекции портала проверяем,
+				# осталось ли физическое пересечение комнат.
+				if overlap_x <= 0.001 or overlap_y <= 0.001:
+					continue
+
 				# Обычные пары раздвигаются по оси наименьшего проникновения.
 				# Связанные пары раздвигаются по нормальной оси соединения,
-				# не уничтожая уже сформированную ширину портала.
+				# сохраняя ширину портала.
 				var use_x_axis = (
-					portal_axis_x
+					absf(delta.x) >= absf(delta.y)
 					if required_portal_overlap > 0.0
 					else overlap_x < overlap_y
 				)
 
 				var axis := Vector2.RIGHT if use_x_axis else Vector2.DOWN
+
 				var sign_value := (
 					signf(delta.x)
 					if use_x_axis
@@ -1007,7 +1015,10 @@ static func _resolve_room_overlaps(
 			if overlap_x > 0.02 and overlap_y > 0.02:
 				return {
 					"valid": false,
-					"reason": "После разрешения коллизий пересекаются пространства %s и %s." % [a, b],
+					"reason": "После разрешения коллизий пересекаются пространства %s и %s." % [
+						a,
+						b
+					],
 					"corrections": corrections
 				}
 
@@ -1021,7 +1032,7 @@ static func _resolve_room_overlaps(
 			if int(floor_by_space[a]) != int(floor_by_space[b]):
 				continue
 
-			var required = _pair_portal_requirement(
+			var required := _pair_portal_requirement(
 				design,
 				transition_demands,
 				a,
@@ -1056,6 +1067,7 @@ static func _resolve_room_overlaps(
 		"valid": true,
 		"corrections": corrections
 	}
+
 
 static func _pair_portal_requirement(
 	design: LevelDesignModel,
