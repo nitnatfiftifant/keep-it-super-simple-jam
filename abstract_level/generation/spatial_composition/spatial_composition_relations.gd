@@ -1,3 +1,4 @@
+
 extends RefCounted
 class_name SpatialCompositionRelations
 
@@ -17,12 +18,15 @@ static func pair_clearance(
 	b: String
 ) -> float:
 	var has_shared_wall := false
+	var connector_clearance := 0.0
+
 	var transition_ids: Array = design.transitions.keys()
 	transition_ids.sort()
 
 	for tid_value: Variant in transition_ids:
 		var tid := str(tid_value)
 		var tr: Dictionary = design.transitions[tid]
+
 		var endpoints_match := (
 			(str(tr.get("from_space_id", "")) == a and str(tr.get("to_space_id", "")) == b)
 			or (str(tr.get("from_space_id", "")) == b and str(tr.get("to_space_id", "")) == a)
@@ -31,14 +35,33 @@ static func pair_clearance(
 		if not endpoints_match:
 			continue
 
+		var demand: Dictionary = transition_demands.get(tid, {})
+
+		if bool(demand.get("vertical", false)):
+			continue
+
 		var geometry_mode := str(
-			transition_demands.get(tid, {}).get("geometry_mode", "connector")
+			demand.get("geometry_mode", "connector")
 		).to_lower()
 
 		if geometry_mode == "connector":
-			return Config.DEFAULT_CORRIDOR_CLEARANCE
+			var minimum_length := maxf(
+				1.0,
+				float(demand.get("min_connector_length_m", 2.0))
+			)
 
-		if geometry_mode == "shared_wall":
+			connector_clearance = maxf(
+				connector_clearance,
+				minimum_length
+			)
+
+		elif geometry_mode == "shared_wall":
 			has_shared_wall = true
 
-	return 0.0 if has_shared_wall else Config.DEFAULT_CORRIDOR_CLEARANCE
+	if connector_clearance > 0.0:
+		return connector_clearance
+
+	if has_shared_wall:
+		return 0.0
+
+	return Config.DEFAULT_CORRIDOR_CLEARANCE
