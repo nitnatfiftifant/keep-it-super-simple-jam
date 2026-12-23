@@ -743,6 +743,7 @@ static func _relax_positions(
 
 
 
+
 static func _resolve_room_overlaps(
 	design: LevelDesignModel,
 	transition_demands: Dictionary,
@@ -752,8 +753,8 @@ static func _resolve_room_overlaps(
 	positions: Dictionary,
 	start_id: String
 ) -> Dictionary:
-	const MAX_GROUP_STEP := 2.0
-	const DAMPING := 0.85
+	const MAX_ITERATIONS := 600
+	const DAMPING := 0.9
 	const CONTACT_MARGIN := 0.025
 	const SOLVER_EPSILON := 0.001
 	const VALIDATION_EPSILON := 0.02
@@ -773,9 +774,6 @@ static func _resolve_room_overlaps(
 
 	var anchor_group := str(group_by_space.get(start_id, start_id))
 
-	var transition_ids: Array = design.transitions.keys()
-	transition_ids.sort()
-
 	var corrections := 0
 	var iterations_used := 0
 	var total_group_displacement := 0.0
@@ -786,21 +784,13 @@ static func _resolve_room_overlaps(
 	var max_portal_deficit := 0.0
 	var max_portal_pair := ""
 
-	var final_diagnostics := {}
-
-	for iteration in range(360):
+	# Gauss-Seidel:
+	# Каждая коррекция немедленно применяется к positions.
+	# Следующая пара использует уже обновлённые координаты.
+	for iteration in range(MAX_ITERATIONS):
 		iterations_used = iteration + 1
 
-		# Jacobi: все ограничения вычисляются по одному снимку позиций.
-		# До завершения обхода пар positions не изменяется.
-		var accumulated_offsets: Dictionary = {}
-		var contribution_counts: Dictionary = {}
-
-		for group_id: String in group_members:
-			accumulated_offsets[group_id] = Vector2.ZERO
-			contribution_counts[group_id] = 0
-
-		var iteration_corrections := 0
+		var applied_any := false
 		var iteration_max_violation := 0.0
 		var iteration_max_pair := ""
 
@@ -847,8 +837,6 @@ static func _resolve_room_overlaps(
 				var violation := 0.0
 
 				if required_portal > 0.0:
-					# Связанные пространства должны иметь допустимую
-					# нормаль перехода и достаточное касательное перекрытие.
 					var portal_axis_x := _portal_axis_x_for_pair(
 						delta,
 						size_a,
@@ -856,6 +844,7 @@ static func _resolve_room_overlaps(
 						required_portal
 					)
 
+					# Касательное направление определяет ширину портала.
 					var tangent_extent := half_y if portal_axis_x else half_x
 					var tangent_delta := delta.y if portal_axis_x else delta.x
 					var maximum_tangent_offset := tangent_extent - required_portal
@@ -877,8 +866,6 @@ static func _resolve_room_overlaps(
 							}
 						}
 
-					# Касательная коррекция: центрируем допустимую
-					# область перекрытия относительно портала.
 					var tangent_excess := absf(tangent_delta) - maxf(
 						0.0,
 						maximum_tangent_offset
@@ -904,10 +891,11 @@ static func _resolve_room_overlaps(
 
 						violation = maxf(violation, tangent_excess)
 
-					# Нормальная коррекция: создаём физический зазор
-					# для connector либо контакт для shared_wall.
+					# Нормальное направление обеспечивает зазор
+					# для connector или контакт для shared_wall.
 					var normal_delta := delta.x if portal_axis_x else delta.y
 					var normal_extent := half_x if portal_axis_x else half_y
+
 					var normal_penetration := normal_extent + clearance - absf(
 						normal_delta
 					)
@@ -933,8 +921,8 @@ static func _resolve_room_overlaps(
 						violation = maxf(violation, normal_penetration)
 
 				elif overlap_x > SOLVER_EPSILON and overlap_y > SOLVER_EPSILON:
-					# Несвязанные пространства раздвигаются по оси
-					# наименьшего проникновения.
+					# Несвязанные пространства раздвигаются
+					# по оси наименьшего проникновения.
 					if overlap_x <= overlap_y:
 						var sx := signf(delta.x)
 
@@ -956,7 +944,9 @@ static func _resolve_room_overlaps(
 						)
 						violation = overlap_y
 
-				if relative_correction.length_squared() <= SOLVER_EPSILON * SOLVER_EPSILON:
+				if relative_correction.length_squared() <= (
+					SOLVER_EPSILON * SOLVER_EPSILON
+				):
 					continue
 
 				if group_a == group_b:
@@ -995,56 +985,55 @@ static func _resolve_room_overlaps(
 						}
 					}
 
-				# relative_correction означает изменение (B - A).
-				# Распределяем его между подвижными группами.
+				# Немедленно перемещаем группы.
+				# Следующая пара уже увидит новые координаты.
 				if movable_a and movable_b:
-					accumulated_offsets[group_a] -= relative_correction * 0.5
-					accumulated_offsets[group_b] += relative_correction * 0.5
+					var offset_a := -relative_correction * 0.5 * DAMPING
+					var offset_b := relative_correction * 0.5 * DAMPING
 
-					contribution_counts[group_a] += 1
-					contribution_counts[group_b] += 1
+					_apply_group_offset(
+						group_members[group_a],
+						positions,
+						offset_a
+					)
+					_apply_group_offset(
+						group_members[group_b],
+						positions,
+						offset_b
+					)
+
+					total_group_displacement += (
+						offset_a.length() + offset_b.length()
+					)
+
 				elif movable_a:
-					accumulated_offsets[group_a] -= relative_correction
-					contribution_counts[group_a] += 1
-				else:
-					accumulated_offsets[group_b] += relative_correction
-					contribution_counts[group_b] += 1
+					var offset_a := -relative_correction * DAMPING
 
-				iteration_corrections += 1
+					_apply_group_offset(
+						group_members[group_a],
+						positions,
+						offset_a
+					)
+
+					total_group_displacement += offset_a.length()
+
+				else:
+					var offset_b := relative_correction * DAMPING
+
+					_apply_group_offset(
+						group_members[group_b],
+						positions,
+						offset_b
+					)
+
+					total_group_displacement += offset_b.length()
+
+				applied_any = true
+				corrections += 1
 
 				if violation > iteration_max_violation:
 					iteration_max_violation = violation
 					iteration_max_pair = "%s / %s" % [a, b]
-
-				corrections += 1
-
-		# Применяем накопленные коррекции одновременно.
-		var applied_any := false
-
-		for group_id: String in group_members:
-			if group_id == anchor_group:
-				continue
-
-			var count := int(contribution_counts[group_id])
-			if count <= 0:
-				continue
-
-			var offset_sum: Vector2 = accumulated_offsets[group_id]
-			var average_offset := offset_sum / float(count)
-			var applied_offset := average_offset * DAMPING
-
-			applied_offset = applied_offset.limit_length(MAX_GROUP_STEP)
-
-			if applied_offset.length_squared() <= SOLVER_EPSILON * SOLVER_EPSILON:
-				continue
-
-			for member_value: Variant in group_members[group_id]:
-				var member := str(member_value)
-				var current_position: Vector2 = positions[member]
-				positions[member] = current_position + applied_offset
-
-			total_group_displacement += applied_offset.length()
-			applied_any = true
 
 		max_overlap = maxf(max_overlap, iteration_max_violation)
 
@@ -1055,8 +1044,7 @@ static func _resolve_room_overlaps(
 			termination_reason = "converged"
 			break
 
-	# Финальная проверка физических пересечений.
-	# Она не использует допуски решателя для принятия невалидного layout.
+	# Строгая проверка физических пересечений.
 	for i in range(space_ids.size()):
 		var a := str(space_ids[i])
 
@@ -1067,6 +1055,7 @@ static func _resolve_room_overlaps(
 				continue
 
 			var delta: Vector2 = positions[b] - positions[a]
+
 			var clearance := _pair_clearance(
 				design,
 				transition_demands,
@@ -1086,7 +1075,10 @@ static func _resolve_room_overlaps(
 				- absf(delta.y)
 			)
 
-			if overlap_x > VALIDATION_EPSILON and overlap_y > VALIDATION_EPSILON:
+			if (
+				overlap_x > VALIDATION_EPSILON
+				and overlap_y > VALIDATION_EPSILON
+			):
 				return {
 					"valid": false,
 					"reason": "После разрешения коллизий пересекаются пространства %s и %s: penetration X=%.3f, Z=%.3f." % [
@@ -1108,7 +1100,7 @@ static func _resolve_room_overlaps(
 					}
 				}
 
-	# Финальная проверка ширины всех порталов.
+	# Отдельная проверка ширины всех порталов.
 	for i in range(space_ids.size()):
 		var a := str(space_ids[i])
 
@@ -1129,6 +1121,7 @@ static func _resolve_room_overlaps(
 				continue
 
 			var delta: Vector2 = positions[b] - positions[a]
+
 			var portal_axis_x := _portal_axis_x_for_pair(
 				delta,
 				room_sizes[a],
@@ -1168,7 +1161,7 @@ static func _resolve_room_overlaps(
 					}
 				}
 
-	# Измеряем фактическое смещение относительно начальной композиции.
+	# Фактическое смещение относительно начальной композиции.
 	var maximum_space_displacement := 0.0
 	var maximum_displacement_space := ""
 
@@ -1181,7 +1174,8 @@ static func _resolve_room_overlaps(
 			maximum_space_displacement = displacement
 			maximum_displacement_space = sid
 
-	final_diagnostics = {
+	var final_diagnostics := {
+		"solver": "gauss_seidel",
 		"iterations": iterations_used,
 		"termination_reason": termination_reason,
 		"corrections": corrections,
@@ -1201,6 +1195,7 @@ static func _resolve_room_overlaps(
 		"corrections": corrections,
 		"diagnostics": final_diagnostics
 	}
+
 
 
 static func _portal_axis_x_for_pair(
