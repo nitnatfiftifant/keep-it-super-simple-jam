@@ -318,6 +318,13 @@ static func _compose_single_candidate(
 	if positions.size() != design.spaces.size():
 		return {"success": false, "issues": ["Граф LevelSpace не связан со стартовым пространством."]}
 
+	var portal_constraints := _build_locked_portal_constraints(
+		design,
+		transition_demands,
+		room_sizes,
+		floor_by_space,
+		positions
+	)
 	_relax_positions(
 		design,
 		transition_demands,
@@ -327,7 +334,15 @@ static func _compose_single_candidate(
 		vertical_groups,
 		positions,
 		start_id,
-		seed
+		seed,
+		portal_constraints
+	)
+	# Keep the portal axes selected for the relaxation stage, but derive the
+	# actual side from the final relaxed positions. The collision solver must
+	# not inherit a side chosen from the pre-relaxation embedding.
+	portal_constraints = _lock_portal_sides_after_relaxation(
+		portal_constraints,
+		positions
 	)
 	var collision_result := _resolve_room_overlaps(
 		design,
@@ -336,7 +351,8 @@ static func _compose_single_candidate(
 		floor_by_space,
 		vertical_groups,
 		positions,
-		start_id
+		start_id,
+		portal_constraints
 	)
 	if not bool(collision_result.get("valid", false)):
 		return {
@@ -583,9 +599,11 @@ static func _relax_positions(
 	vertical_groups: Dictionary,
 	positions: Dictionary,
 	start_id: String,
-	seed: int
+	seed: int,
+	portal_constraints: Dictionary
 ) -> void:
 	var space_ids: Array = positions.keys()
+	var initial_positions_for_relax: Dictionary = positions.duplicate(true)
 	space_ids.sort()
 	var transition_ids: Array = design.transitions.keys()
 	transition_ids.sort()
@@ -613,7 +631,12 @@ static func _relax_positions(
 			var a := str(tr.get("from_space_id", ""))
 			var b := str(tr.get("to_space_id", ""))
 			var delta: Vector2 = positions[b] - positions[a]
-			var axis_x := absf(delta.x) >= absf(delta.y)
+			var portal_key := _space_pair_key(a, b)
+			var portal_constraint: Dictionary = portal_constraints.get(portal_key, {})
+			var axis_x := bool(portal_constraint.get(
+				"axis_x",
+				absf(delta.x) >= absf(delta.y)
+			))
 			var preferred_gap := float(td.get("preferred_connector_length_m", 3.0))
 			var minimum_gap := float(td.get("min_connector_length_m", 2.0))
 			var geometry_mode := str(td.get("geometry_mode", "connector"))
@@ -623,9 +646,12 @@ static func _relax_positions(
 			var gap_target := -0.02 if geometry_mode == "shared_wall" else maxf(minimum_gap, preferred_gap) + 0.55
 			var target_axis = room_sizes[a].x * 0.5 + room_sizes[b].x * 0.5 + gap_target if axis_x else room_sizes[a].y * 0.5 + room_sizes[b].y * 0.5 + gap_target
 			var axis_delta := delta.x if axis_x else delta.y
+			# During relaxation the side is intentionally not locked. The
+			# spring follows the current geometric ordering; the final side is
+			# captured only after the embedding has settled.
 			var sign_axis := signf(axis_delta)
 			if absf(sign_axis) < 0.01:
-				sign_axis = 1.0 if int(tid.hash()) % 2 == 0 else -1.0
+				sign_axis = 1.0 if a < b else -1.0
 			var distance_error = absf(axis_delta) - target_axis
 			var axis_force := sign_axis * clampf(distance_error * 0.035, -0.75, 0.75)
 			var tangent_delta := delta.y if axis_x else delta.x
@@ -688,7 +714,12 @@ static func _relax_positions(
 			var a := str(tr.get("from_space_id", ""))
 			var b := str(tr.get("to_space_id", ""))
 			var delta: Vector2 = positions[b] - positions[a]
-			var axis_x := absf(delta.x) >= absf(delta.y)
+			var portal_key := _space_pair_key(a, b)
+			var portal_constraint: Dictionary = portal_constraints.get(portal_key, {})
+			var axis_x := bool(portal_constraint.get(
+				"axis_x",
+				absf(delta.x) >= absf(delta.y)
+			))
 			var port_width := maxf(float(transition_demands[tid].get("min_width_m", 1.2)), float(transition_demands[tid].get("preferred_width_m", 2.0)))
 			var segment_start: Vector2
 			var segment_end: Vector2
@@ -698,7 +729,10 @@ static func _relax_positions(
 				if overlap_max_z <= overlap_min_z:
 					continue
 				var portal_z := clampf((positions[a].y + positions[b].y) * 0.5, overlap_min_z, overlap_max_z)
-				if delta.x >= 0.0:
+				var corridor_normal_sign := signf(delta.x)
+				if absf(corridor_normal_sign) < 0.01:
+					corridor_normal_sign = 1.0 if a < b else -1.0
+				if corridor_normal_sign >= 0.0:
 					segment_start = Vector2(positions[a].x + room_sizes[a].x * 0.5, portal_z)
 					segment_end = Vector2(positions[b].x - room_sizes[b].x * 0.5, portal_z)
 				else:
@@ -710,7 +744,10 @@ static func _relax_positions(
 				if overlap_max_x <= overlap_min_x:
 					continue
 				var portal_x := clampf((positions[a].x + positions[b].x) * 0.5, overlap_min_x, overlap_max_x)
-				if delta.y >= 0.0:
+				var corridor_normal_sign := signf(delta.y)
+				if absf(corridor_normal_sign) < 0.01:
+					corridor_normal_sign = 1.0 if a < b else -1.0
+				if corridor_normal_sign >= 0.0:
 					segment_start = Vector2(portal_x, positions[a].y + room_sizes[a].y * 0.5)
 					segment_end = Vector2(portal_x, positions[b].y - room_sizes[b].y * 0.5)
 				else:
@@ -756,6 +793,29 @@ static func _relax_positions(
 			for member_value: Variant in members:
 				positions[str(member_value)] = next_position
 
+		# Stop the force relaxation if the embedding is escaping its initial
+		# spatial scale. The collision solver gets a bounded candidate instead
+		# of spending hundreds of iterations on a divergent layout.
+		var displacement_limit := 40.0
+		var displacement_sum := 0.0
+		for sid: String in space_ids:
+			displacement_sum += maxf(
+				room_sizes[sid].x,
+				room_sizes[sid].y
+			)
+		displacement_limit = maxf(
+			displacement_limit,
+			displacement_sum * 2.5
+		)
+		var max_displacement := 0.0
+		for sid: String in space_ids:
+			max_displacement = maxf(
+				max_displacement,
+				positions[sid].distance_to(initial_positions_for_relax[sid])
+			)
+		if max_displacement > displacement_limit:
+			break
+
 
 static func _resolve_room_overlaps(
 	design: LevelDesignModel,
@@ -764,7 +824,8 @@ static func _resolve_room_overlaps(
 	floor_by_space: Dictionary,
 	vertical_groups: Dictionary,
 	positions: Dictionary,
-	start_id: String
+	start_id: String,
+	portal_constraints: Dictionary
 ) -> Dictionary:
 	const MAX_ITERATIONS := 600
 	const DAMPING := 0.9
@@ -787,43 +848,9 @@ static func _resolve_room_overlaps(
 
 	var anchor_group := str(group_by_space.get(start_id, start_id))
 
-	# Ориентация порталов определяется один раз по исходной композиции.
-	# Она не может переключаться в процессе решения.
-	var portal_axis_by_pair: Dictionary = {}
-	var portal_pair_count := 0
-
-	for i in range(space_ids.size()):
-		var a := str(space_ids[i])
-
-		for j in range(i + 1, space_ids.size()):
-			var b := str(space_ids[j])
-
-			if int(floor_by_space[a]) != int(floor_by_space[b]):
-				continue
-
-			var required_portal := _pair_portal_requirement(
-				design,
-				transition_demands,
-				a,
-				b
-			)
-
-			if required_portal <= 0.0:
-				continue
-
-			var initial_delta: Vector2 = (
-				initial_positions[b] - initial_positions[a]
-			)
-
-			var portal_axis_x := _portal_axis_x_for_pair(
-				initial_delta,
-				room_sizes[a],
-				room_sizes[b],
-				required_portal
-			)
-
-			portal_axis_by_pair[a + "::" + b] = portal_axis_x
-			portal_pair_count += 1
+	# Портальные оси выбраны до relaxation, стороны зафиксированы после него.
+	# На collision stage обе величины остаются неизменными.
+	var portal_pair_count := portal_constraints.size()
 
 	var corrections := 0
 	var iterations_used := 0
@@ -832,6 +859,10 @@ static func _resolve_room_overlaps(
 
 	var peak_constraint_violation := 0.0
 	var peak_violation_pair := ""
+	var previous_residual := INF
+	var stagnant_iterations := 0
+	var diverging_iterations := 0
+	var best_residual := INF
 
 	for iteration in range(MAX_ITERATIONS):
 		iterations_used = iteration + 1
@@ -883,8 +914,12 @@ static func _resolve_room_overlaps(
 
 				if required_portal > 0.0:
 					# Ось берётся из зафиксированной таблицы.
+					var portal_constraint: Dictionary = portal_constraints.get(
+						pair_key,
+						{}
+					)
 					var portal_axis_x := bool(
-						portal_axis_by_pair.get(pair_key, true)
+						portal_constraint.get("axis_x", true)
 					)
 
 					var tangent_extent := half_y if portal_axis_x else half_x
@@ -904,7 +939,7 @@ static func _resolve_room_overlaps(
 							],
 							"corrections": corrections,
 							"diagnostics": {
-								"solver": "gauss_seidel_locked_portal_axes",
+								"solver": "gauss_seidel_post_relax_locked_portal_sides",
 								"iterations": iterations_used,
 								"termination_reason": "portal_impossible",
 								"failed_pair": pair_key,
@@ -946,13 +981,12 @@ static func _resolve_room_overlaps(
 					)
 
 					if normal_penetration > SOLVER_EPSILON:
-						var normal_sign := signf(normal_delta)
-
-						if absf(normal_sign) < SOLVER_EPSILON:
-							normal_sign = 1.0 if posmod(
-								(a + b).hash(),
-								2
-							) == 0 else -1.0
+						var normal_sign := float(
+							portal_constraint.get(
+								"normal_sign",
+								1.0 if posmod((a + b).hash(), 2) == 0 else -1.0
+							)
+						)
 
 						var normal_push := normal_sign * (
 							normal_penetration + CONTACT_MARGIN
@@ -1012,7 +1046,7 @@ static func _resolve_room_overlaps(
 						],
 						"corrections": corrections,
 						"diagnostics": {
-							"solver": "gauss_seidel_locked_portal_axes",
+							"solver": "gauss_seidel_post_relax_locked_portal_sides",
 							"iterations": iterations_used,
 							"termination_reason": "constraint_inside_vertical_group",
 							"failed_pair": pair_key,
@@ -1033,7 +1067,7 @@ static func _resolve_room_overlaps(
 						],
 						"corrections": corrections,
 						"diagnostics": {
-							"solver": "gauss_seidel_locked_portal_axes",
+							"solver": "gauss_seidel_post_relax_locked_portal_sides",
 							"iterations": iterations_used,
 							"termination_reason": "both_groups_anchored",
 							"failed_pair": pair_key
@@ -1092,6 +1126,101 @@ static func _resolve_room_overlaps(
 			termination_reason = "converged"
 			break
 
+		var residual_result := _measure_collision_residual(
+			design,
+			transition_demands,
+			room_sizes,
+			floor_by_space,
+			positions,
+			portal_constraints
+		)
+		var current_residual := float(residual_result.get("residual", 0.0))
+		best_residual = minf(best_residual, current_residual)
+		if previous_residual < INF:
+			if current_residual < previous_residual - 0.001:
+				stagnant_iterations = 0
+			else:
+				stagnant_iterations += 1
+			if current_residual > previous_residual + 0.02:
+				diverging_iterations += 1
+			else:
+				diverging_iterations = 0
+		previous_residual = current_residual
+
+		if current_residual <= VALIDATION_EPSILON:
+			termination_reason = "residual_converged"
+			break
+
+		if diverging_iterations >= 12 or stagnant_iterations >= 32:
+			termination_reason = (
+				"residual_divergence"
+				if diverging_iterations >= 12
+				else "residual_stagnation"
+			)
+			return {
+				"valid": false,
+				"reason": "Collision solver остановлен: остаточное нарушение %.3f м, пара %s, причина %s." % [
+					current_residual,
+					str(residual_result.get("pair", "unknown")),
+					termination_reason
+				],
+				"corrections": corrections,
+				"diagnostics": {
+					"solver": "gauss_seidel_post_relax_locked_portal_sides",
+					"iterations": iterations_used,
+					"termination_reason": termination_reason,
+					"current_residual": current_residual,
+					"best_residual": best_residual,
+					"residual_pair": str(residual_result.get("pair", "unknown")),
+					"stagnant_iterations": stagnant_iterations,
+					"diverging_iterations": diverging_iterations,
+					"total_group_displacement": total_group_displacement,
+					"portal_pair_count": portal_pair_count
+				}
+			}
+
+		# Guard against a constraint cycle that keeps pushing the graph away
+		# from its initial embedding. More iterations cannot repair divergence.
+		var displacement_limit := 40.0
+		var displacement_scale := 0.0
+		for sid: String in space_ids:
+			displacement_scale += maxf(
+				room_sizes[sid].x,
+				room_sizes[sid].y
+			)
+		displacement_limit = maxf(
+			displacement_limit,
+			displacement_scale * 2.5
+		)
+		var max_candidate_displacement := 0.0
+		var max_displacement_space := ""
+		for sid: String in space_ids:
+			var displacement = positions[sid].distance_to(initial_positions[sid])
+			if displacement > max_candidate_displacement:
+				max_candidate_displacement = displacement
+				max_displacement_space = sid
+
+		if max_candidate_displacement > displacement_limit:
+			return {
+				"valid": false,
+				"reason": "Решатель ограничений расходится: пространство %s сместилось на %.2f м (предел %.2f м)." % [
+					max_displacement_space,
+					max_candidate_displacement,
+					displacement_limit
+				],
+				"corrections": corrections,
+				"diagnostics": {
+					"solver": "gauss_seidel_post_relax_locked_portal_sides",
+					"iterations": iterations_used,
+					"termination_reason": "displacement_divergence",
+					"maximum_space_displacement": max_candidate_displacement,
+					"maximum_displacement_space": max_displacement_space,
+					"displacement_limit": displacement_limit,
+					"total_group_displacement": total_group_displacement,
+					"portal_pair_count": portal_pair_count
+				}
+			}
+
 	# Финальная проверка физических пересечений.
 	var final_max_overlap := 0.0
 	var final_max_overlap_pair := ""
@@ -1143,7 +1272,7 @@ static func _resolve_room_overlaps(
 					],
 					"corrections": corrections,
 					"diagnostics": {
-						"solver": "gauss_seidel_locked_portal_axes",
+						"solver": "gauss_seidel_post_relax_locked_portal_sides",
 						"iterations": iterations_used,
 						"termination_reason": "unresolved_room_overlap",
 						"failed_pair": a + " / " + b,
@@ -1181,8 +1310,12 @@ static func _resolve_room_overlaps(
 				continue
 
 			var pair_key := a + "::" + b
+			var portal_constraint: Dictionary = portal_constraints.get(
+				pair_key,
+				{}
+			)
 			var portal_axis_x := bool(
-				portal_axis_by_pair.get(pair_key, true)
+				portal_constraint.get("axis_x", true)
 			)
 
 			var delta: Vector2 = positions[b] - positions[a]
@@ -1209,7 +1342,7 @@ static func _resolve_room_overlaps(
 					],
 					"corrections": corrections,
 					"diagnostics": {
-						"solver": "gauss_seidel_locked_portal_axes",
+						"solver": "gauss_seidel_post_relax_locked_portal_sides",
 						"iterations": iterations_used,
 						"termination_reason": "unresolved_portal_width",
 						"failed_pair": max_portal_pair,
@@ -1234,7 +1367,7 @@ static func _resolve_room_overlaps(
 			maximum_displacement_space = sid
 
 	var final_diagnostics := {
-		"solver": "gauss_seidel_locked_portal_axes",
+		"solver": "gauss_seidel_post_relax_locked_portal_sides",
 		"iterations": iterations_used,
 		"termination_reason": termination_reason,
 		"corrections": corrections,
@@ -1255,6 +1388,140 @@ static func _resolve_room_overlaps(
 		"corrections": corrections,
 		"diagnostics": final_diagnostics
 	}
+
+
+static func _space_pair_key(a: String, b: String) -> String:
+	return a + "::" + b if a < b else b + "::" + a
+
+
+static func _build_locked_portal_constraints(
+	design: LevelDesignModel,
+	transition_demands: Dictionary,
+	room_sizes: Dictionary,
+	floor_by_space: Dictionary,
+	positions: Dictionary
+) -> Dictionary:
+	var constraints: Dictionary = {}
+	var space_ids: Array = positions.keys()
+	space_ids.sort()
+
+	for i in range(space_ids.size()):
+		var a := str(space_ids[i])
+
+		for j in range(i + 1, space_ids.size()):
+			var b := str(space_ids[j])
+
+			if int(floor_by_space[a]) != int(floor_by_space[b]):
+				continue
+
+			var required_portal := _pair_portal_requirement(
+				design,
+				transition_demands,
+				a,
+				b
+			)
+
+			if required_portal <= 0.0:
+				continue
+
+			var initial_delta: Vector2 = positions[b] - positions[a]
+			var axis_x := _portal_axis_x_for_pair(
+				initial_delta,
+				room_sizes[a],
+				room_sizes[b],
+				required_portal
+			)
+			constraints[_space_pair_key(a, b)] = {
+				"space_a": a,
+				"space_b": b,
+				"axis_x": axis_x,
+				"required_portal": required_portal
+			}
+
+	return constraints
+
+
+static func _lock_portal_sides_after_relaxation(
+	axis_constraints: Dictionary,
+	positions: Dictionary
+) -> Dictionary:
+	var locked_constraints: Dictionary = {}
+	var pair_keys: Array = axis_constraints.keys()
+	pair_keys.sort()
+
+	for pair_key_value: Variant in pair_keys:
+		var pair_key := str(pair_key_value)
+		var constraint: Dictionary = axis_constraints[pair_key]
+		var a := str(constraint.get("space_a", ""))
+		var b := str(constraint.get("space_b", ""))
+		if not positions.has(a) or not positions.has(b):
+			continue
+
+		var axis_x := bool(constraint.get("axis_x", true))
+		var delta: Vector2 = positions[b] - positions[a]
+		var normal_delta := delta.x if axis_x else delta.y
+		var normal_sign := signf(normal_delta)
+		if absf(normal_sign) < 0.001:
+			normal_sign = 1.0
+
+		var locked_constraint := constraint.duplicate(true)
+		locked_constraint["normal_sign"] = normal_sign
+		locked_constraints[pair_key] = locked_constraint
+
+	return locked_constraints
+
+
+static func _measure_collision_residual(
+	design: LevelDesignModel,
+	transition_demands: Dictionary,
+	room_sizes: Dictionary,
+	floor_by_space: Dictionary,
+	positions: Dictionary,
+	portal_constraints: Dictionary
+) -> Dictionary:
+	var space_ids: Array = positions.keys()
+	space_ids.sort()
+	var maximum_residual := 0.0
+	var maximum_pair := ""
+
+	for i in range(space_ids.size()):
+		var a := str(space_ids[i])
+		for j in range(i + 1, space_ids.size()):
+			var b := str(space_ids[j])
+			if int(floor_by_space[a]) != int(floor_by_space[b]):
+				continue
+
+			var delta: Vector2 = positions[b] - positions[a]
+			var half_x = (room_sizes[a].x + room_sizes[b].x) * 0.5
+			var half_y = (room_sizes[a].y + room_sizes[b].y) * 0.5
+			var clearance := _pair_clearance(design, transition_demands, a, b)
+			var required_portal := _pair_portal_requirement(
+				design, transition_demands, a, b
+			)
+			var pair_residual := 0.0
+
+			if required_portal > 0.0:
+				var pair_key := _space_pair_key(a, b)
+				var constraint: Dictionary = portal_constraints.get(pair_key, {})
+				var axis_x := bool(constraint.get("axis_x", true))
+				var tangent_extent = half_y if axis_x else half_x
+				var tangent_delta := delta.y if axis_x else delta.x
+				var normal_extent = half_x if axis_x else half_y
+				var normal_delta := delta.x if axis_x else delta.y
+				var tangent_excess := absf(tangent_delta) - maxf(0.0, tangent_extent - required_portal)
+				var normal_penetration = normal_extent + clearance - absf(normal_delta)
+				pair_residual = maxf(maxf(tangent_excess, 0.0), maxf(normal_penetration, 0.0))
+			else:
+				var overlap_x = half_x + clearance - absf(delta.x)
+				var overlap_y = half_y + clearance - absf(delta.y)
+				if overlap_x > 0.0 and overlap_y > 0.0:
+					pair_residual = minf(overlap_x, overlap_y)
+
+			if pair_residual > maximum_residual:
+				maximum_residual = pair_residual
+				maximum_pair = a + " / " + b
+
+	return {"residual": maximum_residual, "pair": maximum_pair}
 
 
 static func _portal_axis_x_for_pair(
