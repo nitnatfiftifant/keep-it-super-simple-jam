@@ -5,7 +5,9 @@ const POSITION_EPSILON := 0.08
 const WIDTH_EPSILON := 0.08
 const EDGE_EPSILON := 0.025
 const AREA_EPSILON := 0.02
-
+const ConnectorGeometry = preload(
+	"res://abstract_level/generation/spatial_composition/connector_geometry_validator.gd"
+)
 
 static func validate(
 	design: LevelDesignModel,
@@ -407,81 +409,39 @@ static func _validate_shared_space_intersections(
 
 			var b_transition: Dictionary = design.transitions[b.transition_id]
 
-			var shared_space_id := _shared_endpoint_space(
+			var shared_ids := ConnectorGeometry.get_shared_endpoint_spaces(
 				a_transition,
 				b_transition
 			)
 
-			if shared_space_id.is_empty():
-				continue
+			var shared_polygons := ConnectorGeometry.get_shared_space_polygons(
+				shared_ids,
+				spaces
+			)
 
-			if not spaces.has(shared_space_id):
-				continue
-
-			var intersections := Geometry2D.intersect_polygons(
+			var outside_area := ConnectorGeometry.get_intersection_outside_shared_area(
 				a.polygon,
-				b.polygon
+				b.polygon,
+				shared_polygons
 			)
 
-			if intersections.is_empty():
+			if outside_area <= AREA_EPSILON:
 				continue
 
-			var shared_boundary := _read_polygon(
-				spaces[shared_space_id].get("boundary", [])
+			var shared_description := (
+				", общие пространства: " + ", ".join(shared_ids)
+				if not shared_ids.is_empty()
+				else ", общих пространств нет"
 			)
 
-			if shared_boundary.size() < 3:
-				issues.append(
-					"Не удалось проверить общую область соединителей %s и %s: отсутствует контур пространства %s." % [
-						a.id,
-						b.id,
-						shared_space_id
-					]
-				)
-				continue
-
-			for intersection: PackedVector2Array in intersections:
-				# The overlap inside the shared room is intentional:
-				# both connectors must physically reach their doorway.
-				# Only the part outside that room is a collision.
-				var outside_parts := Geometry2D.clip_polygons(
-					intersection,
-					shared_boundary
-				)
-
-				for outside: PackedVector2Array in outside_parts:
-					if outside.size() < 3:
-						continue
-
-					if absf(_signed_area(outside)) <= AREA_EPSILON:
-						continue
-
-					issues.append(
-						"Соединители %s и %s пересекаются за пределами общей комнаты %s." % [
-							a.id,
-							b.id,
-							shared_space_id
-						]
-					)
-					break
-
-
-static func _shared_endpoint_space(
-	a: Dictionary,
-	b: Dictionary
-) -> String:
-	var a_from := str(a.get("from_space_id", ""))
-	var a_to := str(a.get("to_space_id", ""))
-	var b_from := str(b.get("from_space_id", ""))
-	var b_to := str(b.get("to_space_id", ""))
-
-	if a_from == b_from or a_from == b_to:
-		return a_from
-
-	if a_to == b_from or a_to == b_to:
-		return a_to
-
-	return ""
+			issues.append(
+				"Соединители %s и %s пересекаются за пределами допустимой общей области: %.3f м²%s." % [
+					a.id,
+					b.id,
+					outside_area,
+					shared_description
+				]
+			)
 
 
 static func _read_vector2(value: Variant) -> Vector2:

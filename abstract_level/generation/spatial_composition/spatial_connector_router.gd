@@ -10,7 +10,9 @@ const GRID_MAX_AXIS := 180
 const GRID_MAX_CELLS := 30000
 const GRID_MARGIN := 4.0
 const EPSILON := 0.001
-
+const ConnectorGeometry = preload(
+	"res://abstract_level/generation/spatial_composition/connector_geometry_validator.gd"
+)
 
 
 static func build_candidates(
@@ -252,7 +254,9 @@ static func _collect_obstacles(
 		if polygon.size() >= 3:
 			obstacles.append(polygon)
 
-	# Уже построенные независимые соединители.
+		# Уже построенные соединители.
+	# При общей endpoint-комнате блокируется только часть footprint,
+	# выходящая за пределы общей комнаты.
 	for raw_connector: Variant in layout.get("connectors", []):
 		if typeof(raw_connector) != TYPE_DICTIONARY:
 			continue
@@ -281,27 +285,48 @@ static func _collect_obstacles(
 		if existing_transition.is_empty():
 			continue
 
-		var existing_from := str(
-			existing_transition.get("from_space_id", "")
-		)
-		var existing_to := str(
-			existing_transition.get("to_space_id", "")
-		)
-
-		# Сохраняем прежнее правило V4: соединители с общим endpoint
-		# не блокируют друг друга.
-		if existing_from in [from_id, to_id]:
-			continue
-
-		if existing_to in [from_id, to_id]:
-			continue
-
 		var footprint := _to_polygon(
 			existing.get("footprint", [])
 		)
 
-		if footprint.size() >= 3:
-			obstacles.append(footprint)
+		if footprint.size() < 3:
+			continue
+
+		var current_transition: Dictionary = design.transitions.get(
+			transition_id,
+			{}
+		)
+
+		var shared_ids := ConnectorGeometry.get_shared_endpoint_spaces(
+			current_transition,
+			existing_transition
+		)
+
+		var spaces_by_id: Dictionary = {}
+
+		for raw_space: Variant in layout.get("spaces", []):
+			if typeof(raw_space) != TYPE_DICTIONARY:
+				continue
+
+			var space: Dictionary = raw_space
+			var space_id := str(space.get("space_id", ""))
+
+			if not space_id.is_empty():
+				spaces_by_id[space_id] = space
+
+		var shared_polygons := ConnectorGeometry.get_shared_space_polygons(
+			shared_ids,
+			spaces_by_id
+		)
+
+		var obstacle_parts := ConnectorGeometry.subtract_shared_spaces(
+			footprint,
+			shared_polygons
+		)
+
+		for obstacle: PackedVector2Array in obstacle_parts:
+			if obstacle.size() >= 3:
+				obstacles.append(obstacle)
 
 	return obstacles
 

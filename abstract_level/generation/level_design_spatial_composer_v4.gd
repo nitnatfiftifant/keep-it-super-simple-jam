@@ -12,6 +12,9 @@ const BaseComposer = preload(
 const ConnectorRouter = preload(
 	"res://abstract_level/generation/spatial_composition/spatial_connector_router.gd"
 )
+const ConnectorGeometry = preload(
+	"res://abstract_level/generation/spatial_composition/connector_geometry_validator.gd"
+)
 const GEOMETRY_SCHEMA_VERSION := 2
 const EPSILON := 0.001
 const POLYGON_INTERSECTION_EPSILON := 0.0001
@@ -997,41 +1000,102 @@ static func _connector_candidate_clear(
 ) -> bool:
 	if footprint.size() < 4:
 		return false
-	var transition: Dictionary = design.transitions.get(transition_id, {})
+
+	var transition: Dictionary = design.transitions.get(
+		transition_id,
+		{}
+	)
+
 	if transition.is_empty():
 		return false
+
 	var from_id := str(transition.get("from_space_id", ""))
 	var to_id := str(transition.get("to_space_id", ""))
+
+	var spaces_by_id: Dictionary = {}
+
 	for raw_space: Variant in layout.get("spaces", []):
 		if typeof(raw_space) != TYPE_DICTIONARY:
 			continue
+
 		var space: Dictionary = raw_space
 		var space_id := str(space.get("space_id", ""))
+
+		if not space_id.is_empty():
+			spaces_by_id[space_id] = space
+
 		if space_id in [from_id, to_id]:
 			continue
+
 		var center: Array = space.get("center", [])
-		if center.size() != 3 or absf(float(center[1]) - floor_y) > 0.05:
+
+		if center.size() != 3:
 			continue
+
+		if absf(float(center[1]) - floor_y) > 0.05:
+			continue
+
 		var boundary := _to_polygon(space.get("boundary", []))
-		if boundary.size() >= 3 and not Geometry2D.intersect_polygons(footprint, boundary).is_empty():
+
+		if boundary.size() < 3:
+			continue
+
+		if not Geometry2D.intersect_polygons(
+			footprint,
+			boundary
+		).is_empty():
 			return false
 
 	for raw_connector: Variant in layout.get("connectors", []):
 		if typeof(raw_connector) != TYPE_DICTIONARY:
 			continue
+
 		var existing: Dictionary = raw_connector
 		var existing_id := str(existing.get("transition_id", ""))
+
 		if existing_id.is_empty() or existing_id == transition_id:
 			continue
+
 		var existing_start: Array = existing.get("start", [])
-		if existing_start.size() != 3 or absf(float(existing_start[1]) - floor_y) > 0.05:
+
+		if existing_start.size() != 3:
 			continue
-		var existing_transition: Dictionary = design.transitions.get(existing_id, {})
+
+		if absf(float(existing_start[1]) - floor_y) > 0.05:
+			continue
+
+		var existing_transition: Dictionary = design.transitions.get(
+			existing_id,
+			{}
+		)
+
 		if existing_transition.is_empty():
 			continue
-		var existing_footprint := _to_polygon(existing.get("footprint", []))
-		if existing_footprint.size() >= 4 and not Geometry2D.intersect_polygons(footprint, existing_footprint).is_empty():
+
+		var existing_footprint := _to_polygon(
+			existing.get("footprint", [])
+		)
+
+		if existing_footprint.size() < 4:
+			continue
+
+		var shared_ids := ConnectorGeometry.get_shared_endpoint_spaces(
+			transition,
+			existing_transition
+		)
+
+		var shared_polygons := ConnectorGeometry.get_shared_space_polygons(
+			shared_ids,
+			spaces_by_id
+		)
+
+		if ConnectorGeometry.has_invalid_intersection(
+			footprint,
+			existing_footprint,
+			shared_polygons
+		):
 			return false
+
 	return true
 
 
