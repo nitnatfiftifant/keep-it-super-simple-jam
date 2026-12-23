@@ -356,7 +356,7 @@ static func build(
 		result.transitions[transition_id] = transition_demand
 
 	# ---------------------------------------------------------
-	# 3. Topological entry counts
+	# 3. Topological entry counts and bootstrap portal dimensions
 	# ---------------------------------------------------------
 
 	var entry_counts: Dictionary = {}
@@ -365,49 +365,233 @@ static func build(
 		entry_counts[space_id] = 0
 
 	for transition: Dictionary in result.transitions.values():
-		var from_id: String = transition.from_space_id
-		var to_id: String = transition.to_space_id
+		var from_id := str(transition.get("from_space_id", ""))
+		var to_id := str(transition.get("to_space_id", ""))
 
-		entry_counts[from_id] += 1
-		entry_counts[to_id] += 1
+		if entry_counts.has(from_id):
+			entry_counts[from_id] += 1
 
+		if entry_counts.has(to_id):
+			entry_counts[to_id] += 1
+
+	# Only provisional QuestLocation macro-spaces receive topology-based
+	# dimension expansion. Authored LevelDesign spaces remain unchanged.
 	for space_id: String in result.spaces:
 		var space_demand: Dictionary = result.spaces[space_id]
-
-		var required_entries := int(
-			space_demand.min_entry_count
+		var source_properties: Dictionary = space_demand.get(
+			"source_properties",
+			{}
 		)
 
-		var actual_entries := int(
-			entry_counts[space_id]
+		var bootstrap_value: Variant = source_properties.get(
+			"bootstrap",
+			{}
 		)
 
-		if required_entries > actual_entries:
+		if typeof(bootstrap_value) != TYPE_DICTIONARY:
+			continue
+
+		var bootstrap: Dictionary = bootstrap_value
+
+		if not bool(bootstrap.get("provisional", false)):
+			continue
+
+		if str(bootstrap.get("source", "")) != "quest_location":
+			continue
+
+		if str(bootstrap.get("resolution", "")) != "macro_space":
+			continue
+
+		# Collect the actual horizontal portal widths incident to this space.
+		var portal_widths: Array[float] = []
+
+		for transition_id: String in result.transitions:
+			var transition: Dictionary = result.transitions[transition_id]
+
+			if bool(transition.get("vertical", false)):
+				continue
+
+			var from_id := str(transition.get("from_space_id", ""))
+			var to_id := str(transition.get("to_space_id", ""))
+
+			if from_id != space_id and to_id != space_id:
+				continue
+
+			var min_width := float(
+				transition.get("min_width_m", 1.2)
+			)
+
+			var preferred_width := float(
+				transition.get("preferred_width_m", 2.0)
+			)
+
+			# Match the supported Composer portal width range.
+			var portal_width := clampf(
+				preferred_width,
+				min_width,
+				6.0
+			)
+
+			portal_widths.append(portal_width)
+
+		portal_widths.sort()
+		portal_widths.reverse()
+
+		if portal_widths.is_empty():
+			continue
+
+		# Estimate a feasible distribution over four room walls.
+		# Largest portals are assigned first to the currently least-loaded wall.
+		var wall_loads: Array[float] = [0.0, 0.0, 0.0, 0.0]
+		var wall_counts: Array[int] = [0, 0, 0, 0]
+
+		for portal_width: float in portal_widths:
+			var target_wall := 0
+			var smallest_load := INF
+
+			for wall_index: int in range(4):
+				var current_load := wall_loads[wall_index]
+
+				if wall_counts[wall_index] > 0:
+					current_load += 0.35 * wall_counts[wall_index]
+					current_load += 0.36
+
+				if current_load < smallest_load:
+					smallest_load = current_load
+					target_wall = wall_index
+
+			wall_loads[target_wall] += portal_width
+			wall_counts[target_wall] += 1
+
+		# V3 requires:
+		# - 0.35m between portal centers beyond half-widths;
+		# - 0.18m clearance at each end of the available wall segment.
+		var required_wall_length := 0.0
+
+		for wall_index: int in range(4):
+			var portal_count := wall_counts[wall_index]
+
+			if portal_count == 0:
+				continue
+
+			var spacing_length := float(
+				maxi(0, portal_count - 1)
+			) * 0.35
+
+			var edge_clearance := 0.36
+
+			var wall_length := (
+				wall_loads[wall_index]
+				+ spacing_length
+				+ edge_clearance
+			)
+
+			required_wall_length = maxf(
+				required_wall_length,
+				wall_length
+			)
+
+		var old_min_width := float(
+			space_demand.get("min_width_m", 0.0)
+		)
+
+		var old_min_depth := float(
+			space_demand.get("min_depth_m", 0.0)
+		)
+
+		var old_min_area := float(
+			space_demand.get("min_area_m2", 0.0)
+		)
+
+		var old_target_area := float(
+			space_demand.get("target_area_m2", 0.0)
+		)
+
+		var old_max_area := float(
+			space_demand.get("max_area_m2", 0.0)
+		)
+
+		# Either pair of opposite walls may receive multiple portals.
+		# Without knowing their final orientation, reserve the required
+		# wall length on both room axes.
+		var adjusted_width := maxf(
+			old_min_width,
+			required_wall_length
+		)
+
+		var adjusted_depth := maxf(
+			old_min_depth,
+			required_wall_length
+		)
+
+		var dimension_area_floor := (
+			adjusted_width * adjusted_depth
+		)
+
+		var adjusted_min_area := maxf(
+			old_min_area,
+			dimension_area_floor
+		)
+
+		var adjusted_target_area := maxf(
+			old_target_area,
+			adjusted_min_area
+		)
+
+		# Bootstrap role presets are provisional. Their area ceiling must
+		# not contradict the topology-derived minimum dimensions.
+		var adjusted_max_area := maxf(
+			old_max_area,
+			adjusted_target_area
+		)
+
+		space_demand["min_width_m"] = adjusted_width
+		space_demand["min_depth_m"] = adjusted_depth
+
+		space_demand["min_area_m2"] = adjusted_min_area
+		space_demand["target_area_m2"] = adjusted_target_area
+		space_demand["max_area_m2"] = adjusted_max_area
+
+		space_demand["topological_entry_count"] = entry_counts[space_id]
+		space_demand["horizontal_portal_count"] = portal_widths.size()
+
+		space_demand["required_portal_wall_length_m"] = (
+			required_wall_length
+		)
+
+		space_demand["estimated_portal_wall_loads_m"] = (
+			wall_loads.duplicate()
+		)
+
+		space_demand["portal_widths_m"] = (
+			portal_widths.duplicate()
+		)
+
+		space_demand["bootstrap_original_max_area_m2"] = old_max_area
+
+		var dimensions_changed := (
+			adjusted_width > old_min_width
+			or adjusted_depth > old_min_depth
+			or adjusted_min_area > old_min_area
+			or adjusted_max_area > old_max_area
+		)
+
+		space_demand["bootstrap_dimension_adjusted"] = dimensions_changed
+
+		if dimensions_changed:
 			_add_issue(
 				result,
 				"WARNING",
-				"ENTRY_DEMAND_UNSATISFIED",
-				"Пространство %s требует %d входов, но имеет %d связей." % [
+				"BOOTSTRAP_PORTAL_DIMENSIONS_EXPANDED",
+				"Bootstrap-пространство %s: минимальные габариты %.2f x %.2f м, горизонтальных порталов: %d. Размер увеличен по оценке размещения порталов." % [
 					space_id,
-					required_entries,
-					actual_entries
+					adjusted_width,
+					adjusted_depth,
+					portal_widths.size()
 				]
 			)
 
-		space_demand["topological_entry_count"] = actual_entries
 		result.spaces[space_id] = space_demand
-
-	if result.start_space_id.is_empty():
-		result.start_space_id = str(space_ids[0])
-
-	if not result.spaces.has(result.start_space_id):
-		_add_issue(
-			result,
-			"ERROR",
-			"START_SPACE_INVALID",
-			"start_space_id не соответствует существующему пространству."
-		)
-
 	return result
 
 

@@ -523,70 +523,154 @@ static func _initial_positions(
 	var parent: Dictionary = {start_id: ""}
 	var rng := RandomNumberGenerator.new()
 	rng.seed = absi(seed + 19260817)
+
 	var queue: Array[String] = [start_id]
 	var head := 0
+
 	while head < queue.size():
 		var current := queue[head]
 		head += 1
+
 		var fresh_horizontal: Array[Dictionary] = []
 		var fresh_vertical: Array[Dictionary] = []
+
 		var edges: Array = adjacency[current].duplicate(true)
-		edges.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return str(a.neighbor_id) < str(b.neighbor_id))
+		edges.sort_custom(
+			func(a: Dictionary, b: Dictionary) -> bool:
+				return str(a.neighbor_id) < str(b.neighbor_id)
+		)
+
 		for edge: Dictionary in edges:
 			var neighbor := str(edge.neighbor_id)
+
 			if positions.has(neighbor):
 				continue
+
 			var tid := str(edge.transition_id)
+
 			if bool(transition_demands[tid].get("vertical", false)):
 				fresh_vertical.append(edge)
 			else:
 				fresh_horizontal.append(edge)
+
+		# Вертикально связанные пространства получают общую позицию.
 		for edge: Dictionary in fresh_vertical:
 			var neighbor := str(edge.neighbor_id)
 			positions[neighbor] = positions[current]
 			parent[neighbor] = current
 			queue.append(neighbor)
+
 		if fresh_horizontal.is_empty():
 			continue
-		var base_angle := float(rng.randi_range(0, 7)) * PI * 0.25
-		if parent[current] != "":
-			var incoming: Vector2 = positions[current] - positions[str(parent[current])]
+
+		var count := fresh_horizontal.size()
+		var base_angle := rng.randf_range(-PI, PI)
+
+		# Для не-корневого пространства веер направлен от родителя,
+		# а не распределяется вокруг него на все 360 градусов.
+		if not str(parent[current]).is_empty():
+			var incoming: Vector2 = (
+				positions[current] - positions[str(parent[current])]
+			)
+
 			if incoming.length() > 0.01:
 				base_angle = incoming.angle()
-		var count := fresh_horizontal.size()
-		var branch_offsets: Array[float] = [0.0, PI * 0.5, -PI * 0.5, PI, PI * 0.25, -PI * 0.25, PI * 0.75, -PI * 0.75]
-		var branch_rotation := rng.randi_range(0, branch_offsets.size() - 1)
+
+		var total_span := 0.0
+
+		if not str(parent[current]).is_empty() and count > 1:
+			# Два выхода: 120 градусов.
+			# Три: 165 градусов.
+			# Четыре: 210 градусов.
+			# Пять и более: максимум 270 градусов.
+			total_span = minf(
+				deg_to_rad(270.0),
+				deg_to_rad(120.0 + float(count - 2) * 45.0)
+			)
+
 		for child_index in range(count):
 			var edge: Dictionary = fresh_horizontal[child_index]
 			var neighbor := str(edge.neighbor_id)
 			var tid := str(edge.transition_id)
-			var branch_index := posmod(child_index + branch_rotation, branch_offsets.size())
-			var angle_offset := branch_offsets[branch_index]
-			if count > branch_offsets.size():
-				angle_offset += float(child_index / branch_offsets.size()) * PI * 0.5
-			var direction := Vector2.from_angle(base_angle + angle_offset + rng.randf_range(-0.025, 0.025)).normalized()
+
+			var angle_offset := 0.0
+
+			if str(parent[current]).is_empty():
+				# Корневое пространство распределяет выходы по кругу.
+				angle_offset = TAU * float(child_index) / float(count)
+			elif count > 1:
+				# Остальные пространства используют передний веер.
+				var normalized_index := (
+					float(child_index) / float(count - 1)
+				)
+				angle_offset = lerpf(
+					-total_span * 0.5,
+					total_span * 0.5,
+					normalized_index
+				)
+
+			var direction := Vector2.from_angle(
+				base_angle
+				+ angle_offset
+				+ rng.randf_range(-0.015, 0.015)
+			).normalized()
+
 			var current_size: Vector2 = room_sizes[current]
 			var neighbor_size: Vector2 = room_sizes[neighbor]
-			var distance := _projected_extent(current_size, direction) + _projected_extent(neighbor_size, direction)
-			var geometry_mode := str(transition_demands[tid].get("geometry_mode", "connector"))
-			var preferred_gap := float(transition_demands[tid].get("preferred_connector_length_m", 3.0))
-			var minimum_gap := float(transition_demands[tid].get("min_connector_length_m", 2.0))
-			var gap := 0.15 if geometry_mode == "shared_wall" else maxf(minimum_gap, preferred_gap) + 1.4
-			positions[neighbor] = positions[current] + direction * (distance + gap)
+
+			var distance := (
+				_projected_extent(current_size, direction)
+				+ _projected_extent(neighbor_size, direction)
+			)
+
+			var geometry_mode := str(
+				transition_demands[tid].get("geometry_mode", "connector")
+			)
+
+			var preferred_gap := float(
+				transition_demands[tid].get(
+					"preferred_connector_length_m",
+					3.0
+				)
+			)
+
+			var minimum_gap := float(
+				transition_demands[tid].get(
+					"min_connector_length_m",
+					2.0
+				)
+			)
+
+			var gap := (
+				0.15
+				if geometry_mode == "shared_wall"
+				else maxf(minimum_gap, preferred_gap) + 1.4
+			)
+
+			positions[neighbor] = (
+				positions[current] + direction * (distance + gap)
+			)
+
 			parent[neighbor] = current
 			queue.append(neighbor)
-	# Vertically linked spaces share a footprint. Reconcile groups in case a
-	# member was discovered through a different horizontal branch first.
+
+	# Вертикальные группы должны сохранять общую X/Z-позицию.
 	for group_id: String in _unique_values(group_by_space):
 		var members := _group_members(group_by_space, group_id)
+
 		if members.size() <= 1:
 			continue
+
 		var average := Vector2.ZERO
+
 		for member: String in members:
 			average += positions.get(member, Vector2.ZERO)
+
 		average /= float(members.size())
+
 		for member: String in members:
 			positions[member] = average
+
 	return positions
 
 
