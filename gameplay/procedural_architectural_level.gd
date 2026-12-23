@@ -1,24 +1,26 @@
-
-extends "res://gameplay/architectural_blockout_builder.gd"
+extends "res://gameplay/polygonal_architectural_blockout_builder.gd"
 class_name ProceduralArchitecturalLevel
 
 const LevelModelScript = preload(
-	"res://abstract_level/model/level_model.gd"
+    "res://abstract_level/model/level_model.gd"
 )
 const SpatialDemand = preload(
-	"res://abstract_level/generation/level_design_spatial_demand.gd"
+    "res://abstract_level/generation/level_design_spatial_demand.gd"
 )
-const SpatialComposerV3 = preload(
-	"res://abstract_level/generation/level_design_spatial_composer_v3.gd"
+const SpatialProfileResolver = preload(
+    "res://abstract_level/generation/level_design_spatial_profile_resolver.gd"
+)
+const SpatialComposerV4 = preload(
+    "res://abstract_level/generation/level_design_spatial_composer_v4.gd"
 )
 const QuestBootstrapAdapter = preload(
-	"res://abstract_level/generation/quest_location_bootstrap_adapter.gd"
+    "res://abstract_level/generation/quest_location_bootstrap_adapter.gd"
 )
 const RoomComposer = preload(
-	"res://abstract_level/generation/level_design_room_composer.gd"
+    "res://abstract_level/generation/level_design_room_composer.gd"
 )
 const CeilingBuilder = preload(
-	"res://gameplay/architectural_ceiling_builder.gd"
+    "res://gameplay/polygonal_architectural_ceiling_builder.gd"
 )
 
 @export_group("Procedural Generation")
@@ -30,6 +32,30 @@ const CeilingBuilder = preload(
 @export_group("Spatial Composition")
 @export_range(1, 16, 1) var spatial_candidate_count := 8
 @export var spatial_layout_seed := 0
+@export_group("Actor Spatial Profile")
+
+@export_range(0.1, 1.5, 0.01)
+var actor_capsule_radius_m := 0.32
+
+@export_range(0.5, 4.0, 0.01)
+var actor_height_m := 1.8
+
+@export_range(0.1, 2.0, 0.01)
+var actor_turning_radius_m := 0.48
+
+@export_range(0.0, 0.5, 0.01)
+var actor_side_clearance_m := 0.10
+
+@export_range(0.0, 0.5, 0.01)
+var actor_overhead_clearance_m := 0.15
+
+@export_range(0.0, 0.8, 0.01)
+var actor_step_height_m := 0.30
+
+@export_range(1.0, 89.0, 0.5)
+var actor_max_slope_degrees := 38.0
+
+@export var level_spatial_profile: Dictionary = {}
 
 @export_group("Room Composition")
 @export var enable_room_composition := true
@@ -150,6 +176,23 @@ func generate_level() -> bool:
 		{"start_space_id": resolved_start}
 	)
 
+	demand = SpatialProfileResolver.apply(
+		design,
+		demand,
+		{
+			"actor_profile": {
+				"capsule_radius_m": actor_capsule_radius_m,
+				"height_m": actor_height_m,
+				"turning_radius_m": actor_turning_radius_m,
+				"side_clearance_m": actor_side_clearance_m,
+				"overhead_clearance_m": actor_overhead_clearance_m,
+				"step_height_m": actor_step_height_m,
+				"max_slope_degrees": actor_max_slope_degrees
+			},
+			"level_profile": level_spatial_profile
+		}
+	)
+
 	if _has_errors(demand.get("source_issues", [])):
 		_print_issues(
 			demand.get("source_issues", []),
@@ -170,7 +213,7 @@ func generate_level() -> bool:
 	)
 
 	# 6. Generate and rank spatial layouts.
-	var composition: Dictionary = SpatialComposerV3.compose_candidates(
+	var composition: Dictionary = SpatialComposerV4.compose_candidates(
 		design,
 		demand,
 		{
