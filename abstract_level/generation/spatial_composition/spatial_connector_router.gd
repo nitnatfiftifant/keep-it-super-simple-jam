@@ -306,6 +306,7 @@ static func _collect_obstacles(
 	return obstacles
 
 
+
 static func _astar_route(
 	start: Vector2,
 	finish: Vector2,
@@ -337,7 +338,6 @@ static func _astar_route(
 		max_y - min_y
 	)
 
-	# Автоматически увеличиваем шаг, если область слишком велика.
 	var step := maxf(
 		requested_step,
 		maxf(
@@ -377,8 +377,6 @@ static func _astar_route(
 
 	grid.update()
 
-	# Учитываем половину диагонали ячейки, чтобы сетка не пропускала
-	# маршрут вплотную к углам препятствий.
 	var raster_clearance := clearance + step * 0.71
 
 	for y in range(height):
@@ -429,7 +427,7 @@ static func _astar_route(
 	for id: Vector2i in ids:
 		path.append(grid.get_point_position(id))
 
-	# Проверяем связь точных точек с центрами крайних ячеек.
+	# Проверяем соединение точных координат с крайними ячейками.
 	if not _segment_is_clear(
 		start,
 		path[0],
@@ -448,7 +446,14 @@ static func _astar_route(
 	):
 		return PackedVector2Array()
 
+	# Убираем короткие технические сегменты между точными
+	# координатами и центрами крайних ячеек.
+	# Теперь скругление работает с полноценными участками маршрута.
+	path[0] = start
+	path[path.size() - 1] = finish
+
 	return path
+
 
 
 static func _world_to_cell(
