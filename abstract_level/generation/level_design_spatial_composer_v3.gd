@@ -975,19 +975,18 @@ static func _resolve_room_overlaps(
 
 					var normal_delta := delta.x if portal_axis_x else delta.y
 					var normal_extent := half_x if portal_axis_x else half_y
-
+					var normal_sign := float(
+						portal_constraint.get("normal_sign", 1.0)
+					)
+					# The portal side is directional. abs(normal_delta) is wrong here:
+					# it considers a pair valid even after the rooms cross and end up
+					# on the opposite sides of the locked portal plane.
+					var signed_normal_distance := normal_delta * normal_sign
 					var normal_penetration := (
-						normal_extent + clearance - absf(normal_delta)
+						normal_extent + clearance - signed_normal_distance
 					)
 
 					if normal_penetration > SOLVER_EPSILON:
-						var normal_sign := float(
-							portal_constraint.get(
-								"normal_sign",
-								1.0 if posmod((a + b).hash(), 2) == 0 else -1.0
-							)
-						)
-
 						var normal_push := normal_sign * (
 							normal_penetration + CONTACT_MARGIN
 						)
@@ -1319,6 +1318,41 @@ static func _resolve_room_overlaps(
 			)
 
 			var delta: Vector2 = positions[b] - positions[a]
+			var normal_delta := delta.x if portal_axis_x else delta.y
+			var normal_extent = (
+				(room_sizes[a].x + room_sizes[b].x) * 0.5
+				if portal_axis_x
+				else (room_sizes[a].y + room_sizes[b].y) * 0.5
+			)
+			var locked_normal_sign := float(
+				portal_constraint.get("normal_sign", 1.0)
+			)
+			var signed_normal_distance := normal_delta * locked_normal_sign
+			var normal_deficit = normal_extent + _pair_clearance(
+				design,
+				transition_demands,
+				a,
+				b
+			) - signed_normal_distance
+			if normal_deficit > VALIDATION_EPSILON:
+				return {
+					"valid": false,
+					"reason": "Нарушена зафиксированная сторона портала между %s и %s: отклонение %.3f м." % [
+						a,
+						b,
+						normal_deficit
+					],
+					"corrections": corrections,
+					"diagnostics": {
+						"solver": "gauss_seidel_post_relax_locked_portal_sides",
+						"iterations": iterations_used,
+						"termination_reason": "unresolved_portal_side",
+						"failed_pair": a + " / " + b,
+						"normal_deficit": normal_deficit,
+						"normal_sign": locked_normal_sign,
+						"portal_axis_x": portal_axis_x
+					}
+				}
 
 			var tangent_overlap = (
 				(room_sizes[a].y + room_sizes[b].y) * 0.5 - absf(delta.y)
@@ -1508,8 +1542,11 @@ static func _measure_collision_residual(
 				var tangent_delta := delta.y if axis_x else delta.x
 				var normal_extent = half_x if axis_x else half_y
 				var normal_delta := delta.x if axis_x else delta.y
+				var normal_sign := float(constraint.get("normal_sign", 1.0))
 				var tangent_excess := absf(tangent_delta) - maxf(0.0, tangent_extent - required_portal)
-				var normal_penetration = normal_extent + clearance - absf(normal_delta)
+				# Match the collision solver's directional portal-side constraint.
+				var signed_normal_distance := normal_delta * normal_sign
+				var normal_penetration = normal_extent + clearance - signed_normal_distance
 				pair_residual = maxf(maxf(tangent_excess, 0.0), maxf(normal_penetration, 0.0))
 			else:
 				var overlap_x = half_x + clearance - absf(delta.x)
