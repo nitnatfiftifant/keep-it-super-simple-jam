@@ -1009,8 +1009,32 @@ static func _connector_candidate_clear(
 	if transition.is_empty():
 		return false
 
+	var transition_layouts := ConnectorGeometry.build_transition_layout_lookup(
+		layout
+	)
+
+	var transition_layout: Dictionary = transition_layouts.get(
+		transition_id,
+		{}
+	)
+
+	if transition_layout.is_empty():
+		return false
+
+	var portal_width := float(
+		transition_layout.get("width", 0.0)
+	)
+
+	if portal_width <= 0.0:
+		return false
+
 	var from_id := str(transition.get("from_space_id", ""))
 	var to_id := str(transition.get("to_space_id", ""))
+
+	var wall_depth := maxf(
+		float(layout.get("wall_thickness", 0.22)),
+		EPSILON
+	)
 
 	var spaces_by_id: Dictionary = {}
 
@@ -1024,8 +1048,14 @@ static func _connector_candidate_clear(
 		if not space_id.is_empty():
 			spaces_by_id[space_id] = space
 
-		if space_id in [from_id, to_id]:
+	# Проверяем footprint против всех помещений этажа, включая оба endpoint.
+	# Для endpoint допускается только фактическая зона подхода к порталу.
+	for raw_space: Variant in layout.get("spaces", []):
+		if typeof(raw_space) != TYPE_DICTIONARY:
 			continue
+
+		var space: Dictionary = raw_space
+		var space_id := str(space.get("space_id", ""))
 
 		var center: Array = space.get("center", [])
 
@@ -1035,16 +1065,41 @@ static func _connector_candidate_clear(
 		if absf(float(center[1]) - floor_y) > 0.05:
 			continue
 
-		var boundary := _to_polygon(space.get("boundary", []))
+		var boundary := _to_polygon(
+			space.get("boundary", [])
+		)
 
 		if boundary.size() < 3:
 			continue
 
-		if not Geometry2D.intersect_polygons(
-			footprint,
-			boundary
-		).is_empty():
+		var allowed_portal_regions: Array[PackedVector2Array] = []
+
+		if space_id == from_id or space_id == to_id:
+			allowed_portal_regions = (
+				ConnectorGeometry.get_endpoint_portal_approach_regions(
+					space,
+					transition,
+					transition_layout,
+					space_id,
+					portal_width * 0.5 + 0.02,
+					wall_depth
+				)
+			)
+
+		var intrusion_area := (
+			ConnectorGeometry.get_intersection_outside_shared_area(
+				footprint,
+				boundary,
+				allowed_portal_regions
+			)
+		)
+
+		if intrusion_area > ConnectorGeometry.AREA_EPSILON:
 			return false
+
+	# Проверяем пересечения с уже построенными соединителями.
+	# Общая комната сама по себе больше не является разрешённым пересечением.
+	var transition_layouts_by_id := transition_layouts
 
 	for raw_connector: Variant in layout.get("connectors", []):
 		if typeof(raw_connector) != TYPE_DICTIONARY:
@@ -1079,20 +1134,42 @@ static func _connector_candidate_clear(
 		if existing_footprint.size() < 4:
 			continue
 
+		var existing_layout: Dictionary = transition_layouts_by_id.get(
+			existing_id,
+			{}
+		)
+
+		var existing_width := float(
+			existing_layout.get(
+				"width",
+				existing.get("width", 0.0)
+			)
+		)
+
 		var shared_ids := ConnectorGeometry.get_shared_endpoint_spaces(
 			transition,
 			existing_transition
 		)
 
-		var shared_polygons := ConnectorGeometry.get_shared_space_polygons(
-			shared_ids,
-			spaces_by_id
+		var shared_portal_regions := (
+			ConnectorGeometry.get_shared_portal_overlap_regions(
+				shared_ids,
+				transition,
+				transition_layout,
+				existing_transition,
+				existing_layout,
+				spaces_by_id,
+				portal_width * 0.5 + 0.02,
+				wall_depth,
+				existing_width * 0.5 + 0.02,
+				wall_depth
+			)
 		)
 
 		if ConnectorGeometry.has_invalid_intersection(
 			footprint,
 			existing_footprint,
-			shared_polygons
+			shared_portal_regions
 		):
 			return false
 

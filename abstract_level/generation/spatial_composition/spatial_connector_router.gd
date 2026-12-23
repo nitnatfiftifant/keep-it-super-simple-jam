@@ -57,26 +57,41 @@ static func build_candidates(
 	var to_id := str(transition.get("to_space_id", ""))
 	var width := float(connector.get("width", 1.8))
 
-	var clearance := maxf(
-		0.05,
-		width * 0.5 + 0.06
+	var capsule_radius := maxf(
+	0.0,
+	float(actor_profile.get("capsule_radius_m", 0.0))
 	)
 
+	var side_clearance := maxf(
+		0.0,
+		float(actor_profile.get("side_clearance_m", 0.06))
+	)
+
+	var turning_radius := maxf(
+		0.0,
+		float(actor_profile.get("turning_radius_m", 0.0))
+	)
+
+	var clearance := maxf(
+		width * 0.5,
+		capsule_radius
+	) + side_clearance
+
 	var required_radius := maxf(
-		maxf(
-			float(actor_profile.get("turning_radius_m", 0.0)),
-			float(actor_profile.get("capsule_radius_m", 0.0))
-		),
-		width * 0.5 + 0.15
+		maxf(turning_radius, capsule_radius),
+		width * 0.5 + side_clearance
 	)
 
 	var obstacles := _collect_obstacles(
-		design,
-		layout,
-		transition_id,
-		from_id,
-		to_id,
-		start.y
+	design,
+	layout,
+	transition_id,
+	from_id,
+	to_id,
+	start.y,
+	transition_layout,
+	actor_profile,
+	clearance
 	)
 
 	var start_2d := Vector2(start.x, start.z)
@@ -224,11 +239,24 @@ static func _collect_obstacles(
 	transition_id: String,
 	from_id: String,
 	to_id: String,
-	floor_y: float
+	floor_y: float,
+	transition_layout: Dictionary,
+	actor_profile: Dictionary,
+	clearance: float
 ) -> Array[PackedVector2Array]:
 	var obstacles: Array[PackedVector2Array] = []
 
-	# Пространства того же этажа, кроме endpoint spaces.
+	var current_transition: Dictionary = design.transitions.get(
+		transition_id,
+		{}
+	)
+
+	var transition_layouts := ConnectorGeometry.build_transition_layout_lookup(
+		layout
+	)
+
+	var spaces_by_id: Dictionary = {}
+
 	for raw_space: Variant in layout.get("spaces", []):
 		if typeof(raw_space) != TYPE_DICTIONARY:
 			continue
@@ -236,8 +264,26 @@ static func _collect_obstacles(
 		var space: Dictionary = raw_space
 		var space_id := str(space.get("space_id", ""))
 
-		if space_id == from_id or space_id == to_id:
+		if not space_id.is_empty():
+			spaces_by_id[space_id] = space
+
+	var wall_depth := maxf(
+		float(layout.get("wall_thickness", 0.22)),
+		EPSILON
+	)
+
+	var route_notch_depth := clearance + wall_depth
+	var route_notch_half_width := clearance + EPSILON
+
+	# Все помещения одного этажа остаются препятствиями.
+	# У двух конечных помещений вырезается только узкий портал-подход,
+	# необходимый для выхода центра маршрута из стартового портала.
+	for raw_space: Variant in layout.get("spaces", []):
+		if typeof(raw_space) != TYPE_DICTIONARY:
 			continue
+
+		var space: Dictionary = raw_space
+		var space_id := str(space.get("space_id", ""))
 
 		var center: Array = space.get("center", [])
 
@@ -251,12 +297,35 @@ static func _collect_obstacles(
 			space.get("boundary", [])
 		)
 
-		if polygon.size() >= 3:
-			obstacles.append(polygon)
+		if polygon.size() < 3:
+			continue
 
-		# Уже построенные соединители.
-	# При общей endpoint-комнате блокируется только часть footprint,
-	# выходящая за пределы общей комнаты.
+		var allowed_portal_regions: Array[PackedVector2Array] = []
+
+		if space_id == from_id or space_id == to_id:
+			allowed_portal_regions = (
+				ConnectorGeometry.get_endpoint_portal_approach_regions(
+					space,
+					current_transition,
+					transition_layout,
+					space_id,
+					route_notch_half_width,
+					route_notch_depth
+				)
+			)
+
+		var room_obstacles := ConnectorGeometry.subtract_regions(
+			polygon,
+			allowed_portal_regions
+		)
+
+		for obstacle: PackedVector2Array in room_obstacles:
+			if obstacle.size() >= 3:
+				obstacles.append(obstacle)
+
+	# Уже построенные соединители тоже являются препятствиями.
+	# Исключение ограничено пересечением локальных подходов к общему порталу,
+	# а не всей площадью общей комнаты.
 	for raw_connector: Variant in layout.get("connectors", []):
 		if typeof(raw_connector) != TYPE_DICTIONARY:
 			continue
@@ -277,14 +346,6 @@ static func _collect_obstacles(
 		if absf(float(existing_start[1]) - floor_y) > 0.05:
 			continue
 
-		var existing_transition: Dictionary = design.transitions.get(
-			existing_id,
-			{}
-		)
-
-		if existing_transition.is_empty():
-			continue
-
 		var footprint := _to_polygon(
 			existing.get("footprint", [])
 		)
@@ -292,36 +353,65 @@ static func _collect_obstacles(
 		if footprint.size() < 3:
 			continue
 
-		var current_transition: Dictionary = design.transitions.get(
-			transition_id,
+		var existing_transition: Dictionary = design.transitions.get(
+			existing_id,
 			{}
 		)
 
-		var shared_ids := ConnectorGeometry.get_shared_endpoint_spaces(
-			current_transition,
-			existing_transition
+		var existing_layout: Dictionary = transition_layouts.get(
+			existing_id,
+			{}
 		)
 
-		var spaces_by_id: Dictionary = {}
+		var shared_ids: Array[String] = []
 
-		for raw_space: Variant in layout.get("spaces", []):
-			if typeof(raw_space) != TYPE_DICTIONARY:
-				continue
+		if not current_transition.is_empty() and not existing_transition.is_empty():
+			shared_ids = ConnectorGeometry.get_shared_endpoint_spaces(
+				current_transition,
+				existing_transition
+			)
 
-			var space: Dictionary = raw_space
-			var space_id := str(space.get("space_id", ""))
-
-			if not space_id.is_empty():
-				spaces_by_id[space_id] = space
-
-		var shared_polygons := ConnectorGeometry.get_shared_space_polygons(
-			shared_ids,
-			spaces_by_id
+		var existing_width := maxf(
+			0.0,
+			float(existing.get(
+				"width",
+				existing_layout.get("width", 0.0)
+			))
 		)
 
-		var obstacle_parts := ConnectorGeometry.subtract_shared_spaces(
+		var capsule_radius := maxf(
+			0.0,
+			float(actor_profile.get("capsule_radius_m", 0.0))
+		)
+
+		var side_clearance := maxf(
+			0.0,
+			float(actor_profile.get("side_clearance_m", 0.06))
+		)
+
+		var existing_clearance := maxf(
+			existing_width * 0.5,
+			capsule_radius
+		) + side_clearance
+
+		var shared_portal_regions := (
+			ConnectorGeometry.get_shared_portal_overlap_regions(
+				shared_ids,
+				current_transition,
+				transition_layout,
+				existing_transition,
+				existing_layout,
+				spaces_by_id,
+				clearance + EPSILON,
+				route_notch_depth,
+				existing_clearance + EPSILON,
+				existing_clearance + wall_depth
+			)
+		)
+
+		var obstacle_parts := ConnectorGeometry.subtract_regions(
 			footprint,
-			shared_polygons
+			shared_portal_regions
 		)
 
 		for obstacle: PackedVector2Array in obstacle_parts:
@@ -329,7 +419,6 @@ static func _collect_obstacles(
 				obstacles.append(obstacle)
 
 	return obstacles
-
 
 
 static func _astar_route(

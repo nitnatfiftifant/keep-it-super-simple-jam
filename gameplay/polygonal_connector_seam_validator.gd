@@ -17,10 +17,113 @@ static func validate(
 	var spaces := _build_space_lookup(layout)
 
 	_validate_connector_endpoints(design, layout, spaces, issues)
+	_validate_connector_space_intersections(design, layout, spaces, issues)
 	_validate_shared_space_intersections(design, layout, spaces, issues)
 
 	return issues
 
+static func _validate_connector_space_intersections(
+	design: LevelDesignModel,
+	layout: Dictionary,
+	spaces: Dictionary,
+	issues: Array[String]
+) -> void:
+	var transition_layouts := ConnectorGeometry.build_transition_layout_lookup(
+		layout
+	)
+
+	var wall_depth := maxf(
+		float(layout.get("wall_thickness", 0.22)),
+		EDGE_EPSILON
+	)
+
+	for raw_connector: Variant in layout.get("connectors", []):
+		if typeof(raw_connector) != TYPE_DICTIONARY:
+			continue
+
+		var connector: Dictionary = raw_connector
+		var transition_id := str(connector.get("transition_id", ""))
+
+		if not design.transitions.has(transition_id):
+			continue
+
+		var transition: Dictionary = design.transitions[transition_id]
+		var transition_layout: Dictionary = transition_layouts.get(
+			transition_id,
+			{}
+		)
+
+		var footprint := _read_polygon(
+			connector.get("footprint", [])
+		)
+
+		if footprint.size() < 3:
+			continue
+
+		var start := _read_vector3(
+			connector.get("start", [])
+		)
+
+		var from_id := str(transition.get("from_space_id", ""))
+		var to_id := str(transition.get("to_space_id", ""))
+
+		var portal_width := float(
+			transition_layout.get("width", 0.0)
+		)
+
+		for space_key: Variant in spaces.keys():
+			var space_id := str(space_key)
+			var space: Dictionary = spaces[space_key]
+
+			var center := _read_vector3(
+				space.get("center", [])
+			)
+
+			if absf(center.y - start.y) > 0.05:
+				continue
+
+			var boundary := _read_polygon(
+				space.get("boundary", [])
+			)
+
+			if boundary.size() < 3:
+				continue
+
+			var allowed_regions: Array[PackedVector2Array] = []
+
+			if (
+				space_id == from_id
+				or space_id == to_id
+			) and portal_width > 0.0:
+				allowed_regions = (
+					ConnectorGeometry.get_endpoint_portal_approach_regions(
+						space,
+						transition,
+						transition_layout,
+						space_id,
+						portal_width * 0.5 + EDGE_EPSILON,
+						wall_depth
+					)
+				)
+
+			var outside_area := (
+				ConnectorGeometry.get_intersection_outside_shared_area(
+					footprint,
+					boundary,
+					allowed_regions
+				)
+			)
+
+			if outside_area <= AREA_EPSILON:
+				continue
+
+			issues.append(
+				"Соединитель %s входит в пространство %s вне локальной зоны портала: %.3f м²." % [
+					str(connector.get("connector_id", transition_id)),
+					space_id,
+					outside_area
+				]
+			)
 
 static func _build_space_lookup(layout: Dictionary) -> Dictionary:
 	var result: Dictionary = {}
@@ -373,6 +476,15 @@ static func _validate_shared_space_intersections(
 ) -> void:
 	var connectors: Array[Dictionary] = []
 
+	var transition_layouts := ConnectorGeometry.build_transition_layout_lookup(
+		layout
+	)
+
+	var wall_depth := maxf(
+		float(layout.get("wall_thickness", 0.22)),
+		EDGE_EPSILON
+	)
+
 	for raw_connector: Variant in layout.get("connectors", []):
 		if typeof(raw_connector) != TYPE_DICTIONARY:
 			continue
@@ -383,12 +495,16 @@ static func _validate_shared_space_intersections(
 		if not design.transitions.has(transition_id):
 			continue
 
-		var footprint := _read_polygon(connector.get("footprint", []))
+		var footprint := _read_polygon(
+			connector.get("footprint", [])
+		)
 
 		if footprint.size() < 3:
 			continue
 
-		var start := _read_vector3(connector.get("start", []))
+		var start := _read_vector3(
+			connector.get("start", [])
+		)
 
 		connectors.append({
 			"id": str(connector.get("connector_id", transition_id)),
@@ -399,7 +515,10 @@ static func _validate_shared_space_intersections(
 
 	for i in range(connectors.size()):
 		var a: Dictionary = connectors[i]
-		var a_transition: Dictionary = design.transitions[a.transition_id]
+		var a_id := str(a.get("transition_id", ""))
+		var a_transition: Dictionary = design.transitions[a_id]
+		var a_layout: Dictionary = transition_layouts.get(a_id, {})
+		var a_width := float(a_layout.get("width", 0.0))
 
 		for j in range(i + 1, connectors.size()):
 			var b: Dictionary = connectors[j]
@@ -407,22 +526,37 @@ static func _validate_shared_space_intersections(
 			if absf(float(a.floor_y) - float(b.floor_y)) > 0.05:
 				continue
 
-			var b_transition: Dictionary = design.transitions[b.transition_id]
+			var b_id := str(b.get("transition_id", ""))
+			var b_transition: Dictionary = design.transitions[b_id]
+			var b_layout: Dictionary = transition_layouts.get(b_id, {})
+			var b_width := float(b_layout.get("width", 0.0))
 
 			var shared_ids := ConnectorGeometry.get_shared_endpoint_spaces(
 				a_transition,
 				b_transition
 			)
 
-			var shared_polygons := ConnectorGeometry.get_shared_space_polygons(
-				shared_ids,
-				spaces
+			var allowed_regions := (
+				ConnectorGeometry.get_shared_portal_overlap_regions(
+					shared_ids,
+					a_transition,
+					a_layout,
+					b_transition,
+					b_layout,
+					spaces,
+					a_width * 0.5 + EDGE_EPSILON,
+					wall_depth,
+					b_width * 0.5 + EDGE_EPSILON,
+					wall_depth
+				)
 			)
 
-			var outside_area := ConnectorGeometry.get_intersection_outside_shared_area(
-				a.polygon,
-				b.polygon,
-				shared_polygons
+			var outside_area := (
+				ConnectorGeometry.get_intersection_outside_shared_area(
+					a.polygon,
+					b.polygon,
+					allowed_regions
+				)
 			)
 
 			if outside_area <= AREA_EPSILON:
@@ -435,9 +569,9 @@ static func _validate_shared_space_intersections(
 			)
 
 			issues.append(
-				"Соединители %s и %s пересекаются за пределами допустимой общей области: %.3f м²%s." % [
-					a.id,
-					b.id,
+				"Соединители %s и %s пересекаются за пределами общих портальных подходов: %.3f м²%s." % [
+					a.get("id", "?"),
+					b.get("id", "?"),
 					outside_area,
 					shared_description
 				]
