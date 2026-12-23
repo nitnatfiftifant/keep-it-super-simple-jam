@@ -212,7 +212,7 @@ static func _resolve_room_overlaps(
 				var overlap_y = half_y + clearance - absf(delta.y)
 
 				var pair_key := a + "::" + b
-				var required_portal = Relations.pair_clearance(
+				var required_portal := pair_portal_requirement(
 					design,
 					transition_demands,
 					a,
