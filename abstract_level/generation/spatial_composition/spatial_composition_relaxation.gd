@@ -37,6 +37,26 @@ static func relax_positions(
 			group_members[gid] = []
 		group_members[gid].append(sid)
 
+	var pair_clearance_cache: Dictionary = {}
+
+	for i in range(space_ids.size()):
+		var a: String = str(space_ids[i])
+
+		for j in range(i + 1, space_ids.size()):
+			var b: String = str(space_ids[j])
+
+			if int(floor_by_space[a]) != int(floor_by_space[b]):
+				continue
+
+			var pair_key: String = Relations.space_pair_key(a, b)
+
+			pair_clearance_cache[pair_key] = Relations.pair_clearance(
+				design,
+				transition_demands,
+				a,
+				b
+			)
+
 	for iteration in range(Config.SOLVER_ITERATIONS):
 		var forces: Dictionary = {}
 
@@ -361,26 +381,6 @@ static func relax_positions(
 
 			for member_value: Variant in members:
 				positions[str(member_value)] = next_position
-
-		var pair_clearance_cache: Dictionary = {}
-
-		for i in range(space_ids.size()):
-			var a := str(space_ids[i])
-
-			for j in range(i + 1, space_ids.size()):
-				var b := str(space_ids[j])
-
-				if int(floor_by_space[a]) != int(floor_by_space[b]):
-					continue
-
-				var pair_key := Relations.space_pair_key(a, b)
-
-				pair_clearance_cache[pair_key] = Relations.pair_clearance(
-					design,
-					transition_demands,
-					a,
-					b
-				)
 
 		# Stop the force relaxation if the embedding is escaping its initial
 		# spatial scale. The collision solver gets a bounded candidate instead

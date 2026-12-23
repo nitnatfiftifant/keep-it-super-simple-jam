@@ -12,42 +12,49 @@ static func measure_collision_residual(
 	floor_by_space: Dictionary,
 	positions: Dictionary,
 	portal_constraints: Dictionary,
-	pair_clearance_cache: Dictionary = {},
-	portal_requirement_cache: Dictionary = {}
+	pair_clearance_cache: Dictionary,
+	portal_requirement_cache: Dictionary
 ) -> Dictionary:
 	var space_ids: Array = positions.keys()
 	space_ids.sort()
 
-	var maximum_residual := 0.0
-	var maximum_pair := ""
+	var maximum_residual: float = 0.0
+	var maximum_pair: String = ""
 
 	for i in range(space_ids.size()):
-		var a := str(space_ids[i])
+		var a: String = str(space_ids[i])
 
 		for j in range(i + 1, space_ids.size()):
-			var b := str(space_ids[j])
+			var b: String = str(space_ids[j])
 
 			if int(floor_by_space[a]) != int(floor_by_space[b]):
 				continue
 
-			var pair_key := Relations.space_pair_key(a, b)
+			var pair_key: String = Relations.space_pair_key(a, b)
 
-			var clearance := float(
-				pair_clearance_cache[pair_key]
+			var clearance: float = float(
+				pair_clearance_cache.get(
+					pair_key,
+					Relations.pair_clearance(design, transition_demands, a, b)
+				)
 			)
 
-			var half_x := (size_a.x + size_b.x) * 0.5
-			var half_y := (size_a.y + size_b.y) * 0.5
-
-			var overlap_x := half_x + clearance - absf(delta.x)
-			var overlap_y := half_y + clearance - absf(delta.y)
-
-			var required_portal := float(
-				portal_requirement_cache[pair_key]
+			var required_portal: float = float(
+				portal_requirement_cache.get(
+					pair_key,
+					pair_portal_requirement(design, transition_demands, a, b)
+				)
 			)
 
 			var delta: Vector2 = positions[b] - positions[a]
-			var pair_residual := 0.0
+			var half_x: float = (
+				float(room_sizes[a].x) + float(room_sizes[b].x)
+			) * 0.5
+			var half_y: float = (
+				float(room_sizes[a].y) + float(room_sizes[b].y)
+			) * 0.5
+
+			var pair_residual: float = 0.0
 
 			if required_portal > 0.0:
 				var constraint: Dictionary = portal_constraints.get(
@@ -55,23 +62,27 @@ static func measure_collision_residual(
 					{}
 				)
 
-				var axis_x := bool(constraint.get("axis_x", true))
-				var tangent_extent = half_y if axis_x else half_x
-				var tangent_delta := delta.y if axis_x else delta.x
-				var normal_extent = half_x if axis_x else half_y
-				var normal_delta := delta.x if axis_x else delta.y
-				var normal_sign := float(
+				var axis_x: bool = bool(constraint.get("axis_x", true))
+				var tangent_extent: float = half_y if axis_x else half_x
+				var tangent_delta: float = delta.y if axis_x else delta.x
+				var normal_extent: float = half_x if axis_x else half_y
+				var normal_delta: float = delta.x if axis_x else delta.y
+				var normal_sign: float = float(
 					constraint.get("normal_sign", 1.0)
 				)
 
-				var tangent_excess := absf(tangent_delta) - maxf(
+				var maximum_tangent_offset: float = maxf(
 					0.0,
 					tangent_extent - required_portal * 0.5
 				)
 
-				var signed_normal_distance := normal_delta * normal_sign
+				var tangent_excess: float = (
+					absf(tangent_delta) - maximum_tangent_offset
+				)
 
-				var normal_penetration := (
+				var signed_normal_distance: float = normal_delta * normal_sign
+
+				var normal_penetration: float = (
 					normal_extent + clearance - signed_normal_distance
 				)
 
@@ -80,6 +91,12 @@ static func measure_collision_residual(
 					maxf(normal_penetration, 0.0)
 				)
 			else:
+				var overlap_x: float = (
+					half_x + clearance - absf(delta.x)
+				)
+				var overlap_y: float = (
+					half_y + clearance - absf(delta.y)
+				)
 
 				if overlap_x > 0.0 and overlap_y > 0.0:
 					pair_residual = minf(overlap_x, overlap_y)
@@ -207,6 +224,34 @@ static func _resolve_room_overlaps(
 					a,
 					b
 				)
+
+	var pair_clearance_cache: Dictionary = {}
+	var portal_requirement_cache: Dictionary = {}
+
+	for i in range(space_ids.size()):
+		var a: String = str(space_ids[i])
+
+		for j in range(i + 1, space_ids.size()):
+			var b: String = str(space_ids[j])
+
+			if int(floor_by_space[a]) != int(floor_by_space[b]):
+				continue
+
+			var pair_key: String = Relations.space_pair_key(a, b)
+
+			pair_clearance_cache[pair_key] = Relations.pair_clearance(
+				design,
+				transition_demands,
+				a,
+				b
+			)
+
+			portal_requirement_cache[pair_key] = pair_portal_requirement(
+				design,
+				transition_demands,
+				a,
+				b
+			)
 
 	var anchor_group := str(group_by_space.get(start_id, start_id))
 
@@ -486,7 +531,7 @@ static func _resolve_room_overlaps(
 			termination_reason = "converged"
 			break
 
-		var residual_result = measure_collision_residual(
+		var residual_result := measure_collision_residual(
 			design,
 			transition_demands,
 			room_sizes,
