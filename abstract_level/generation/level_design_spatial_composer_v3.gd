@@ -142,7 +142,35 @@ static func compose_candidates(
 		"candidate_seeds_tested": result.diagnostics.candidate_count_tested
 	}
 
+	result.diagnostics["continuous_success"] = not selected_layout.is_empty()
+	result.diagnostics["continuous_failure_summary"] = []
+	for candidate_summary: Dictionary in result.diagnostics.candidate_summaries:
+		if not bool(candidate_summary.get("success", false)):
+			result.diagnostics.continuous_failure_summary.append({
+				"candidate_index": int(candidate_summary.get("candidate_index", -1)),
+				"issues": candidate_summary.get("issues", []).duplicate(true),
+				"solver_diagnostics": candidate_summary.get("solver_diagnostics", {}).duplicate(true)
+			})
+	result.diagnostics["continuous_failure_count"] = result.diagnostics.continuous_failure_summary.size()
+
 	if selected_layout.is_empty():
+		var continuous_failure := _join_issues([first_failure])
+		if not bool(options.get("allow_legacy_fallback", true)):
+			var all_failures: Array[String] = []
+			for failure: Dictionary in result.diagnostics.continuous_failure_summary:
+				all_failures.append(
+					"candidate %d: %s" % [
+						int(failure.get("candidate_index", -1)),
+						_join_issues(failure.get("issues", []))
+					]
+				)
+			result.diagnostics["legacy_fallback"] = false
+			result.diagnostics["continuous_failure_details"] = all_failures
+			result.issues.append(
+				"Непрерывная композиция не смогла построить ни одного допустимого кандидата: %s" % _join_issues(all_failures)
+			)
+			return result
+
 		var legacy_result: Dictionary = LegacyComposerV2.compose(
 			design,
 			demand,
@@ -154,12 +182,12 @@ static func compose_candidates(
 			floor_count = int(legacy_result.get("floor_count", 1))
 			result.diagnostics["continuous_embedding"] = false
 			result.diagnostics["legacy_fallback"] = true
-			result.diagnostics["legacy_fallback_reason"] = first_failure
+			result.diagnostics["legacy_fallback_reason"] = continuous_failure
 			result.diagnostics["legacy_diagnostics"] = legacy_result.get("diagnostics", {}).duplicate(true)
 		else:
 			result.issues.append(
 				"Непрерывная композиция не прошла проверку (%s); совместимый ортогональный fallback также не сработал (%s)." % [
-					first_failure,
+					continuous_failure,
 					_join_issues(legacy_result.get("issues", []))
 				]
 			)

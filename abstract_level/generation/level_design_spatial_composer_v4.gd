@@ -26,25 +26,25 @@ static func compose_candidates(
 	# dimensions because a preference must never become a hard topology lock.
 	var hinted_demand_result := _apply_aspect_sizing_hints(demand)
 	var compose_demand: Dictionary = hinted_demand_result.demand
+	var base_options := options.duplicate(true)
+	base_options["allow_legacy_fallback"] = bool(options.get("_v4_allow_legacy_fallback", false))
 	var result: Dictionary = BaseComposer.compose_candidates(
 		design,
 		compose_demand,
-		options
+		base_options
 	)
 	var aspect_hint_fallback := false
 	if not bool(result.get("success", false)) and bool(hinted_demand_result.changed):
 		result = BaseComposer.compose_candidates(
 			design,
 			demand,
-			options
+			base_options
 		)
 		aspect_hint_fallback = bool(result.get("success", false))
 	if not bool(result.get("success", false)):
-		var retry_history: Array = options.get("_v4_macro_retry_history", [])
-		if not retry_history.is_empty():
-			result.diagnostics["macro_layout_retry_count"] = retry_history.size()
-			result.diagnostics["macro_layout_retry_failures"] = retry_history.duplicate(true)
-		return result
+		return _retry_macro_layout_after_refinement_failure(
+			result, design, demand, options, "macro_embedding"
+		)
 
 	var layout: Dictionary = result.layout.duplicate(true)
 	print(
@@ -256,20 +256,40 @@ static func _retry_macro_layout_after_refinement_failure(
 	options: Dictionary,
 	failure_context: String
 ) -> Dictionary:
-	var failed_layout: Dictionary = failed_result.get("layout", {})
 	var failed_diagnostics: Dictionary = failed_result.get("diagnostics", {})
-	if (
-		str(failed_layout.get("embedding_method", "")) != "continuous_force_layout"
-		or bool(failed_diagnostics.get("legacy_fallback", false))
-	):
+	# A legacy layout is a terminal compatibility result. Never retry it as if
+	# it were a continuous embedding failure.
+	if bool(failed_diagnostics.get("legacy_fallback", false)):
 		return failed_result
 
 	var retry_index := int(options.get("_v4_macro_retry_index", 0))
 	var retry_history: Array = options.get("_v4_macro_retry_history", []).duplicate(true)
-	retry_history.append(failure_context)
+	retry_history.append({
+		"attempt": retry_index + 1,
+		"seed": int(options.get("seed", 0)),
+		"context": failure_context,
+		"issues": failed_result.get("issues", []).duplicate(true),
+		"candidate_count_tested": int(failed_diagnostics.get("candidate_count_tested", 0)),
+		"distinct_layouts": int(failed_diagnostics.get("distinct_layouts", 0)),
+		"continuous_failure_details": failed_diagnostics.get("continuous_failure_details", []).duplicate(true)
+	})
 	if retry_index >= MAX_MACRO_LAYOUT_RETRIES:
-		failed_result.diagnostics["macro_layout_retry_count"] = maxi(0, retry_history.size() - 1)
+		failed_result.diagnostics["macro_layout_retry_count"] = retry_history.size() - 1
 		failed_result.diagnostics["macro_layout_retry_failures"] = retry_history
+		# Keep existing playable compatibility, but only after all continuous
+		# attempts have failed. The result remains explicitly marked as legacy.
+		if not bool(options.get("_v4_allow_legacy_fallback", false)):
+			var fallback_options := options.duplicate(true)
+			fallback_options["_v4_allow_legacy_fallback"] = true
+			fallback_options["_v4_macro_retry_history"] = retry_history
+			var fallback_result: Dictionary = compose_candidates(
+				design, demand, fallback_options
+			)
+			if bool(fallback_result.get("success", false)):
+				fallback_result.diagnostics["macro_layout_retry_count"] = retry_history.size() - 1
+				fallback_result.diagnostics["macro_layout_retry_failures"] = retry_history
+				fallback_result.diagnostics["legacy_fallback_after_retries"] = true
+				return fallback_result
 		return failed_result
 
 	var retry_options := options.duplicate(true)

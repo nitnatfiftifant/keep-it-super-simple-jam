@@ -53,7 +53,8 @@ func _run_matrix() -> void:
 	print("========================================")
 	print(" CONTINUOUS SPATIAL COMPOSER REGRESSION ")
 	print("========================================")
-	var passed := 0
+	var continuous_pass := 0
+	var legacy_pass := 0
 	var failed := 0
 	var skipped := 0
 	for scenario_path: String in SCENARIOS:
@@ -90,7 +91,13 @@ func _run_matrix() -> void:
 		)
 		if not bool(result.get("success", false)):
 			failed += 1
-			push_error("[SPATIAL TEST][FAIL] %s: %s" % [scenario_path.get_file(), _issue_summary(result.get("issues", []))])
+			push_error(
+				"[SPATIAL TEST][FAIL] %s: %s | diagnostics=%s" % [
+					scenario_path.get_file(),
+					_issue_summary(result.get("issues", [])),
+					JSON.stringify(result.get("diagnostics", {}))
+				]
+			)
 			continue
 		var layout: Dictionary = result.layout
 		var invariant_issues := _validate_layout_contract(design, demand, layout)
@@ -109,15 +116,20 @@ func _run_matrix() -> void:
 			failed += 1
 			push_error("[SPATIAL TEST][FAIL] %s: Geometry: %s" % [scenario_path.get_file(), _issue_summary(geometry_issues)])
 			continue
-		passed += 1
+		var used_legacy := bool(result.get("diagnostics", {}).get("legacy_fallback", false))
+		if used_legacy:
+			legacy_pass += 1
+		else:
+			continuous_pass += 1
+		var status := "LEGACY PASS" if used_legacy else "PASS"
 		print(
-			"[SPATIAL TEST][PASS] %s | spaces=%d transitions=%d floors=%d embedding=%s fallback=%s retries=%d candidates=%d distinct=%d" % [
+			"[SPATIAL TEST][%s] %s | spaces=%d transitions=%d floors=%d embedding=%s retries=%d candidates=%d distinct=%d" % [
+				status,
 				scenario_path.get_file(),
 				design.spaces.size(),
 				design.transitions.size(),
 				int(result.get("floor_count", 1)),
 				str(layout.get("embedding_method", "unknown")),
-				str(result.get("diagnostics", {}).get("legacy_fallback", false)),
 				int(result.get("diagnostics", {}).get("macro_layout_retry_count", 0)),
 				int(result.get("diagnostics", {}).get("candidate_count_tested", 0)),
 				int(result.get("diagnostics", {}).get("distinct_layouts", 0))
@@ -125,13 +137,19 @@ func _run_matrix() -> void:
 		)
 	var shared_wall_result := _run_shared_wall_regression()
 	if bool(shared_wall_result.get("success", false)):
-		passed += 1
+		continuous_pass += 1
 		print("[SPATIAL TEST][PASS] synthetic_shared_wall | %s" % str(shared_wall_result.get("message", "shared-wall ports coincide")))
 	else:
 		failed += 1
 		push_error("[SPATIAL TEST][FAIL] synthetic_shared_wall: %s" % str(shared_wall_result.get("message", "unknown failure")))
-	print("[SPATIAL TEST] COMPLETE | passed=%d failed=%d skipped=%d total=%d" % [passed, failed, skipped, SCENARIOS.size() + 1])
-	get_tree().quit(1 if failed > 0 else 0)
+	print(
+		"[SPATIAL TEST] COMPLETE | continuous_pass=%d legacy_pass=%d failed=%d skipped=%d total=%d" % [
+			continuous_pass, legacy_pass, failed, skipped, SCENARIOS.size() + 1
+		]
+	)
+	# This is specifically a continuous-composer regression. A legacy-only
+	# success is useful runtime fallback, but it is not a passing solver test.
+	get_tree().quit(1 if failed > 0 or legacy_pass > 0 else 0)
 
 
 func _run_shared_wall_regression() -> Dictionary:
