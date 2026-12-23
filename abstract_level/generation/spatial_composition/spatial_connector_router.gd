@@ -12,6 +12,7 @@ const GRID_MARGIN := 4.0
 const EPSILON := 0.001
 
 
+
 static func build_candidates(
 	design: LevelDesignModel,
 	layout: Dictionary,
@@ -79,7 +80,7 @@ static func build_candidates(
 	var start_2d := Vector2(start.x, start.z)
 	var finish_2d := Vector2(finish.x, finish.z)
 
-	# Прямая остаётся предпочтительной, если она физически свободна.
+	# Прямой маршрут всегда предпочтителен.
 	if _segment_is_clear(
 		start_2d,
 		finish_2d,
@@ -100,111 +101,119 @@ static func build_candidates(
 	if start_normal == Vector2.ZERO or finish_normal == Vector2.ZERO:
 		return result
 
-	# Сохраняем прямые участки выхода из порталов.
-	var lead_length := maxf(
-		required_radius,
-		clearance + 0.35
-	)
+	# Для дуги радиуса R при повороте на 90 градусов
+	# касательная занимает R на каждом соседнем сегменте.
+	# Старый lead_length == R не позволял скруглить первый поворот:
+	# ограничение _round_polyline требовало минимум R / 0.44.
+	#
+	# Пробуем несколько длин прямого выхода. Короткий вариант
+	# полезен в тесных местах, длинные дают место для поворота.
+	var lead_lengths: Array[float] = [
+		maxf(required_radius * 2.5, clearance + 0.35),
+		maxf(required_radius * 3.5, clearance + 0.35),
+		maxf(required_radius * 5.0, clearance + 0.35)
+	]
 
-	var route_start := start_2d + start_normal * lead_length
-	var route_finish := finish_2d + finish_normal * lead_length
+	for lead_length: float in lead_lengths:
+		var route_start := start_2d + start_normal * lead_length
+		var route_finish := finish_2d + finish_normal * lead_length
 
-	if not _segment_is_clear(
-		start_2d,
-		route_start,
-		obstacles,
-		clearance,
-		0.15
-	):
-		return result
-
-	if not _segment_is_clear(
-		route_finish,
-		finish_2d,
-		obstacles,
-		clearance,
-		0.15
-	):
-		return result
-
-	for requested_step: float in GRID_STEPS:
-		var grid_path := _astar_route(
+		# Проверяем прямые участки от порталов до начала маршрута.
+		if not _segment_is_clear(
+			start_2d,
 			route_start,
-			route_finish,
 			obstacles,
 			clearance,
-			requested_step
-		)
-
-		if grid_path.size() < 2:
-			continue
-
-		var simplified := _simplify_path(
-			grid_path,
-			obstacles,
-			clearance,
-			requested_step
-		)
-
-		if simplified.size() < 2:
-			continue
-
-		var complete_path := PackedVector2Array()
-		complete_path.append(start_2d)
-		complete_path.append(route_start)
-
-		for point: Vector2 in simplified:
-			if complete_path[-1].distance_to(point) > 0.02:
-				complete_path.append(point)
-
-		if complete_path[-1].distance_to(route_finish) > 0.02:
-			complete_path.append(route_finish)
-
-		if complete_path[-1].distance_to(finish_2d) > 0.02:
-			complete_path.append(finish_2d)
-
-		complete_path = _remove_duplicate_points(complete_path)
-
-		if complete_path.size() < 2:
-			continue
-
-		# Скругляем повороты с физически допустимым радиусом.
-		var rounded := _round_polyline(
-			complete_path,
-			required_radius,
-			requested_step
-		)
-
-		if rounded.size() < 2:
-			continue
-
-		# Повторная проверка уже скруглённого маршрута.
-		if not _polyline_is_clear(
-			rounded,
-			obstacles,
-			clearance,
-			requested_step
+			0.15
 		):
 			continue
 
-		var path_3d := PackedVector3Array()
+		if not _segment_is_clear(
+			route_finish,
+			finish_2d,
+			obstacles,
+			clearance,
+			0.15
+		):
+			continue
 
-		for point: Vector2 in rounded:
-			path_3d.append(
-				Vector3(point.x, start.y, point.y)
+		for requested_step: float in GRID_STEPS:
+			var grid_path := _astar_route(
+				route_start,
+				route_finish,
+				obstacles,
+				clearance,
+				requested_step
 			)
 
-		var duplicate := false
+			if grid_path.size() < 2:
+				continue
 
-		for existing: PackedVector3Array in result:
-			if _paths_nearly_equal(existing, path_3d):
-				duplicate = true
-				break
+			var simplified := _simplify_path(
+				grid_path,
+				obstacles,
+				clearance,
+				requested_step
+			)
 
-		if not duplicate:
-			result.append(path_3d)
+			if simplified.size() < 2:
+				continue
+
+			var complete_path := PackedVector2Array()
+			complete_path.append(start_2d)
+			complete_path.append(route_start)
+
+			for point: Vector2 in simplified:
+				if complete_path[-1].distance_to(point) > 0.02:
+					complete_path.append(point)
+
+			if complete_path[-1].distance_to(route_finish) > 0.02:
+				complete_path.append(route_finish)
+
+			if complete_path[-1].distance_to(finish_2d) > 0.02:
+				complete_path.append(finish_2d)
+
+			complete_path = _remove_duplicate_points(complete_path)
+
+			if complete_path.size() < 2:
+				continue
+
+			var rounded := _round_polyline(
+				complete_path,
+				required_radius,
+				requested_step
+			)
+
+			if rounded.size() < 2:
+				continue
+
+			if not _polyline_is_clear(
+				rounded,
+				obstacles,
+				clearance,
+				requested_step
+			):
+				continue
+
+			var path_3d := PackedVector3Array()
+
+			for point: Vector2 in rounded:
+				path_3d.append(
+					Vector3(point.x, start.y, point.y)
+				)
+
+			var duplicate := false
+
+			for existing: PackedVector3Array in result:
+				if _paths_nearly_equal(existing, path_3d):
+					duplicate = true
+					break
+
+			if not duplicate:
+				result.append(path_3d)
 
 	return result
+
 
 
 static func _collect_obstacles(
