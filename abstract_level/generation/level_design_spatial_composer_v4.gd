@@ -9,7 +9,9 @@ class_name LevelDesignSpatialComposerV4
 const BaseComposer = preload(
 	"res://abstract_level/generation/level_design_spatial_composer_v3.gd"
 )
-
+const ConnectorRouter = preload(
+	"res://abstract_level/generation/spatial_composition/spatial_connector_router.gd"
+)
 const GEOMETRY_SCHEMA_VERSION := 2
 const EPSILON := 0.001
 const POLYGON_INTERSECTION_EPSILON := 0.0001
@@ -159,12 +161,32 @@ static func compose_candidates(
 		var best_outline: Dictionary = {}
 		var best_path_length := 0.0
 		var best_path_score := INF
-		var candidate_paths := _connector_path_candidates(
+		var candidate_paths: Array[PackedVector3Array] = []
+
+		# Сначала пробуем obstacle-aware маршрутизацию.
+		var routed_paths := ConnectorRouter.build_candidates(
+			design,
+			layout,
+			transition_id,
+			connector,
+			transition_layout,
+			connector_actor_profile
+			)
+
+		for routed_path: PackedVector3Array in routed_paths:
+			candidate_paths.append(routed_path)
+
+		# Старый генератор остаётся резервным источником вариантов.
+		# Он по-прежнему проходит через все прежние проверки V4.
+		var legacy_paths := _connector_path_candidates(
 			connector,
 			transition_layout,
 			curvature,
 			seed + int(transition_id.hash())
 		)
+
+		for legacy_path: PackedVector3Array in legacy_paths:
+			candidate_paths.append(legacy_path)
 		for candidate_path: PackedVector3Array in candidate_paths:
 			if candidate_path.size() < 2:
 				continue
