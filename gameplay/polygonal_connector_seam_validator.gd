@@ -2,9 +2,6 @@ extends RefCounted
 class_name PolygonalConnectorSeamValidator
 
 const POSITION_EPSILON := 0.08
-const SeamValidator = preload(
-	"res://gameplay/polygonal_connector_seam_validator.gd"
-)
 const WIDTH_EPSILON := 0.08
 const EDGE_EPSILON := 0.025
 const AREA_EPSILON := 0.02
@@ -19,9 +16,7 @@ static func validate(
 
 	_validate_connector_endpoints(design, layout, spaces, issues)
 	_validate_shared_space_intersections(design, layout, spaces, issues)
-	issues.append_array(
-		SeamValidator.validate(design, layout)
-	)
+
 	return issues
 
 

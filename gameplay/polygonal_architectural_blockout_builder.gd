@@ -5,7 +5,9 @@ class_name PolygonalArchitecturalBlockoutBuilder
 ## Legacy center/size layouts continue to be handled by the parent builder.
 
 const POLYGON_EPSILON := 0.0001
-
+const SeamValidator = preload(
+    "res://gameplay/polygonal_connector_seam_validator.gd"
+)
 
 func build_architecture(
 	quest_model: Variant,
@@ -236,10 +238,12 @@ static func validate_polygonal_architecture(
 				str(a_transition.get("from_space_id", "")) in [str(b_transition.get("from_space_id", "")), str(b_transition.get("to_space_id", ""))]
 				or str(a_transition.get("to_space_id", "")) in [str(b_transition.get("from_space_id", "")), str(b_transition.get("to_space_id", ""))]
 			)
-			if shares_space:
-				continue
 			if not Geometry2D.intersect_polygons(a.polygon, b.polygon).is_empty():
 				issues.append("Соединители %s и %s пересекаются." % [str(a.id), str(b.id)])
+	issues.append_array(
+		SeamValidator.validate(design, layout)
+	)
+
 	return issues
 
 
