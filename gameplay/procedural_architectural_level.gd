@@ -30,7 +30,7 @@ const CeilingBuilder = preload(
 @export var allow_quest_location_bootstrap := true
 
 @export_group("Spatial Composition")
-@export_range(1, 16, 1) var spatial_candidate_count := 8
+@export_range(1, 16, 1) var spatial_candidate_count := 4
 @export var spatial_layout_seed := 0
 @export_group("Actor Spatial Profile")
 

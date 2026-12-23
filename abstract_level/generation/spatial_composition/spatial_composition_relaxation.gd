@@ -140,12 +140,8 @@ static func relax_positions(
 					continue
 
 				var delta: Vector2 = positions[b] - positions[a]
-				var clearance := Relations.pair_clearance(
-					design,
-					transition_demands,
-					a,
-					b
-				)
+				var pair_key := Relations.space_pair_key(a, b)
+				var clearance := float(pair_clearance_cache[pair_key])
 
 				var overlap_x = (
 					(room_sizes[a].x + room_sizes[b].x) * 0.5
@@ -365,6 +361,26 @@ static func relax_positions(
 
 			for member_value: Variant in members:
 				positions[str(member_value)] = next_position
+
+		var pair_clearance_cache: Dictionary = {}
+
+		for i in range(space_ids.size()):
+			var a := str(space_ids[i])
+
+			for j in range(i + 1, space_ids.size()):
+				var b := str(space_ids[j])
+
+				if int(floor_by_space[a]) != int(floor_by_space[b]):
+					continue
+
+				var pair_key := Relations.space_pair_key(a, b)
+
+				pair_clearance_cache[pair_key] = Relations.pair_clearance(
+					design,
+					transition_demands,
+					a,
+					b
+				)
 
 		# Stop the force relaxation if the embedding is escaping its initial
 		# spatial scale. The collision solver gets a bounded candidate instead
