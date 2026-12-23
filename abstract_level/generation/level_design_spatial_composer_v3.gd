@@ -816,9 +816,27 @@ static func _build_horizontal_transitions(
 		)
 
 		if candidates.is_empty():
+			var relation_diagnostics := _relation_failure_diagnostics(
+				positions[from_id],
+				room_sizes[from_id],
+				positions[to_id],
+				room_sizes[to_id],
+				width,
+				td
+			)
+
 			return {
 				"valid": false,
-				"reason": "Для Transition %s нет геометрически допустимых вариантов порталов." % tid
+				"reason": (
+					"Для Transition %s нет геометрически допустимых "
+					+ "вариантов порталов."
+				) % tid,
+				"search_diagnostics": {
+					"nodes": 0,
+					"max_depth": 0,
+					"dead_end_transition": tid,
+					"initial_relation_failure": relation_diagnostics
+				}
 			}
 
 		transition_ids.append(tid)
@@ -1037,8 +1055,6 @@ static func _build_horizontal_transitions(
 	}
 
 
-
-
 static func _find_relation(
 	a: Vector2,
 	asize: Vector2,
@@ -1252,6 +1268,83 @@ static func _find_relation(
 	)
 
 	return options
+
+
+static func _relation_failure_diagnostics(
+	a: Vector2,
+	asize: Vector2,
+	b: Vector2,
+	bsize: Vector2,
+	width: float,
+	demand: Dictionary
+) -> Dictionary:
+	var geometry_mode := str(
+		demand.get("geometry_mode", "connector")
+	).to_lower()
+
+	var min_gap := (
+		0.0
+		if geometry_mode == "shared_wall"
+		else maxf(1.0, float(demand.get("min_connector_length_m", 2.0)))
+	)
+
+	var max_gap := (
+		0.20
+		if geometry_mode == "shared_wall"
+		else float(demand.get("max_connector_length_m", INF))
+	)
+
+	var required_overlap := width + 0.36
+
+	var dx := b.x - a.x
+	var dz := b.y - a.y
+
+	var gap_x := absf(dx) - (asize.x + bsize.x) * 0.5
+	var gap_z := absf(dz) - (asize.y + bsize.y) * 0.5
+
+	var overlap_x := (
+		minf(a.x + asize.x * 0.5, b.x + bsize.x * 0.5)
+		- maxf(a.x - asize.x * 0.5, b.x - bsize.x * 0.5)
+	)
+
+	var overlap_z := (
+		minf(a.y + asize.y * 0.5, b.y + bsize.y * 0.5)
+		- maxf(a.y - asize.y * 0.5, b.y - bsize.y * 0.5)
+	)
+
+	var x_reason := "eligible"
+	if overlap_z < required_overlap:
+		x_reason = "insufficient_tangent_overlap"
+	elif gap_x < min_gap - EPSILON:
+		x_reason = "gap_below_minimum"
+	elif gap_x > max_gap + EPSILON:
+		x_reason = "gap_above_maximum"
+
+	var z_reason := "eligible"
+	if overlap_x < required_overlap:
+		z_reason = "insufficient_tangent_overlap"
+	elif gap_z < min_gap - EPSILON:
+		z_reason = "gap_below_minimum"
+	elif gap_z > max_gap + EPSILON:
+		z_reason = "gap_above_maximum"
+
+	return {
+		"geometry_mode": geometry_mode,
+		"required_overlap_m": required_overlap,
+		"min_gap_m": min_gap,
+		"max_gap_m": max_gap if is_finite(max_gap) else -1.0,
+		"max_gap_unbounded": not is_finite(max_gap),
+		"gap_x_m": gap_x,
+		"gap_z_m": gap_z,
+		"overlap_x_m": overlap_x,
+		"overlap_z_m": overlap_z,
+		"x_axis_result": x_reason,
+		"z_axis_result": z_reason,
+		"from_center": [a.x, a.y],
+		"to_center": [b.x, b.y],
+		"from_size": [asize.x, asize.y],
+		"to_size": [bsize.x, bsize.y]
+	}
 
 
 static func _reserve_port_coordinate(

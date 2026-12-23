@@ -17,8 +17,197 @@ const EPSILON := 0.001
 const POLYGON_INTERSECTION_EPSILON := 0.0001
 const MAX_MACRO_LAYOUT_RETRIES := 3
 
-
 static func compose_candidates(
+	design: LevelDesignModel,
+	demand: Dictionary,
+	options: Dictionary = {}
+) -> Dictionary:
+	var requested := clampi(
+		int(options.get("candidate_count", 8)),
+		1,
+		16
+	)
+	var base_seed := int(options.get("seed", 0))
+
+	var all_summaries: Array[Dictionary] = []
+	var attempt_failures: Array[Dictionary] = []
+	var last_failure: Dictionary = {}
+
+	# Каждый seed теперь проходит полный V4 refinement.
+	# Набор seed совпадает с прежней схемой:
+	# seed + macro_attempt * 104729 + candidate_index * 7919.
+	for macro_attempt in range(MAX_MACRO_LAYOUT_RETRIES + 1):
+		var batch_best_result: Dictionary = {}
+		var batch_best_score := INF
+		var batch_best_index := -1
+		var batch_success_count := 0
+
+		for candidate_index in range(requested):
+			var candidate_seed := (
+				base_seed
+				+ macro_attempt * 104729
+				+ candidate_index * 7919
+			)
+
+			var candidate_options := options.duplicate(true)
+			candidate_options["candidate_count"] = 1
+			candidate_options["seed"] = candidate_seed
+			candidate_options["_v4_macro_retry_index"] = macro_attempt
+			candidate_options["_v4_disable_retry"] = true
+			candidate_options["_v4_allow_legacy_fallback"] = false
+			candidate_options["_v4_candidate_pool_index"] = candidate_index
+
+			var candidate_result := _compose_single_candidate(
+				design,
+				demand,
+				candidate_options
+			)
+
+			var candidate_diagnostics: Dictionary = (
+				candidate_result.get("diagnostics", {})
+			)
+			var candidate_success := bool(
+				candidate_result.get("success", false)
+			)
+			var candidate_score := float(
+				candidate_diagnostics.get("selected_score", INF)
+			)
+
+			all_summaries.append({
+				"macro_attempt": macro_attempt,
+				"candidate_index": candidate_index,
+				"seed": candidate_seed,
+				"success": candidate_success,
+				"score": candidate_score,
+				"issues": candidate_result.get(
+					"issues",
+					[]
+				).duplicate(true)
+			})
+
+			if not candidate_success:
+				last_failure = candidate_result
+				continue
+
+			batch_success_count += 1
+
+			if (
+				batch_best_result.is_empty()
+				or candidate_score < batch_best_score
+			):
+				batch_best_result = candidate_result
+				batch_best_score = candidate_score
+				batch_best_index = candidate_index
+
+		if not batch_best_result.is_empty():
+			var selected_diagnostics: Dictionary = (
+				batch_best_result.get("diagnostics", {}).duplicate(true)
+			)
+
+			selected_diagnostics["v4_candidate_pool"] = {
+				"candidates_per_attempt": requested,
+				"macro_attempts_tested": macro_attempt + 1,
+				"candidates_tested": all_summaries.size(),
+				"successful_candidates": (
+					all_summaries.filter(
+						func(entry: Dictionary) -> bool:
+							return bool(entry.get("success", false))).size()
+				),
+				"selected_macro_attempt": macro_attempt,
+				"selected_candidate_index": batch_best_index,
+				"selected_score": batch_best_score,
+				"summaries": all_summaries.duplicate(true)
+			}
+
+			selected_diagnostics["macro_layout_retry_count"] = macro_attempt
+			selected_diagnostics["macro_layout_retry_failures"] = (
+				attempt_failures.duplicate(true)
+			)
+
+			batch_best_result["diagnostics"] = selected_diagnostics
+
+			print(
+				"[SPATIAL COMPOSITION] V4 candidate pool: "
+				+ "attempt=%d/%d tested=%d valid=%d selected=%d score=%.3f"
+				% [
+					macro_attempt + 1,
+					MAX_MACRO_LAYOUT_RETRIES + 1,
+					requested,
+					batch_success_count,
+					batch_best_index,
+					batch_best_score
+				]
+			)
+
+			return batch_best_result
+
+		attempt_failures.append({
+			"attempt": macro_attempt + 1,
+			"seed": base_seed + macro_attempt * 104729,
+			"candidate_count": requested,
+			"success_count": 0
+		})
+
+	# Непрерывная композиция не прошла ни на одном seed.
+	# Только теперь разрешаем прежний legacy fallback.
+	var fallback_options := options.duplicate(true)
+	fallback_options["candidate_count"] = 1
+	fallback_options["seed"] = base_seed
+	fallback_options["_v4_macro_retry_index"] = MAX_MACRO_LAYOUT_RETRIES
+	fallback_options["_v4_disable_retry"] = true
+	fallback_options["_v4_allow_legacy_fallback"] = true
+
+	var fallback_result := _compose_single_candidate(
+		design,
+		demand,
+		fallback_options
+	)
+
+	var fallback_diagnostics: Dictionary = (
+		fallback_result.get("diagnostics", {}).duplicate(true)
+	)
+
+	fallback_diagnostics["v4_candidate_pool"] = {
+		"candidates_per_attempt": requested,
+		"macro_attempts_tested": MAX_MACRO_LAYOUT_RETRIES + 1,
+		"candidates_tested": all_summaries.size(),
+		"successful_candidates": 0,
+		"selected_candidate_index": -1,
+		"summaries": all_summaries.duplicate(true),
+		"fallback_attempted": true,
+		"fallback_succeeded": bool(fallback_result.get("success", false))
+	}
+	fallback_diagnostics["macro_layout_retry_count"] = (
+		MAX_MACRO_LAYOUT_RETRIES
+	)
+	fallback_diagnostics["macro_layout_retry_failures"] = (
+		attempt_failures.duplicate(true)
+	)
+
+	fallback_result["diagnostics"] = fallback_diagnostics
+
+	if not bool(fallback_result.get("success", false)) and not last_failure.is_empty():
+		# Сохраняем наиболее подробную ошибку непрерывной композиции,
+		# если fallback не смог дать пригодный результат.
+		var failure_diagnostics: Dictionary = (
+			last_failure.get("diagnostics", {}).duplicate(true)
+		)
+		failure_diagnostics["v4_candidate_pool"] = (
+			fallback_diagnostics["v4_candidate_pool"]
+		)
+		failure_diagnostics["macro_layout_retry_count"] = (
+			MAX_MACRO_LAYOUT_RETRIES
+		)
+		failure_diagnostics["macro_layout_retry_failures"] = (
+			attempt_failures.duplicate(true)
+		)
+		last_failure["diagnostics"] = failure_diagnostics
+		return last_failure
+
+	return fallback_result
+
+
+static func _compose_single_candidate(
 	design: LevelDesignModel,
 	demand: Dictionary,
 	options: Dictionary = {}
@@ -282,6 +471,8 @@ static func _retry_macro_layout_after_refinement_failure(
 	options: Dictionary,
 	failure_context: String
 ) -> Dictionary:
+	if bool(options.get("_v4_disable_retry", false)):
+		return failed_result
 	var failed_diagnostics: Dictionary = failed_result.get("diagnostics", {})
 	# A legacy layout is a terminal compatibility result. Never retry it as if
 	# it were a continuous embedding failure.
