@@ -4,27 +4,28 @@ class_name LevelDesignSpatialComposerV3
 const LegacyComposerV2 = preload(
 	"res://abstract_level/generation/level_design_spatial_composer.gd"
 )
+const Config = preload(
+	"res://abstract_level/generation/spatial_composition/spatial_composition_config.gd"
+)
 
-## Continuous, constraint-driven macro-space embedding.
-##
-## The previous implementation placed rooms on a small set of orthogonal
-## offsets and used recursive backtracking to find a valid arrangement. This
-## implementation keeps the existing Architectural Layout contract, but uses
-## continuous positions, graph springs, collision resolution and corridor
-## clearance forces. Transition connectivity is never changed.
+const Geometry = preload(
+	"res://abstract_level/generation/spatial_composition/spatial_composition_geometry.gd"
+)
 
-const SCHEMA_VERSION := 1
-const FLOOR_HEIGHT_MIN := 4.0
-const WALL_THICKNESS := 0.22
-const FLOOR_THICKNESS := 0.28
-const WALL_HEIGHT_DEFAULT := 3.2
-const MIN_ROOM_SIZE := 3.0
-const STAIR_WIDTH_DEFAULT := 1.8
-const EPSILON := 0.05
-const DEFAULT_CORRIDOR_CLEARANCE := 0.75
-const MAX_CANDIDATES := 16
-const SOLVER_ITERATIONS := 220
-const OVERLAP_ITERATIONS := 180
+# Compatibility aliases.
+# Сохраняют прежние имена для остального кода и внешних обращений.
+const SCHEMA_VERSION := Config.SCHEMA_VERSION
+const FLOOR_HEIGHT_MIN := Config.FLOOR_HEIGHT_MIN
+const WALL_THICKNESS := Config.WALL_THICKNESS
+const FLOOR_THICKNESS := Config.FLOOR_THICKNESS
+const WALL_HEIGHT_DEFAULT := Config.WALL_HEIGHT_DEFAULT
+const MIN_ROOM_SIZE := Config.MIN_ROOM_SIZE
+const STAIR_WIDTH_DEFAULT := Config.STAIR_WIDTH_DEFAULT
+const EPSILON := Config.EPSILON
+const DEFAULT_CORRIDOR_CLEARANCE := Config.DEFAULT_CORRIDOR_CLEARANCE
+const MAX_CANDIDATES := Config.MAX_CANDIDATES
+const SOLVER_ITERATIONS := Config.SOLVER_ITERATIONS
+const OVERLAP_ITERATIONS := Config.OVERLAP_ITERATIONS
 
 
 static func compose_candidates(
@@ -2576,16 +2577,15 @@ static func _pair_clearance(
 
 
 static func _projected_extent(size: Vector2, direction: Vector2) -> float:
-	return absf(direction.x) * size.x * 0.5 + absf(direction.y) * size.y * 0.5
+	return Geometry.projected_extent(size, direction)
 
-
-static func _space_port(center: Vector3, size: Vector2, side: String, offset: float) -> Vector3:
-	match side:
-		"north": return center + Vector3(offset, 0.0, -size.y * 0.5)
-		"south": return center + Vector3(offset, 0.0, size.y * 0.5)
-		"east": return center + Vector3(size.x * 0.5, 0.0, offset)
-		"west": return center + Vector3(-size.x * 0.5, 0.0, offset)
-	return center
+static func _space_port(
+	center: Vector3,
+	size: Vector2,
+	side: String,
+	offset: float
+) -> Vector3:
+	return Geometry.space_port(center, size, side, offset)
 
 
 static func _apply_group_offset(members: Array, positions: Dictionary, offset: Vector2) -> void:
@@ -2616,8 +2616,7 @@ static func _unique_values(source: Dictionary) -> Array[String]:
 
 
 static func _rects_overlap(a: Rect2, b: Rect2) -> bool:
-	return a.position.x < b.end.x - EPSILON and b.position.x < a.end.x - EPSILON and a.position.y < b.end.y - EPSILON and b.position.y < a.end.y - EPSILON
-
+	return Geometry.rects_overlap(a, b)
 
 static func _layout_footprint_area(layout: Dictionary) -> float:
 	var bounds_by_floor: Dictionary = {}
@@ -2687,39 +2686,11 @@ static func _portal_coordinate_candidates(
 	maximum: float,
 	desired: float
 ) -> Array[float]:
-	var result: Array[float] = []
-
-	if maximum < minimum:
-		return result
-
-	var span := maximum - minimum
-	var step_count := clampi(ceili(span / 0.05), 1, 256)
-
-	result.append(clampf(desired, minimum, maximum))
-
-	for i in range(step_count + 1):
-		var coordinate := lerpf(
-			minimum,
-			maximum,
-			float(i) / float(step_count)
-		)
-
-		var duplicate := false
-
-		for existing: float in result:
-			if absf(existing - coordinate) < 0.001:
-				duplicate = true
-				break
-
-		if not duplicate:
-			result.append(coordinate)
-
-	result.sort_custom(
-		func(a: float, b: float) -> bool:
-			return absf(a - desired) < absf(b - desired)
+	return Geometry.portal_coordinate_candidates(
+		minimum,
+		maximum,
+		desired
 	)
-
-	return result
 
 
 static func _assign_portal_relations(
