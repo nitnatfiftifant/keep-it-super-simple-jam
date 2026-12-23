@@ -97,16 +97,7 @@ static func build_candidates(
 	var start_2d := Vector2(start.x, start.z)
 	var finish_2d := Vector2(finish.x, finish.z)
 
-	# Прямой маршрут всегда предпочтителен.
-	if _segment_is_clear(
-		start_2d,
-		finish_2d,
-		obstacles,
-		clearance,
-		0.2
-	):
-		result.append(PackedVector3Array([start, finish]))
-		return result
+
 
 	var start_normal := _side_outward(
 		str(transition_layout.get("from_side", ""))
@@ -117,6 +108,25 @@ static func build_candidates(
 
 	if start_normal == Vector2.ZERO or finish_normal == Vector2.ZERO:
 		return result
+
+	var direct_delta := finish_2d - start_2d
+	if direct_delta.length_squared() > EPSILON * EPSILON:
+		var direct_direction := direct_delta.normalized()
+
+		var direct_respects_portals := (
+			direct_direction.dot(start_normal) >= 0.995
+			and direct_direction.dot(-finish_normal) >= 0.995
+		)
+
+		if direct_respects_portals and _segment_is_clear(
+			start_2d,
+			finish_2d,
+			obstacles,
+			clearance,
+			0.2
+		):
+			result.append(PackedVector3Array([start, finish]))
+			return result
 
 	# Для дуги радиуса R при повороте на 90 градусов
 	# касательная занимает R на каждом соседнем сегменте.

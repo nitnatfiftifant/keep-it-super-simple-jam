@@ -381,7 +381,10 @@ static func _compose_single_candidate(
 			candidate_paths.append(legacy_path)
 		for candidate_path: PackedVector3Array in candidate_paths:
 			if candidate_path.size() < 2:
-				continue
+				if not _connector_path_respects_portal_normals(
+					candidate_path,
+					transition_layout):
+					continue
 			var candidate_length := _polyline_length(candidate_path)
 			var candidate_turn_radius := _minimum_polyline_turn_radius(candidate_path)
 			var required_turn_radius := maxf(
@@ -465,6 +468,63 @@ static func _compose_single_candidate(
 	result.diagnostics["curved_connector_count"] = curved_connector_count
 	result.diagnostics["connector_metrics"] = connector_diagnostics
 	return result
+
+
+static func _connector_path_respects_portal_normals(
+	path: PackedVector3Array,
+	transition_layout: Dictionary
+) -> bool:
+	if path.size() < 2:
+		return false
+
+	var from_normal := _portal_outward_normal(
+		str(transition_layout.get("from_side", ""))
+	)
+
+	var to_normal := _portal_outward_normal(
+		str(transition_layout.get("to_side", ""))
+	)
+
+	if from_normal == Vector2.ZERO or to_normal == Vector2.ZERO:
+		return false
+
+	var first_segment := Vector2(
+		path[1].x - path[0].x,
+		path[1].z - path[0].z
+	)
+
+	var last_segment := Vector2(
+		path[-1].x - path[-2].x,
+		path[-1].z - path[-2].z
+	)
+
+	if (
+		first_segment.length_squared() <= EPSILON * EPSILON
+		or last_segment.length_squared() <= EPSILON * EPSILON
+	):
+		return false
+
+	var first_direction := first_segment.normalized()
+	var last_direction := last_segment.normalized()
+
+	return (
+		first_direction.dot(from_normal) >= 0.995
+		and last_direction.dot(-to_normal) >= 0.995
+	)
+
+
+static func _portal_outward_normal(side: String) -> Vector2:
+	match side:
+		"north":
+			return Vector2(0.0, -1.0)
+		"south":
+			return Vector2(0.0, 1.0)
+		"east":
+			return Vector2(1.0, 0.0)
+		"west":
+			return Vector2(-1.0, 0.0)
+
+	return Vector2.ZERO
 
 
 static func _retry_macro_layout_after_refinement_failure(
@@ -1085,6 +1145,15 @@ static func _connector_candidate_clear(
 					wall_depth
 				)
 			)
+
+		if space_id != from_id and space_id != to_id:
+			if not Geometry2D.intersect_polygons(
+				footprint,
+				boundary
+			).is_empty():
+				return false
+
+			continue
 
 		var intrusion_area := (
 			ConnectorGeometry.get_intersection_outside_shared_area(
