@@ -825,10 +825,22 @@ static func _build_horizontal_transitions(
 	# Если следующий переход не помещается, предыдущая резервация
 	# снимается и проверяется следующий вариант.
 	var selected: Dictionary = {}
+
+	var initial_candidate_counts: Dictionary = {}
+
+	for tid: String in transition_ids:
+		initial_candidate_counts[tid] = candidate_map[tid].size()
+
 	var search_state := {
 		"nodes": 0,
 		"exhausted": false,
-		"max_nodes": 100000
+		"max_nodes": 100000,
+		"backtracks": 0,
+		"forward_prunes": 0,
+		"dead_ends": 0,
+		"max_depth": 0,
+		"selected_order": [],
+		"candidate_counts": initial_candidate_counts
 	}
 
 	var assignment_valid := _assign_portal_relations(
@@ -848,15 +860,29 @@ static func _build_horizontal_transitions(
 					int(search_state.nodes),
 					selected.size(),
 					transition_ids.size()
-				]
+				],"search_diagnostics": {
+					"nodes": int(search_state.nodes),
+					"backtracks": int(search_state.backtracks),
+					"forward_prunes": int(search_state.forward_prunes),
+					"dead_ends": int(search_state.dead_ends),
+					"max_depth": int(search_state.max_depth),
+					"candidate_counts": search_state.candidate_counts,
+					"selected_order": search_state.selected_order.duplicate()}
 			}
 
 		return {
 			"valid": false,
 			"reason": "Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: %d из %d." % [
 				selected.size(),
-				transition_ids.size()
-			]
+				transition_ids.size(),
+			],"search_diagnostics": {
+				"nodes": int(search_state.nodes),
+				"backtracks": int(search_state.backtracks),
+				"forward_prunes": int(search_state.forward_prunes),
+				"dead_ends": int(search_state.dead_ends),
+				"max_depth": int(search_state.max_depth),
+				"candidate_counts": search_state.candidate_counts,
+				"selected_order": search_state.selected_order.duplicate()}
 		}
 
 	# Все порталы назначены. Теперь формируем итоговый layout
@@ -961,7 +987,16 @@ static func _build_horizontal_transitions(
 	return {
 		"valid": true,
 		"search_nodes": int(search_state.nodes),
-		"assigned_transitions": selected.size()
+		"assigned_transitions": selected.size(),
+		"search_diagnostics": {
+			"nodes": int(search_state.nodes),
+			"backtracks": int(search_state.backtracks),
+			"forward_prunes": int(search_state.forward_prunes),
+			"dead_ends": int(search_state.dead_ends),
+			"max_depth": int(search_state.max_depth),
+			"candidate_counts": search_state.candidate_counts,
+			"selected_order": search_state.selected_order.duplicate()
+		}
 	}
 
 
@@ -1612,6 +1647,45 @@ static func _portal_coordinate_candidates(
 		desired
 	)
 
+static func _portal_candidate_is_free(
+	candidate: Dictionary,
+	reservation: Dictionary
+) -> bool:
+	var from_key := str(candidate.from_key)
+	var to_key := str(candidate.to_key)
+	var coordinate := float(candidate.port_coordinate)
+	var width := float(candidate.width)
+
+	return (
+		_port_coordinate_free(
+			coordinate,
+			width,
+			from_key,
+			reservation
+		)
+		and
+		_port_coordinate_free(
+			coordinate,
+			width,
+			to_key,
+			reservation
+		)
+	)
+
+
+static func _count_available_portal_candidates(
+	candidates: Array,
+	reservation: Dictionary
+) -> int:
+	var count := 0
+
+	for candidate_value: Variant in candidates:
+		var candidate: Dictionary = candidate_value
+
+		if _portal_candidate_is_free(candidate, reservation):
+			count += 1
+
+	return count
 
 static func _assign_portal_relations(
 	transition_ids: Array[String],
@@ -1621,15 +1695,75 @@ static func _assign_portal_relations(
 	selected: Dictionary,
 	search_state: Dictionary
 ) -> bool:
-	if index >= transition_ids.size():
+	# Все переходы назначены.
+	if selected.size() >= transition_ids.size():
 		return true
 
+	# Защита от превышения бюджета поиска.
 	if int(search_state.nodes) >= int(search_state.max_nodes):
 		search_state.exhausted = true
 		return false
 
-	var tid := transition_ids[index]
-	var candidates: Array = candidate_map[tid]
+	# ---------------------------------------------------------
+	# Dynamic MRV:
+	# выбираем не следующий переход из фиксированного списка,
+	# а наиболее ограниченный из всех оставшихся.
+	# ---------------------------------------------------------
+
+	var selected_tid := ""
+	var selected_available_count := 2147483647
+	var selected_initial_count := 2147483647
+
+	for tid: String in transition_ids:
+		if selected.has(tid):
+			continue
+
+		var candidates: Array = candidate_map[tid]
+
+		var available_count := _count_available_portal_candidates(
+			candidates,
+			reservation
+		)
+
+		# Нулевое количество вариантов означает тупиковую ветвь.
+		if available_count == 0:
+			search_state.dead_ends = int(search_state.dead_ends) + 1
+			return false
+
+		var initial_count := int(
+			search_state.candidate_counts.get(tid, candidates.size())
+		)
+
+		var should_select := (
+			available_count < selected_available_count
+			or (
+				available_count == selected_available_count
+				and initial_count < selected_initial_count
+			)
+			or (
+				available_count == selected_available_count
+				and initial_count == selected_initial_count
+				and (
+					selected_tid.is_empty()
+					or tid < selected_tid
+				)
+			)
+		)
+
+		if should_select:
+			selected_tid = tid
+			selected_available_count = available_count
+			selected_initial_count = initial_count
+
+	if selected_tid.is_empty():
+		return false
+
+	var candidates: Array = candidate_map[selected_tid]
+
+	# ---------------------------------------------------------
+	# Пробуем варианты выбранного перехода.
+	# Порядок кандидатов сохраняет исходную сортировку score.
+	# ---------------------------------------------------------
 
 	for candidate_value: Variant in candidates:
 		if bool(search_state.exhausted):
@@ -1639,33 +1773,21 @@ static func _assign_portal_relations(
 			search_state.exhausted = true
 			return false
 
-		search_state.nodes = int(search_state.nodes) + 1
-
 		var candidate: Dictionary = candidate_value
+
+		# Повторная проверка нужна, поскольку состояние резервов
+		# меняется между рекурсивными вызовами.
+		if not _portal_candidate_is_free(candidate, reservation):
+			continue
+
+		search_state.nodes = int(search_state.nodes) + 1
 
 		var from_key := str(candidate.from_key)
 		var to_key := str(candidate.to_key)
 		var coordinate := float(candidate.port_coordinate)
 		var width := float(candidate.width)
 
-		# Обе стороны портала должны оставаться свободными.
-		if not _port_coordinate_free(
-			coordinate,
-			width,
-			from_key,
-			reservation
-		):
-			continue
-
-		if not _port_coordinate_free(
-			coordinate,
-			width,
-			to_key,
-			reservation
-		):
-			continue
-
-		# Резервируем обе стороны.
+		# Резервируем обе стороны портала.
 		_reserve_port_value(
 			reservation,
 			from_key,
@@ -1680,25 +1802,69 @@ static func _assign_portal_relations(
 			width
 		)
 
-		selected[tid] = candidate
+		selected[selected_tid] = candidate
 
-		# Переходим к следующему переходу.
-		if _assign_portal_relations(
-			transition_ids,
-			candidate_map,
-			index + 1,
-			reservation,
-			selected,
-			search_state
-		):
-			return true
+		var selected_order: Array = search_state.selected_order
+		selected_order.append(selected_tid)
 
-		# Следующий переход не удалось разместить.
-		# Откатываем обе резервации и пробуем другой вариант.
-		selected.erase(tid)
+		search_state.max_depth = maxi(
+			int(search_state.max_depth),
+			selected.size()
+		)
+
+		# -----------------------------------------------------
+		# Forward checking:
+		# проверяем, что каждый оставшийся переход имеет
+		# хотя бы один допустимый вариант.
+		# -----------------------------------------------------
+
+		var forward_valid := true
+
+		for remaining_tid: String in transition_ids:
+			if selected.has(remaining_tid):
+				continue
+
+			var remaining_candidates: Array = candidate_map[remaining_tid]
+
+			var remaining_count := _count_available_portal_candidates(
+				remaining_candidates,
+				reservation
+			)
+
+			if remaining_count == 0:
+				forward_valid = false
+				search_state.forward_prunes = (
+					int(search_state.forward_prunes) + 1
+				)
+				break
+
+		if forward_valid:
+			if _assign_portal_relations(
+				transition_ids,
+				candidate_map,
+				index + 1,
+				reservation,
+				selected,
+				search_state
+			):
+				return true
+
+		# -----------------------------------------------------
+		# Откат.
+		# -----------------------------------------------------
+
+		selected.erase(selected_tid)
+		selected_order.pop_back()
 
 		_release_port_value(reservation, to_key)
 		_release_port_value(reservation, from_key)
+
+		search_state.backtracks = (
+			int(search_state.backtracks) + 1
+		)
+
+		if bool(search_state.exhausted):
+			return false
 
 	return false
 

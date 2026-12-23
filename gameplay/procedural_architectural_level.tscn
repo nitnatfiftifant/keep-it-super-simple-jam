@@ -5,5 +5,5 @@
 [node name="ProceduralArchitecturalLevel" type="Node3D" unique_id=340760214]
 script = ExtResource("1")
 enable_room_composition = false
-design_path = "res://tests/fixtures/system_shock_2_engineering.json"
-layout_path = "res://tests/fixtures/system_shock_2_engineering.json"
+design_path = "res://tests/fixtures/silent_hill_3_church_tarot.json"
+layout_path = "res://tests/fixtures/silent_hill_3_church_tarot.json"
