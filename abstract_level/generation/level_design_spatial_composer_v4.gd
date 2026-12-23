@@ -1029,12 +1029,6 @@ static func _connector_candidate_clear(
 		var existing_transition: Dictionary = design.transitions.get(existing_id, {})
 		if existing_transition.is_empty():
 			continue
-		var shares_space := (
-			str(existing_transition.get("from_space_id", "")) in [from_id, to_id]
-			or str(existing_transition.get("to_space_id", "")) in [from_id, to_id]
-		)
-		if shares_space:
-			continue
 		var existing_footprint := _to_polygon(existing.get("footprint", []))
 		if existing_footprint.size() >= 4 and not Geometry2D.intersect_polygons(footprint, existing_footprint).is_empty():
 			return false

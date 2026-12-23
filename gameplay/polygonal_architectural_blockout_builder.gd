@@ -226,12 +226,6 @@ static func validate_polygonal_architecture(
 			if room_polygon.size() >= 3 and not Geometry2D.intersect_polygons(connector_polygon, room_polygon).is_empty():
 				issues.append("Соединитель %s пересекает постороннее пространство %s." % [str(connector_entry.id), unrelated_space_id])
 
-	for i in range(connector_footprints.size()):
-		var a: Dictionary = connector_footprints[i]
-		for j in range(i + 1, connector_footprints.size()):
-			var b: Dictionary = connector_footprints[j]
-			if absf(float(a.floor_y) - float(b.floor_y)) > 0.05:
-				continue
 	issues.append_array(
 		SeamValidator.validate(design, layout)
 	)
