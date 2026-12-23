@@ -593,7 +593,7 @@ static func _build_locked_portal_constraints(
 	floor_by_space: Dictionary,
 	positions: Dictionary
 ) -> Dictionary:
-	var constraints: Dictionary = {}
+	var pairs: Array[Dictionary] = []
 	var space_ids: Array = positions.keys()
 	space_ids.sort()
 
@@ -616,21 +616,254 @@ static func _build_locked_portal_constraints(
 			if required_portal <= 0.0:
 				continue
 
-			var initial_delta: Vector2 = positions[b] - positions[a]
-			var axis_x := _portal_axis_x_for_pair(
-				initial_delta,
-				room_sizes[a],
-				room_sizes[b],
-				required_portal
-			)
-			constraints[_space_pair_key(a, b)] = {
+			pairs.append({
 				"space_a": a,
 				"space_b": b,
-				"axis_x": axis_x,
-				"required_portal": required_portal
-			}
+				"pair_key": _space_pair_key(a, b),
+				"required_portal": required_portal,
+				"priority": required_portal
+			})
+
+	# Крупные порталы распределяем первыми.
+	# Это уменьшает вероятность того, что маленькие переходы
+	# займут стену, необходимую для большого портала.
+	pairs.sort_custom(
+		func(a: Dictionary, b: Dictionary) -> bool:
+			if not is_equal_approx(
+				float(a.priority),
+				float(b.priority)
+			):
+				return float(a.priority) > float(b.priority)
+
+			return str(a.pair_key) < str(b.pair_key)
+	)
+
+	var wall_loads: Dictionary = {}
+	var constraints: Dictionary = {}
+
+	for pair: Dictionary in pairs:
+		var a := str(pair.space_a)
+		var b := str(pair.space_b)
+
+		var delta: Vector2 = positions[b] - positions[a]
+		var required_portal := float(pair.required_portal)
+
+		var score_x = _portal_axis_assignment_score(
+			a,
+			b,
+			true,
+			delta,
+			room_sizes,
+			required_portal,
+			wall_loads
+		)
+
+		var score_y = _portal_axis_assignment_score(
+			a,
+			b,
+			false,
+			delta,
+			room_sizes,
+			required_portal,
+			wall_loads
+		)
+
+		var axis_x = score_x <= score_y
+
+		constraints[str(pair.pair_key)] = {
+			"space_a": a,
+			"space_b": b,
+			"axis_x": axis_x,
+			"required_portal": required_portal
+		}
+
+		var normal_delta := delta.x if axis_x else delta.y
+		var normal_sign := signf(normal_delta)
+
+		if absf(normal_sign) < 0.001:
+			normal_sign = 1.0 if a < b else -1.0
+
+		var wall_a = _portal_wall_key(
+			a,
+			axis_x,
+			normal_sign
+		)
+
+		var wall_b = _portal_wall_key(
+			b,
+			axis_x,
+			-normal_sign
+		)
+
+		var portal_width := maxf(
+			0.9,
+			required_portal - 0.36
+		)
+
+		_register_portal_wall_load(
+			wall_loads,
+			wall_a,
+			portal_width
+		)
+
+		_register_portal_wall_load(
+			wall_loads,
+			wall_b,
+			portal_width
+		)
 
 	return constraints
+
+
+static func _portal_axis_assignment_score(
+	a: String,
+	b: String,
+	axis_x: bool,
+	delta: Vector2,
+	room_sizes: Dictionary,
+	required_portal: float,
+	wall_loads: Dictionary
+) -> float:
+	var normal_delta := delta.x if axis_x else delta.y
+	var tangent_delta := delta.y if axis_x else delta.x
+
+	var normal_sign := signf(normal_delta)
+
+	if absf(normal_sign) < 0.001:
+		normal_sign = 1.0 if a < b else -1.0
+
+	var wall_a := _portal_wall_key(
+		a,
+		axis_x,
+		normal_sign
+	)
+
+	var wall_b := _portal_wall_key(
+		b,
+		axis_x,
+		-normal_sign
+	)
+
+	var tangent_capacity_a := (
+		float(room_sizes[a].y)
+		if axis_x
+		else float(room_sizes[a].x)
+	)
+
+	var tangent_capacity_b := (
+		float(room_sizes[b].y)
+		if axis_x
+		else float(room_sizes[b].x)
+	)
+
+	var portal_width := maxf(
+		0.9,
+		required_portal - 0.36
+	)
+
+	var load_a: Dictionary = wall_loads.get(wall_a, {
+		"width": 0.0,
+		"count": 0
+	})
+
+	var load_b: Dictionary = wall_loads.get(wall_b, {
+		"width": 0.0,
+		"count": 0
+	})
+
+	var required_a := (
+		float(load_a.width)
+		+ portal_width
+		+ (0.35 if int(load_a.count) > 0 else 0.0)
+		+ 0.36
+	)
+
+	var required_b := (
+		float(load_b.width)
+		+ portal_width
+		+ (0.35 if int(load_b.count) > 0 else 0.0)
+		+ 0.36
+	)
+
+	var overflow_a := maxf(
+		0.0,
+		required_a - tangent_capacity_a
+	)
+
+	var overflow_b := maxf(
+		0.0,
+		required_b - tangent_capacity_b
+	)
+
+	var utilization_a := (
+		required_a / maxf(tangent_capacity_a, 0.01)
+	)
+
+	var utilization_b := (
+		required_b / maxf(tangent_capacity_b, 0.01)
+	)
+
+	var tangent_extent := (
+		float(room_sizes[a].y + room_sizes[b].y) * 0.5
+		if axis_x
+		else float(room_sizes[a].x + room_sizes[b].x) * 0.5
+	)
+
+	var tangent_deficit := maxf(
+		0.0,
+		required_portal - (
+			tangent_extent - absf(tangent_delta)
+		)
+	)
+
+	var normal_extent := (
+		float(room_sizes[a].x + room_sizes[b].x) * 0.5
+		if axis_x
+		else float(room_sizes[a].y + room_sizes[b].y) * 0.5
+	)
+
+	var normal_overlap := maxf(
+		0.0,
+		normal_extent - absf(normal_delta) - 0.08
+	)
+
+	return (
+		(overflow_a + overflow_b) * 1000.0
+		+ maxf(utilization_a, utilization_b) * 10.0
+		+ tangent_deficit * 100.0
+		+ normal_overlap * 5.0
+	)
+
+
+static func _portal_wall_key(
+	space_id: String,
+	axis_x: bool,
+	normal_sign: float
+) -> String:
+	var axis := "x" if axis_x else "z"
+	var side := "positive" if normal_sign >= 0.0 else "negative"
+
+	return "%s|%s|%s" % [
+		space_id,
+		axis,
+		side
+	]
+
+
+static func _register_portal_wall_load(
+	wall_loads: Dictionary,
+	wall_key: String,
+	width: float
+) -> void:
+	var load: Dictionary = wall_loads.get(wall_key, {
+		"width": 0.0,
+		"count": 0
+	})
+
+	load.width = float(load.width) + width
+	load.count = int(load.count) + 1
+
+	wall_loads[wall_key] = load
 
 
 static func _lock_portal_sides_after_relaxation(
