@@ -1,0 +1,3193 @@
+{
+	"failure_count": 7,
+	"failures": [
+		{
+			"diagnostics": {
+				"candidate_count_requested": 8,
+				"candidate_count_tested": 8,
+				"candidate_count_valid": 1,
+				"candidate_summaries": [
+					{
+						"candidate_index": 0,
+						"issues": [
+							"Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 7."
+						],
+						"solver_diagnostics": {
+							"portal_search": {
+								"backtracks": 3,
+								"best_order": [
+									"transition_central_hall_to_courtyard_courtyard_door"
+								],
+								"candidate_counts": {
+									"transition_attic_to_central_hall": 29,
+									"transition_blood_lab_to_east_wing": 5,
+									"transition_care_center_start_to_central_hall": 121,
+									"transition_central_hall_to_courtyard_courtyard_door": 3,
+									"transition_central_hall_to_east_wing": 19,
+									"transition_central_hall_to_west_wing": 29,
+									"transition_isolation_ward_to_west_wing": 55
+								},
+								"dead_end_counts": {
+									"transition_central_hall_to_east_wing": 3
+								},
+								"dead_end_depth": 1,
+								"dead_end_transition": "transition_central_hall_to_east_wing",
+								"dead_ends": 3,
+								"forward_prunes": 3,
+								"library_block_report": {},
+								"max_depth": 1,
+								"nodes": 3,
+								"selected_order": []
+							},
+							"solver": "continuous_graph_embedding"
+						},
+						"success": false
+					},
+					{
+						"candidate_index": 1,
+						"issues": [
+							"Collision solver остановлен: остаточное нарушение 0.305 м, пара macro_space_central_hall / macro_space_courtyard, причина residual_stagnation."
+						],
+						"solver_diagnostics": {
+							"collision_corrections": 99,
+							"collision_solver": {
+								"best_residual": 0.288152322769165,
+								"current_residual": 0.305302963256836,
+								"diverging_iterations": 0,
+								"iterations": 33,
+								"portal_pair_count": 7,
+								"residual_pair": "macro_space_central_hall / macro_space_courtyard",
+								"solver": "gauss_seidel_post_relax_locked_portal_sides",
+								"stagnant_iterations": 32,
+								"termination_reason": "residual_stagnation",
+								"total_group_displacement": 29.2880491316319
+							}
+						},
+						"success": false
+					},
+					{
+						"candidate_index": 2,
+						"issues": [
+							"Collision solver остановлен: остаточное нарушение 0.305 м, пара macro_space_central_hall / macro_space_courtyard, причина residual_stagnation."
+						],
+						"solver_diagnostics": {
+							"collision_corrections": 100,
+							"collision_solver": {
+								"best_residual": 0.287823781967163,
+								"current_residual": 0.305302963256836,
+								"diverging_iterations": 0,
+								"iterations": 33,
+								"portal_pair_count": 7,
+								"residual_pair": "macro_space_central_hall / macro_space_courtyard",
+								"solver": "gauss_seidel_post_relax_locked_portal_sides",
+								"stagnant_iterations": 32,
+								"termination_reason": "residual_stagnation",
+								"total_group_displacement": 29.3082824610174
+							}
+						},
+						"success": false
+					},
+					{
+						"candidate_index": 3,
+						"issues": [
+							"Collision solver остановлен: остаточное нарушение 0.305 м, пара macro_space_central_hall / macro_space_courtyard, причина residual_stagnation."
+						],
+						"solver_diagnostics": {
+							"collision_corrections": 100,
+							"collision_solver": {
+								"best_residual": 0.287823781967163,
+								"current_residual": 0.305302963256836,
+								"diverging_iterations": 0,
+								"iterations": 33,
+								"portal_pair_count": 7,
+								"residual_pair": "macro_space_central_hall / macro_space_courtyard",
+								"solver": "gauss_seidel_post_relax_locked_portal_sides",
+								"stagnant_iterations": 32,
+								"termination_reason": "residual_stagnation",
+								"total_group_displacement": 29.3082824610174
+							}
+						},
+						"success": false
+					},
+					{
+						"candidate_index": 4,
+						"issues": [
+							"Collision solver остановлен: остаточное нарушение 0.305 м, пара macro_space_central_hall / macro_space_courtyard, причина residual_stagnation."
+						],
+						"solver_diagnostics": {
+							"collision_corrections": 99,
+							"collision_solver": {
+								"best_residual": 0.288152322769165,
+								"current_residual": 0.305302963256836,
+								"diverging_iterations": 0,
+								"iterations": 33,
+								"portal_pair_count": 7,
+								"residual_pair": "macro_space_central_hall / macro_space_courtyard",
+								"solver": "gauss_seidel_post_relax_locked_portal_sides",
+								"stagnant_iterations": 32,
+								"termination_reason": "residual_stagnation",
+								"total_group_displacement": 29.2880491316319
+							}
+						},
+						"success": false
+					},
+					{
+						"candidate_index": 5,
+						"connector_length": 26.6360549926758,
+						"duplicate": false,
+						"footprint_area": 1585.09770727495,
+						"score": 99.7144747472991,
+						"success": true
+					},
+					{
+						"candidate_index": 6,
+						"issues": [
+							"Collision solver остановлен: остаточное нарушение 0.305 м, пара macro_space_central_hall / macro_space_courtyard, причина residual_stagnation."
+						],
+						"solver_diagnostics": {
+							"collision_corrections": 99,
+							"collision_solver": {
+								"best_residual": 0.288152322769165,
+								"current_residual": 0.305302963256836,
+								"diverging_iterations": 0,
+								"iterations": 33,
+								"portal_pair_count": 7,
+								"residual_pair": "macro_space_central_hall / macro_space_courtyard",
+								"solver": "gauss_seidel_post_relax_locked_portal_sides",
+								"stagnant_iterations": 32,
+								"termination_reason": "residual_stagnation",
+								"total_group_displacement": 29.2880491316319
+							}
+						},
+						"success": false
+					},
+					{
+						"candidate_index": 7,
+						"duplicate": true,
+						"score": 99.7144747472991,
+						"success": true
+					}
+				],
+				"continuous_embedding": true,
+				"continuous_failure_count": 6,
+				"continuous_failure_summary": [
+					{
+						"candidate_index": 0,
+						"issues": [
+							"Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 7."
+						],
+						"solver_diagnostics": {
+							"portal_search": {
+								"backtracks": 3,
+								"best_order": [
+									"transition_central_hall_to_courtyard_courtyard_door"
+								],
+								"candidate_counts": {
+									"transition_attic_to_central_hall": 29,
+									"transition_blood_lab_to_east_wing": 5,
+									"transition_care_center_start_to_central_hall": 121,
+									"transition_central_hall_to_courtyard_courtyard_door": 3,
+									"transition_central_hall_to_east_wing": 19,
+									"transition_central_hall_to_west_wing": 29,
+									"transition_isolation_ward_to_west_wing": 55
+								},
+								"dead_end_counts": {
+									"transition_central_hall_to_east_wing": 3
+								},
+								"dead_end_depth": 1,
+								"dead_end_transition": "transition_central_hall_to_east_wing",
+								"dead_ends": 3,
+								"forward_prunes": 3,
+								"library_block_report": {},
+								"max_depth": 1,
+								"nodes": 3,
+								"selected_order": []
+							},
+							"solver": "continuous_graph_embedding"
+						}
+					},
+					{
+						"candidate_index": 1,
+						"issues": [
+							"Collision solver остановлен: остаточное нарушение 0.305 м, пара macro_space_central_hall / macro_space_courtyard, причина residual_stagnation."
+						],
+						"solver_diagnostics": {
+							"collision_corrections": 99,
+							"collision_solver": {
+								"best_residual": 0.288152322769165,
+								"current_residual": 0.305302963256836,
+								"diverging_iterations": 0,
+								"iterations": 33,
+								"portal_pair_count": 7,
+								"residual_pair": "macro_space_central_hall / macro_space_courtyard",
+								"solver": "gauss_seidel_post_relax_locked_portal_sides",
+								"stagnant_iterations": 32,
+								"termination_reason": "residual_stagnation",
+								"total_group_displacement": 29.2880491316319
+							}
+						}
+					},
+					{
+						"candidate_index": 2,
+						"issues": [
+							"Collision solver остановлен: остаточное нарушение 0.305 м, пара macro_space_central_hall / macro_space_courtyard, причина residual_stagnation."
+						],
+						"solver_diagnostics": {
+							"collision_corrections": 100,
+							"collision_solver": {
+								"best_residual": 0.287823781967163,
+								"current_residual": 0.305302963256836,
+								"diverging_iterations": 0,
+								"iterations": 33,
+								"portal_pair_count": 7,
+								"residual_pair": "macro_space_central_hall / macro_space_courtyard",
+								"solver": "gauss_seidel_post_relax_locked_portal_sides",
+								"stagnant_iterations": 32,
+								"termination_reason": "residual_stagnation",
+								"total_group_displacement": 29.3082824610174
+							}
+						}
+					},
+					{
+						"candidate_index": 3,
+						"issues": [
+							"Collision solver остановлен: остаточное нарушение 0.305 м, пара macro_space_central_hall / macro_space_courtyard, причина residual_stagnation."
+						],
+						"solver_diagnostics": {
+							"collision_corrections": 100,
+							"collision_solver": {
+								"best_residual": 0.287823781967163,
+								"current_residual": 0.305302963256836,
+								"diverging_iterations": 0,
+								"iterations": 33,
+								"portal_pair_count": 7,
+								"residual_pair": "macro_space_central_hall / macro_space_courtyard",
+								"solver": "gauss_seidel_post_relax_locked_portal_sides",
+								"stagnant_iterations": 32,
+								"termination_reason": "residual_stagnation",
+								"total_group_displacement": 29.3082824610174
+							}
+						}
+					},
+					{
+						"candidate_index": 4,
+						"issues": [
+							"Collision solver остановлен: остаточное нарушение 0.305 м, пара macro_space_central_hall / macro_space_courtyard, причина residual_stagnation."
+						],
+						"solver_diagnostics": {
+							"collision_corrections": 99,
+							"collision_solver": {
+								"best_residual": 0.288152322769165,
+								"current_residual": 0.305302963256836,
+								"diverging_iterations": 0,
+								"iterations": 33,
+								"portal_pair_count": 7,
+								"residual_pair": "macro_space_central_hall / macro_space_courtyard",
+								"solver": "gauss_seidel_post_relax_locked_portal_sides",
+								"stagnant_iterations": 32,
+								"termination_reason": "residual_stagnation",
+								"total_group_displacement": 29.2880491316319
+							}
+						}
+					},
+					{
+						"candidate_index": 6,
+						"issues": [
+							"Collision solver остановлен: остаточное нарушение 0.305 м, пара macro_space_central_hall / macro_space_courtyard, причина residual_stagnation."
+						],
+						"solver_diagnostics": {
+							"collision_corrections": 99,
+							"collision_solver": {
+								"best_residual": 0.288152322769165,
+								"current_residual": 0.305302963256836,
+								"diverging_iterations": 0,
+								"iterations": 33,
+								"portal_pair_count": 7,
+								"residual_pair": "macro_space_central_hall / macro_space_courtyard",
+								"solver": "gauss_seidel_post_relax_locked_portal_sides",
+								"stagnant_iterations": 32,
+								"termination_reason": "residual_stagnation",
+								"total_group_displacement": 29.2880491316319
+							}
+						}
+					}
+				],
+				"continuous_success": true,
+				"distinct_layouts": 1,
+				"legacy_fallback": false,
+				"macro_layout_retry_count": 3,
+				"macro_layout_retry_failures": [
+					{
+						"attempt": 1,
+						"candidate_count_tested": 8,
+						"context": "connector:transition_central_hall_to_east_wing",
+						"continuous_failure_details": [],
+						"distinct_layouts": 1,
+						"issues": [
+							"Не удалось построить проходимую геометрию Transition transition_central_hall_to_east_wing, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+						],
+						"seed": 3612685893
+					},
+					{
+						"attempt": 2,
+						"candidate_count_tested": 8,
+						"context": "connector:transition_central_hall_to_east_wing",
+						"continuous_failure_details": [],
+						"distinct_layouts": 1,
+						"issues": [
+							"Не удалось построить проходимую геометрию Transition transition_central_hall_to_east_wing, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+						],
+						"seed": 3612790622
+					},
+					{
+						"attempt": 3,
+						"candidate_count_tested": 8,
+						"context": "connector:transition_central_hall_to_east_wing",
+						"continuous_failure_details": [],
+						"distinct_layouts": 1,
+						"issues": [
+							"Не удалось построить проходимую геометрию Transition transition_central_hall_to_east_wing, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+						],
+						"seed": 3613000080
+					},
+					{
+						"attempt": 4,
+						"candidate_count_tested": 8,
+						"context": "connector:transition_central_hall_to_east_wing",
+						"continuous_failure_details": [],
+						"distinct_layouts": 1,
+						"issues": [
+							"Не удалось построить проходимую геометрию Transition transition_central_hall_to_east_wing, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+						],
+						"seed": 3613314267
+					}
+				],
+				"selected_candidate_index": 5,
+				"selected_embedding_root": "macro_space_care_center_start",
+				"selected_score": 99.7144747472991,
+				"selection_pool_size": 8,
+				"source_diagnostics": {
+					"candidate_seeds_tested": 8,
+					"collision_iterations": 180,
+					"iterations": 220,
+					"solver": "continuous_graph_embedding"
+				}
+			},
+			"issues": [
+				"Не удалось построить проходимую геометрию Transition transition_central_hall_to_east_wing, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+			],
+			"scenario": "res://tests/fixtures/re9_grace_care_center.json"
+		},
+		{
+			"diagnostics": {
+				"candidate_count_requested": 8,
+				"candidate_count_tested": 8,
+				"candidate_count_valid": 2,
+				"candidate_summaries": [
+					{
+						"candidate_index": 0,
+						"issues": [
+							"Для Transition transition_basement_hub_to_control_room нет геометрически допустимых вариантов порталов."
+						],
+						"solver_diagnostics": {
+							"portal_search": {},
+							"solver": "continuous_graph_embedding"
+						},
+						"success": false
+					},
+					{
+						"candidate_index": 1,
+						"issues": [
+							"Для Transition transition_basement_hub_to_chemical_treatment нет геометрически допустимых вариантов порталов."
+						],
+						"solver_diagnostics": {
+							"portal_search": {},
+							"solver": "continuous_graph_embedding"
+						},
+						"success": false
+					},
+					{
+						"candidate_index": 2,
+						"issues": [
+							"Для Transition transition_basement_hub_to_control_room нет геометрически допустимых вариантов порталов."
+						],
+						"solver_diagnostics": {
+							"portal_search": {},
+							"solver": "continuous_graph_embedding"
+						},
+						"success": false
+					},
+					{
+						"candidate_index": 3,
+						"connector_length": 26.7107620239258,
+						"duplicate": false,
+						"footprint_area": 1113.43771190659,
+						"score": 99.0810817094027,
+						"success": true
+					},
+					{
+						"candidate_index": 4,
+						"duplicate": true,
+						"score": 99.0810788576335,
+						"success": true
+					},
+					{
+						"candidate_index": 5,
+						"connector_length": 26.7107620239258,
+						"duplicate": false,
+						"footprint_area": 1113.43771190659,
+						"score": 99.0810817094027,
+						"success": true
+					},
+					{
+						"candidate_index": 6,
+						"duplicate": true,
+						"score": 99.0810788576335,
+						"success": true
+					},
+					{
+						"candidate_index": 7,
+						"issues": [
+							"Для Transition transition_basement_hub_to_chemical_treatment нет геометрически допустимых вариантов порталов."
+						],
+						"solver_diagnostics": {
+							"portal_search": {},
+							"solver": "continuous_graph_embedding"
+						},
+						"success": false
+					}
+				],
+				"continuous_embedding": true,
+				"continuous_failure_count": 4,
+				"continuous_failure_summary": [
+					{
+						"candidate_index": 0,
+						"issues": [
+							"Для Transition transition_basement_hub_to_control_room нет геометрически допустимых вариантов порталов."
+						],
+						"solver_diagnostics": {
+							"portal_search": {},
+							"solver": "continuous_graph_embedding"
+						}
+					},
+					{
+						"candidate_index": 1,
+						"issues": [
+							"Для Transition transition_basement_hub_to_chemical_treatment нет геометрически допустимых вариантов порталов."
+						],
+						"solver_diagnostics": {
+							"portal_search": {},
+							"solver": "continuous_graph_embedding"
+						}
+					},
+					{
+						"candidate_index": 2,
+						"issues": [
+							"Для Transition transition_basement_hub_to_control_room нет геометрически допустимых вариантов порталов."
+						],
+						"solver_diagnostics": {
+							"portal_search": {},
+							"solver": "continuous_graph_embedding"
+						}
+					},
+					{
+						"candidate_index": 7,
+						"issues": [
+							"Для Transition transition_basement_hub_to_chemical_treatment нет геометрически допустимых вариантов порталов."
+						],
+						"solver_diagnostics": {
+							"portal_search": {},
+							"solver": "continuous_graph_embedding"
+						}
+					}
+				],
+				"continuous_success": true,
+				"distinct_layouts": 2,
+				"legacy_fallback": false,
+				"macro_layout_retry_count": 3,
+				"macro_layout_retry_failures": [
+					{
+						"attempt": 1,
+						"candidate_count_tested": 8,
+						"context": "connector:transition_basement_hub_to_chemical_treatment",
+						"continuous_failure_details": [],
+						"distinct_layouts": 2,
+						"issues": [
+							"Не удалось построить проходимую геометрию Transition transition_basement_hub_to_chemical_treatment, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+						],
+						"seed": 1462077401
+					},
+					{
+						"attempt": 2,
+						"candidate_count_tested": 8,
+						"context": "connector:transition_basement_hub_to_chemical_treatment",
+						"continuous_failure_details": [],
+						"distinct_layouts": 1,
+						"issues": [
+							"Не удалось построить проходимую геометрию Transition transition_basement_hub_to_chemical_treatment, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+						],
+						"seed": 1462182130
+					},
+					{
+						"attempt": 3,
+						"candidate_count_tested": 8,
+						"context": "connector:transition_basement_hub_to_chemical_treatment",
+						"continuous_failure_details": [],
+						"distinct_layouts": 2,
+						"issues": [
+							"Не удалось построить проходимую геометрию Transition transition_basement_hub_to_chemical_treatment, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+						],
+						"seed": 1462391588
+					},
+					{
+						"attempt": 4,
+						"candidate_count_tested": 8,
+						"context": "connector:transition_basement_hub_to_chemical_treatment",
+						"continuous_failure_details": [],
+						"distinct_layouts": 2,
+						"issues": [
+							"Не удалось построить проходимую геометрию Transition transition_basement_hub_to_chemical_treatment, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+						],
+						"seed": 1462705775
+					}
+				],
+				"selected_candidate_index": 3,
+				"selected_embedding_root": "macro_space_basement_access",
+				"selected_score": 99.0810817094027,
+				"selection_pool_size": 8,
+				"source_diagnostics": {
+					"candidate_seeds_tested": 8,
+					"collision_iterations": 180,
+					"iterations": 220,
+					"solver": "continuous_graph_embedding"
+				}
+			},
+			"issues": [
+				"Не удалось построить проходимую геометрию Transition transition_basement_hub_to_chemical_treatment, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+			],
+			"scenario": "res://tests/fixtures/re9_grace_basement.json"
+		},
+		{
+			"diagnostics": {
+				"candidate_count_requested": 8,
+				"candidate_count_tested": 8,
+				"candidate_count_valid": 0,
+				"candidate_summaries": [
+					{
+						"candidate_index": 0,
+						"issues": [
+							"Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11."
+						],
+						"solver_diagnostics": {
+							"portal_search": {
+								"backtracks": 288,
+								"best_order": [
+									"transition_lower_hall_to_hidden_hospital_room_hidden_wall_gate",
+									"transition_chapel_to_mortuary",
+									"transition_chapel_to_upper_level_corridor"
+								],
+								"candidate_counts": {
+									"transition_alessa_bedroom_to_final_church_room_tarot_gate": 89,
+									"transition_alessa_bedroom_to_hidden_hospital_room": 85,
+									"transition_chapel_to_church_entry": 63,
+									"transition_chapel_to_library": 45,
+									"transition_chapel_to_lower_hall": 25,
+									"transition_chapel_to_mortuary": 5,
+									"transition_chapel_to_upper_level_corridor": 18,
+									"transition_library_to_upper_level_corridor": 45,
+									"transition_lower_hall_to_hidden_hospital_room_hidden_wall_gate": 3,
+									"transition_priestess_room_to_south_hall": 89,
+									"transition_south_hall_to_upper_level_corridor_priestess_gate": 45
+								},
+								"dead_end_counts": {
+									"transition_library_to_upper_level_corridor": 270
+								},
+								"dead_end_depth": 3,
+								"dead_end_transition": "transition_library_to_upper_level_corridor",
+								"dead_ends": 270,
+								"forward_prunes": 270,
+								"library_block_report": {
+									"available": 0,
+									"blocked_both": 0,
+									"blocked_from_only": 0,
+									"blocked_to_only": 45,
+									"from_keys": {
+										"macro_space_library|south": 45
+									},
+									"reserved": {
+										"macro_space_upper_level_corridor|north": [
+											{
+												"coordinate": 10.9007158946991,
+												"width": 2.0
+											}
+										]
+									},
+									"to_keys": {
+										"macro_space_upper_level_corridor|north": 45
+									},
+									"total": 45
+								},
+								"max_depth": 3,
+								"nodes": 288,
+								"selected_order": []
+							},
+							"solver": "continuous_graph_embedding"
+						},
+						"success": false
+					},
+					{
+						"candidate_index": 1,
+						"issues": [
+							"Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11."
+						],
+						"solver_diagnostics": {
+							"portal_search": {
+								"backtracks": 288,
+								"best_order": [
+									"transition_lower_hall_to_hidden_hospital_room_hidden_wall_gate",
+									"transition_chapel_to_mortuary",
+									"transition_chapel_to_upper_level_corridor"
+								],
+								"candidate_counts": {
+									"transition_alessa_bedroom_to_final_church_room_tarot_gate": 89,
+									"transition_alessa_bedroom_to_hidden_hospital_room": 85,
+									"transition_chapel_to_church_entry": 63,
+									"transition_chapel_to_library": 45,
+									"transition_chapel_to_lower_hall": 25,
+									"transition_chapel_to_mortuary": 5,
+									"transition_chapel_to_upper_level_corridor": 18,
+									"transition_library_to_upper_level_corridor": 45,
+									"transition_lower_hall_to_hidden_hospital_room_hidden_wall_gate": 3,
+									"transition_priestess_room_to_south_hall": 89,
+									"transition_south_hall_to_upper_level_corridor_priestess_gate": 45
+								},
+								"dead_end_counts": {
+									"transition_library_to_upper_level_corridor": 270
+								},
+								"dead_end_depth": 3,
+								"dead_end_transition": "transition_library_to_upper_level_corridor",
+								"dead_ends": 270,
+								"forward_prunes": 270,
+								"library_block_report": {
+									"available": 0,
+									"blocked_both": 0,
+									"blocked_from_only": 0,
+									"blocked_to_only": 45,
+									"from_keys": {
+										"macro_space_library|south": 45
+									},
+									"reserved": {
+										"macro_space_upper_level_corridor|north": [
+											{
+												"coordinate": 10.9007158946991,
+												"width": 2.0
+											}
+										]
+									},
+									"to_keys": {
+										"macro_space_upper_level_corridor|north": 45
+									},
+									"total": 45
+								},
+								"max_depth": 3,
+								"nodes": 288,
+								"selected_order": []
+							},
+							"solver": "continuous_graph_embedding"
+						},
+						"success": false
+					},
+					{
+						"candidate_index": 2,
+						"issues": [
+							"Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11."
+						],
+						"solver_diagnostics": {
+							"portal_search": {
+								"backtracks": 2,
+								"best_order": [
+									"transition_chapel_to_upper_level_corridor"
+								],
+								"candidate_counts": {
+									"transition_alessa_bedroom_to_final_church_room_tarot_gate": 89,
+									"transition_alessa_bedroom_to_hidden_hospital_room": 89,
+									"transition_chapel_to_church_entry": 61,
+									"transition_chapel_to_library": 17,
+									"transition_chapel_to_lower_hall": 5,
+									"transition_chapel_to_mortuary": 23,
+									"transition_chapel_to_upper_level_corridor": 2,
+									"transition_library_to_upper_level_corridor": 45,
+									"transition_lower_hall_to_hidden_hospital_room_hidden_wall_gate": 33,
+									"transition_priestess_room_to_south_hall": 89,
+									"transition_south_hall_to_upper_level_corridor_priestess_gate": 45
+								},
+								"dead_end_counts": {
+									"transition_library_to_upper_level_corridor": 2
+								},
+								"dead_end_depth": 1,
+								"dead_end_transition": "transition_library_to_upper_level_corridor",
+								"dead_ends": 2,
+								"forward_prunes": 2,
+								"library_block_report": {
+									"available": 0,
+									"blocked_both": 0,
+									"blocked_from_only": 0,
+									"blocked_to_only": 45,
+									"from_keys": {
+										"macro_space_library|north": 45
+									},
+									"reserved": {
+										"macro_space_upper_level_corridor|south": [
+											{
+												"coordinate": -12.5547093677521,
+												"width": 2.0
+											}
+										]
+									},
+									"to_keys": {
+										"macro_space_upper_level_corridor|south": 45
+									},
+									"total": 45
+								},
+								"max_depth": 1,
+								"nodes": 2,
+								"selected_order": []
+							},
+							"solver": "continuous_graph_embedding"
+						},
+						"success": false
+					},
+					{
+						"candidate_index": 3,
+						"issues": [
+							"Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11."
+						],
+						"solver_diagnostics": {
+							"portal_search": {
+								"backtracks": 100,
+								"best_order": [
+									"transition_chapel_to_mortuary",
+									"transition_chapel_to_upper_level_corridor"
+								],
+								"candidate_counts": {
+									"transition_alessa_bedroom_to_final_church_room_tarot_gate": 89,
+									"transition_alessa_bedroom_to_hidden_hospital_room": 89,
+									"transition_chapel_to_church_entry": 83,
+									"transition_chapel_to_library": 39,
+									"transition_chapel_to_lower_hall": 83,
+									"transition_chapel_to_mortuary": 5,
+									"transition_chapel_to_upper_level_corridor": 19,
+									"transition_library_to_upper_level_corridor": 45,
+									"transition_lower_hall_to_hidden_hospital_room_hidden_wall_gate": 89,
+									"transition_priestess_room_to_south_hall": 89,
+									"transition_south_hall_to_upper_level_corridor_priestess_gate": 45
+								},
+								"dead_end_counts": {
+									"transition_library_to_upper_level_corridor": 95
+								},
+								"dead_end_depth": 2,
+								"dead_end_transition": "transition_library_to_upper_level_corridor",
+								"dead_ends": 95,
+								"forward_prunes": 95,
+								"library_block_report": {
+									"available": 0,
+									"blocked_both": 0,
+									"blocked_from_only": 0,
+									"blocked_to_only": 45,
+									"from_keys": {
+										"macro_space_library|west": 45
+									},
+									"reserved": {
+										"macro_space_upper_level_corridor|east": [
+											{
+												"coordinate": 11.4359454441071,
+												"width": 2.0
+											}
+										]
+									},
+									"to_keys": {
+										"macro_space_upper_level_corridor|east": 45
+									},
+									"total": 45
+								},
+								"max_depth": 2,
+								"nodes": 100,
+								"selected_order": []
+							},
+							"solver": "continuous_graph_embedding"
+						},
+						"success": false
+					},
+					{
+						"candidate_index": 4,
+						"issues": [
+							"Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11."
+						],
+						"solver_diagnostics": {
+							"portal_search": {
+								"backtracks": 7086,
+								"best_order": [
+									"transition_alessa_bedroom_to_hidden_hospital_room",
+									"transition_chapel_to_church_entry",
+									"transition_chapel_to_lower_hall",
+									"transition_lower_hall_to_hidden_hospital_room_hidden_wall_gate",
+									"transition_chapel_to_upper_level_corridor"
+								],
+								"candidate_counts": {
+									"transition_alessa_bedroom_to_final_church_room_tarot_gate": 83,
+									"transition_alessa_bedroom_to_hidden_hospital_room": 3,
+									"transition_chapel_to_church_entry": 3,
+									"transition_chapel_to_library": 43,
+									"transition_chapel_to_lower_hall": 3,
+									"transition_chapel_to_mortuary": 83,
+									"transition_chapel_to_upper_level_corridor": 28,
+									"transition_library_to_upper_level_corridor": 45,
+									"transition_lower_hall_to_hidden_hospital_room_hidden_wall_gate": 9,
+									"transition_priestess_room_to_south_hall": 89,
+									"transition_south_hall_to_upper_level_corridor_priestess_gate": 45
+								},
+								"dead_end_counts": {
+									"transition_library_to_upper_level_corridor": 6804
+								},
+								"dead_end_depth": 5,
+								"dead_end_transition": "transition_library_to_upper_level_corridor",
+								"dead_ends": 6804,
+								"forward_prunes": 6804,
+								"library_block_report": {
+									"available": 0,
+									"blocked_both": 0,
+									"blocked_from_only": 0,
+									"blocked_to_only": 45,
+									"from_keys": {
+										"macro_space_library|east": 45
+									},
+									"reserved": {
+										"macro_space_upper_level_corridor|west": [
+											{
+												"coordinate": -11.2078694629669,
+												"width": 2.0
+											}
+										]
+									},
+									"to_keys": {
+										"macro_space_upper_level_corridor|west": 45
+									},
+									"total": 45
+								},
+								"max_depth": 5,
+								"nodes": 7086,
+								"selected_order": []
+							},
+							"solver": "continuous_graph_embedding"
+						},
+						"success": false
+					},
+					{
+						"candidate_index": 5,
+						"issues": [
+							"Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11."
+						],
+						"solver_diagnostics": {
+							"portal_search": {
+								"backtracks": 95,
+								"best_order": [
+									"transition_chapel_to_lower_hall",
+									"transition_chapel_to_upper_level_corridor"
+								],
+								"candidate_counts": {
+									"transition_alessa_bedroom_to_final_church_room_tarot_gate": 89,
+									"transition_alessa_bedroom_to_hidden_hospital_room": 89,
+									"transition_chapel_to_church_entry": 63,
+									"transition_chapel_to_library": 41,
+									"transition_chapel_to_lower_hall": 5,
+									"transition_chapel_to_mortuary": 23,
+									"transition_chapel_to_upper_level_corridor": 18,
+									"transition_library_to_upper_level_corridor": 45,
+									"transition_lower_hall_to_hidden_hospital_room_hidden_wall_gate": 31,
+									"transition_priestess_room_to_south_hall": 89,
+									"transition_south_hall_to_upper_level_corridor_priestess_gate": 45
+								},
+								"dead_end_counts": {
+									"transition_library_to_upper_level_corridor": 90
+								},
+								"dead_end_depth": 2,
+								"dead_end_transition": "transition_library_to_upper_level_corridor",
+								"dead_ends": 90,
+								"forward_prunes": 90,
+								"library_block_report": {
+									"available": 0,
+									"blocked_both": 0,
+									"blocked_from_only": 0,
+									"blocked_to_only": 45,
+									"from_keys": {
+										"macro_space_library|north": 45
+									},
+									"reserved": {
+										"macro_space_upper_level_corridor|south": [
+											{
+												"coordinate": -10.9009247493744,
+												"width": 2.0
+											}
+										]
+									},
+									"to_keys": {
+										"macro_space_upper_level_corridor|south": 45
+									},
+									"total": 45
+								},
+								"max_depth": 2,
+								"nodes": 95,
+								"selected_order": []
+							},
+							"solver": "continuous_graph_embedding"
+						},
+						"success": false
+					},
+					{
+						"candidate_index": 6,
+						"issues": [
+							"Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11."
+						],
+						"solver_diagnostics": {
+							"portal_search": {
+								"backtracks": 7086,
+								"best_order": [
+									"transition_alessa_bedroom_to_hidden_hospital_room",
+									"transition_chapel_to_church_entry",
+									"transition_chapel_to_lower_hall",
+									"transition_lower_hall_to_hidden_hospital_room_hidden_wall_gate",
+									"transition_chapel_to_upper_level_corridor"
+								],
+								"candidate_counts": {
+									"transition_alessa_bedroom_to_final_church_room_tarot_gate": 83,
+									"transition_alessa_bedroom_to_hidden_hospital_room": 3,
+									"transition_chapel_to_church_entry": 3,
+									"transition_chapel_to_library": 43,
+									"transition_chapel_to_lower_hall": 3,
+									"transition_chapel_to_mortuary": 83,
+									"transition_chapel_to_upper_level_corridor": 28,
+									"transition_library_to_upper_level_corridor": 45,
+									"transition_lower_hall_to_hidden_hospital_room_hidden_wall_gate": 9,
+									"transition_priestess_room_to_south_hall": 89,
+									"transition_south_hall_to_upper_level_corridor_priestess_gate": 45
+								},
+								"dead_end_counts": {
+									"transition_library_to_upper_level_corridor": 6804
+								},
+								"dead_end_depth": 5,
+								"dead_end_transition": "transition_library_to_upper_level_corridor",
+								"dead_ends": 6804,
+								"forward_prunes": 6804,
+								"library_block_report": {
+									"available": 0,
+									"blocked_both": 0,
+									"blocked_from_only": 0,
+									"blocked_to_only": 45,
+									"from_keys": {
+										"macro_space_library|east": 45
+									},
+									"reserved": {
+										"macro_space_upper_level_corridor|west": [
+											{
+												"coordinate": -11.2078694629669,
+												"width": 2.0
+											}
+										]
+									},
+									"to_keys": {
+										"macro_space_upper_level_corridor|west": 45
+									},
+									"total": 45
+								},
+								"max_depth": 5,
+								"nodes": 7086,
+								"selected_order": []
+							},
+							"solver": "continuous_graph_embedding"
+						},
+						"success": false
+					},
+					{
+						"candidate_index": 7,
+						"issues": [
+							"Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11."
+						],
+						"solver_diagnostics": {
+							"portal_search": {
+								"backtracks": 288,
+								"best_order": [
+									"transition_lower_hall_to_hidden_hospital_room_hidden_wall_gate",
+									"transition_chapel_to_mortuary",
+									"transition_chapel_to_upper_level_corridor"
+								],
+								"candidate_counts": {
+									"transition_alessa_bedroom_to_final_church_room_tarot_gate": 89,
+									"transition_alessa_bedroom_to_hidden_hospital_room": 85,
+									"transition_chapel_to_church_entry": 63,
+									"transition_chapel_to_library": 45,
+									"transition_chapel_to_lower_hall": 25,
+									"transition_chapel_to_mortuary": 5,
+									"transition_chapel_to_upper_level_corridor": 18,
+									"transition_library_to_upper_level_corridor": 45,
+									"transition_lower_hall_to_hidden_hospital_room_hidden_wall_gate": 3,
+									"transition_priestess_room_to_south_hall": 89,
+									"transition_south_hall_to_upper_level_corridor_priestess_gate": 45
+								},
+								"dead_end_counts": {
+									"transition_library_to_upper_level_corridor": 270
+								},
+								"dead_end_depth": 3,
+								"dead_end_transition": "transition_library_to_upper_level_corridor",
+								"dead_ends": 270,
+								"forward_prunes": 270,
+								"library_block_report": {
+									"available": 0,
+									"blocked_both": 0,
+									"blocked_from_only": 0,
+									"blocked_to_only": 45,
+									"from_keys": {
+										"macro_space_library|south": 45
+									},
+									"reserved": {
+										"macro_space_upper_level_corridor|north": [
+											{
+												"coordinate": 10.9007158946991,
+												"width": 2.0
+											}
+										]
+									},
+									"to_keys": {
+										"macro_space_upper_level_corridor|north": 45
+									},
+									"total": 45
+								},
+								"max_depth": 3,
+								"nodes": 288,
+								"selected_order": []
+							},
+							"solver": "continuous_graph_embedding"
+						},
+						"success": false
+					}
+				],
+				"continuous_embedding": true,
+				"continuous_failure_count": 8,
+				"continuous_failure_details": [
+					"candidate 0: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.",
+					"candidate 1: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.",
+					"candidate 2: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.",
+					"candidate 3: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.",
+					"candidate 4: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.",
+					"candidate 5: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.",
+					"candidate 6: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.",
+					"candidate 7: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11."
+				],
+				"continuous_failure_summary": [
+					{
+						"candidate_index": 0,
+						"issues": [
+							"Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11."
+						],
+						"solver_diagnostics": {
+							"portal_search": {
+								"backtracks": 288,
+								"best_order": [
+									"transition_lower_hall_to_hidden_hospital_room_hidden_wall_gate",
+									"transition_chapel_to_mortuary",
+									"transition_chapel_to_upper_level_corridor"
+								],
+								"candidate_counts": {
+									"transition_alessa_bedroom_to_final_church_room_tarot_gate": 89,
+									"transition_alessa_bedroom_to_hidden_hospital_room": 85,
+									"transition_chapel_to_church_entry": 63,
+									"transition_chapel_to_library": 45,
+									"transition_chapel_to_lower_hall": 25,
+									"transition_chapel_to_mortuary": 5,
+									"transition_chapel_to_upper_level_corridor": 18,
+									"transition_library_to_upper_level_corridor": 45,
+									"transition_lower_hall_to_hidden_hospital_room_hidden_wall_gate": 3,
+									"transition_priestess_room_to_south_hall": 89,
+									"transition_south_hall_to_upper_level_corridor_priestess_gate": 45
+								},
+								"dead_end_counts": {
+									"transition_library_to_upper_level_corridor": 270
+								},
+								"dead_end_depth": 3,
+								"dead_end_transition": "transition_library_to_upper_level_corridor",
+								"dead_ends": 270,
+								"forward_prunes": 270,
+								"library_block_report": {
+									"available": 0,
+									"blocked_both": 0,
+									"blocked_from_only": 0,
+									"blocked_to_only": 45,
+									"from_keys": {
+										"macro_space_library|south": 45
+									},
+									"reserved": {
+										"macro_space_upper_level_corridor|north": [
+											{
+												"coordinate": 10.9007158946991,
+												"width": 2.0
+											}
+										]
+									},
+									"to_keys": {
+										"macro_space_upper_level_corridor|north": 45
+									},
+									"total": 45
+								},
+								"max_depth": 3,
+								"nodes": 288,
+								"selected_order": []
+							},
+							"solver": "continuous_graph_embedding"
+						}
+					},
+					{
+						"candidate_index": 1,
+						"issues": [
+							"Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11."
+						],
+						"solver_diagnostics": {
+							"portal_search": {
+								"backtracks": 288,
+								"best_order": [
+									"transition_lower_hall_to_hidden_hospital_room_hidden_wall_gate",
+									"transition_chapel_to_mortuary",
+									"transition_chapel_to_upper_level_corridor"
+								],
+								"candidate_counts": {
+									"transition_alessa_bedroom_to_final_church_room_tarot_gate": 89,
+									"transition_alessa_bedroom_to_hidden_hospital_room": 85,
+									"transition_chapel_to_church_entry": 63,
+									"transition_chapel_to_library": 45,
+									"transition_chapel_to_lower_hall": 25,
+									"transition_chapel_to_mortuary": 5,
+									"transition_chapel_to_upper_level_corridor": 18,
+									"transition_library_to_upper_level_corridor": 45,
+									"transition_lower_hall_to_hidden_hospital_room_hidden_wall_gate": 3,
+									"transition_priestess_room_to_south_hall": 89,
+									"transition_south_hall_to_upper_level_corridor_priestess_gate": 45
+								},
+								"dead_end_counts": {
+									"transition_library_to_upper_level_corridor": 270
+								},
+								"dead_end_depth": 3,
+								"dead_end_transition": "transition_library_to_upper_level_corridor",
+								"dead_ends": 270,
+								"forward_prunes": 270,
+								"library_block_report": {
+									"available": 0,
+									"blocked_both": 0,
+									"blocked_from_only": 0,
+									"blocked_to_only": 45,
+									"from_keys": {
+										"macro_space_library|south": 45
+									},
+									"reserved": {
+										"macro_space_upper_level_corridor|north": [
+											{
+												"coordinate": 10.9007158946991,
+												"width": 2.0
+											}
+										]
+									},
+									"to_keys": {
+										"macro_space_upper_level_corridor|north": 45
+									},
+									"total": 45
+								},
+								"max_depth": 3,
+								"nodes": 288,
+								"selected_order": []
+							},
+							"solver": "continuous_graph_embedding"
+						}
+					},
+					{
+						"candidate_index": 2,
+						"issues": [
+							"Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11."
+						],
+						"solver_diagnostics": {
+							"portal_search": {
+								"backtracks": 2,
+								"best_order": [
+									"transition_chapel_to_upper_level_corridor"
+								],
+								"candidate_counts": {
+									"transition_alessa_bedroom_to_final_church_room_tarot_gate": 89,
+									"transition_alessa_bedroom_to_hidden_hospital_room": 89,
+									"transition_chapel_to_church_entry": 61,
+									"transition_chapel_to_library": 17,
+									"transition_chapel_to_lower_hall": 5,
+									"transition_chapel_to_mortuary": 23,
+									"transition_chapel_to_upper_level_corridor": 2,
+									"transition_library_to_upper_level_corridor": 45,
+									"transition_lower_hall_to_hidden_hospital_room_hidden_wall_gate": 33,
+									"transition_priestess_room_to_south_hall": 89,
+									"transition_south_hall_to_upper_level_corridor_priestess_gate": 45
+								},
+								"dead_end_counts": {
+									"transition_library_to_upper_level_corridor": 2
+								},
+								"dead_end_depth": 1,
+								"dead_end_transition": "transition_library_to_upper_level_corridor",
+								"dead_ends": 2,
+								"forward_prunes": 2,
+								"library_block_report": {
+									"available": 0,
+									"blocked_both": 0,
+									"blocked_from_only": 0,
+									"blocked_to_only": 45,
+									"from_keys": {
+										"macro_space_library|north": 45
+									},
+									"reserved": {
+										"macro_space_upper_level_corridor|south": [
+											{
+												"coordinate": -12.5547093677521,
+												"width": 2.0
+											}
+										]
+									},
+									"to_keys": {
+										"macro_space_upper_level_corridor|south": 45
+									},
+									"total": 45
+								},
+								"max_depth": 1,
+								"nodes": 2,
+								"selected_order": []
+							},
+							"solver": "continuous_graph_embedding"
+						}
+					},
+					{
+						"candidate_index": 3,
+						"issues": [
+							"Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11."
+						],
+						"solver_diagnostics": {
+							"portal_search": {
+								"backtracks": 100,
+								"best_order": [
+									"transition_chapel_to_mortuary",
+									"transition_chapel_to_upper_level_corridor"
+								],
+								"candidate_counts": {
+									"transition_alessa_bedroom_to_final_church_room_tarot_gate": 89,
+									"transition_alessa_bedroom_to_hidden_hospital_room": 89,
+									"transition_chapel_to_church_entry": 83,
+									"transition_chapel_to_library": 39,
+									"transition_chapel_to_lower_hall": 83,
+									"transition_chapel_to_mortuary": 5,
+									"transition_chapel_to_upper_level_corridor": 19,
+									"transition_library_to_upper_level_corridor": 45,
+									"transition_lower_hall_to_hidden_hospital_room_hidden_wall_gate": 89,
+									"transition_priestess_room_to_south_hall": 89,
+									"transition_south_hall_to_upper_level_corridor_priestess_gate": 45
+								},
+								"dead_end_counts": {
+									"transition_library_to_upper_level_corridor": 95
+								},
+								"dead_end_depth": 2,
+								"dead_end_transition": "transition_library_to_upper_level_corridor",
+								"dead_ends": 95,
+								"forward_prunes": 95,
+								"library_block_report": {
+									"available": 0,
+									"blocked_both": 0,
+									"blocked_from_only": 0,
+									"blocked_to_only": 45,
+									"from_keys": {
+										"macro_space_library|west": 45
+									},
+									"reserved": {
+										"macro_space_upper_level_corridor|east": [
+											{
+												"coordinate": 11.4359454441071,
+												"width": 2.0
+											}
+										]
+									},
+									"to_keys": {
+										"macro_space_upper_level_corridor|east": 45
+									},
+									"total": 45
+								},
+								"max_depth": 2,
+								"nodes": 100,
+								"selected_order": []
+							},
+							"solver": "continuous_graph_embedding"
+						}
+					},
+					{
+						"candidate_index": 4,
+						"issues": [
+							"Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11."
+						],
+						"solver_diagnostics": {
+							"portal_search": {
+								"backtracks": 7086,
+								"best_order": [
+									"transition_alessa_bedroom_to_hidden_hospital_room",
+									"transition_chapel_to_church_entry",
+									"transition_chapel_to_lower_hall",
+									"transition_lower_hall_to_hidden_hospital_room_hidden_wall_gate",
+									"transition_chapel_to_upper_level_corridor"
+								],
+								"candidate_counts": {
+									"transition_alessa_bedroom_to_final_church_room_tarot_gate": 83,
+									"transition_alessa_bedroom_to_hidden_hospital_room": 3,
+									"transition_chapel_to_church_entry": 3,
+									"transition_chapel_to_library": 43,
+									"transition_chapel_to_lower_hall": 3,
+									"transition_chapel_to_mortuary": 83,
+									"transition_chapel_to_upper_level_corridor": 28,
+									"transition_library_to_upper_level_corridor": 45,
+									"transition_lower_hall_to_hidden_hospital_room_hidden_wall_gate": 9,
+									"transition_priestess_room_to_south_hall": 89,
+									"transition_south_hall_to_upper_level_corridor_priestess_gate": 45
+								},
+								"dead_end_counts": {
+									"transition_library_to_upper_level_corridor": 6804
+								},
+								"dead_end_depth": 5,
+								"dead_end_transition": "transition_library_to_upper_level_corridor",
+								"dead_ends": 6804,
+								"forward_prunes": 6804,
+								"library_block_report": {
+									"available": 0,
+									"blocked_both": 0,
+									"blocked_from_only": 0,
+									"blocked_to_only": 45,
+									"from_keys": {
+										"macro_space_library|east": 45
+									},
+									"reserved": {
+										"macro_space_upper_level_corridor|west": [
+											{
+												"coordinate": -11.2078694629669,
+												"width": 2.0
+											}
+										]
+									},
+									"to_keys": {
+										"macro_space_upper_level_corridor|west": 45
+									},
+									"total": 45
+								},
+								"max_depth": 5,
+								"nodes": 7086,
+								"selected_order": []
+							},
+							"solver": "continuous_graph_embedding"
+						}
+					},
+					{
+						"candidate_index": 5,
+						"issues": [
+							"Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11."
+						],
+						"solver_diagnostics": {
+							"portal_search": {
+								"backtracks": 95,
+								"best_order": [
+									"transition_chapel_to_lower_hall",
+									"transition_chapel_to_upper_level_corridor"
+								],
+								"candidate_counts": {
+									"transition_alessa_bedroom_to_final_church_room_tarot_gate": 89,
+									"transition_alessa_bedroom_to_hidden_hospital_room": 89,
+									"transition_chapel_to_church_entry": 63,
+									"transition_chapel_to_library": 41,
+									"transition_chapel_to_lower_hall": 5,
+									"transition_chapel_to_mortuary": 23,
+									"transition_chapel_to_upper_level_corridor": 18,
+									"transition_library_to_upper_level_corridor": 45,
+									"transition_lower_hall_to_hidden_hospital_room_hidden_wall_gate": 31,
+									"transition_priestess_room_to_south_hall": 89,
+									"transition_south_hall_to_upper_level_corridor_priestess_gate": 45
+								},
+								"dead_end_counts": {
+									"transition_library_to_upper_level_corridor": 90
+								},
+								"dead_end_depth": 2,
+								"dead_end_transition": "transition_library_to_upper_level_corridor",
+								"dead_ends": 90,
+								"forward_prunes": 90,
+								"library_block_report": {
+									"available": 0,
+									"blocked_both": 0,
+									"blocked_from_only": 0,
+									"blocked_to_only": 45,
+									"from_keys": {
+										"macro_space_library|north": 45
+									},
+									"reserved": {
+										"macro_space_upper_level_corridor|south": [
+											{
+												"coordinate": -10.9009247493744,
+												"width": 2.0
+											}
+										]
+									},
+									"to_keys": {
+										"macro_space_upper_level_corridor|south": 45
+									},
+									"total": 45
+								},
+								"max_depth": 2,
+								"nodes": 95,
+								"selected_order": []
+							},
+							"solver": "continuous_graph_embedding"
+						}
+					},
+					{
+						"candidate_index": 6,
+						"issues": [
+							"Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11."
+						],
+						"solver_diagnostics": {
+							"portal_search": {
+								"backtracks": 7086,
+								"best_order": [
+									"transition_alessa_bedroom_to_hidden_hospital_room",
+									"transition_chapel_to_church_entry",
+									"transition_chapel_to_lower_hall",
+									"transition_lower_hall_to_hidden_hospital_room_hidden_wall_gate",
+									"transition_chapel_to_upper_level_corridor"
+								],
+								"candidate_counts": {
+									"transition_alessa_bedroom_to_final_church_room_tarot_gate": 83,
+									"transition_alessa_bedroom_to_hidden_hospital_room": 3,
+									"transition_chapel_to_church_entry": 3,
+									"transition_chapel_to_library": 43,
+									"transition_chapel_to_lower_hall": 3,
+									"transition_chapel_to_mortuary": 83,
+									"transition_chapel_to_upper_level_corridor": 28,
+									"transition_library_to_upper_level_corridor": 45,
+									"transition_lower_hall_to_hidden_hospital_room_hidden_wall_gate": 9,
+									"transition_priestess_room_to_south_hall": 89,
+									"transition_south_hall_to_upper_level_corridor_priestess_gate": 45
+								},
+								"dead_end_counts": {
+									"transition_library_to_upper_level_corridor": 6804
+								},
+								"dead_end_depth": 5,
+								"dead_end_transition": "transition_library_to_upper_level_corridor",
+								"dead_ends": 6804,
+								"forward_prunes": 6804,
+								"library_block_report": {
+									"available": 0,
+									"blocked_both": 0,
+									"blocked_from_only": 0,
+									"blocked_to_only": 45,
+									"from_keys": {
+										"macro_space_library|east": 45
+									},
+									"reserved": {
+										"macro_space_upper_level_corridor|west": [
+											{
+												"coordinate": -11.2078694629669,
+												"width": 2.0
+											}
+										]
+									},
+									"to_keys": {
+										"macro_space_upper_level_corridor|west": 45
+									},
+									"total": 45
+								},
+								"max_depth": 5,
+								"nodes": 7086,
+								"selected_order": []
+							},
+							"solver": "continuous_graph_embedding"
+						}
+					},
+					{
+						"candidate_index": 7,
+						"issues": [
+							"Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11."
+						],
+						"solver_diagnostics": {
+							"portal_search": {
+								"backtracks": 288,
+								"best_order": [
+									"transition_lower_hall_to_hidden_hospital_room_hidden_wall_gate",
+									"transition_chapel_to_mortuary",
+									"transition_chapel_to_upper_level_corridor"
+								],
+								"candidate_counts": {
+									"transition_alessa_bedroom_to_final_church_room_tarot_gate": 89,
+									"transition_alessa_bedroom_to_hidden_hospital_room": 85,
+									"transition_chapel_to_church_entry": 63,
+									"transition_chapel_to_library": 45,
+									"transition_chapel_to_lower_hall": 25,
+									"transition_chapel_to_mortuary": 5,
+									"transition_chapel_to_upper_level_corridor": 18,
+									"transition_library_to_upper_level_corridor": 45,
+									"transition_lower_hall_to_hidden_hospital_room_hidden_wall_gate": 3,
+									"transition_priestess_room_to_south_hall": 89,
+									"transition_south_hall_to_upper_level_corridor_priestess_gate": 45
+								},
+								"dead_end_counts": {
+									"transition_library_to_upper_level_corridor": 270
+								},
+								"dead_end_depth": 3,
+								"dead_end_transition": "transition_library_to_upper_level_corridor",
+								"dead_ends": 270,
+								"forward_prunes": 270,
+								"library_block_report": {
+									"available": 0,
+									"blocked_both": 0,
+									"blocked_from_only": 0,
+									"blocked_to_only": 45,
+									"from_keys": {
+										"macro_space_library|south": 45
+									},
+									"reserved": {
+										"macro_space_upper_level_corridor|north": [
+											{
+												"coordinate": 10.9007158946991,
+												"width": 2.0
+											}
+										]
+									},
+									"to_keys": {
+										"macro_space_upper_level_corridor|north": 45
+									},
+									"total": 45
+								},
+								"max_depth": 3,
+								"nodes": 288,
+								"selected_order": []
+							},
+							"solver": "continuous_graph_embedding"
+						}
+					}
+				],
+				"continuous_success": false,
+				"distinct_layouts": 0,
+				"legacy_fallback": false,
+				"macro_layout_retry_count": 3,
+				"macro_layout_retry_failures": [
+					{
+						"attempt": 1,
+						"candidate_count_tested": 8,
+						"context": "macro_embedding",
+						"continuous_failure_details": [
+							"candidate 0: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.",
+							"candidate 1: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.",
+							"candidate 2: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.",
+							"candidate 3: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.",
+							"candidate 4: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.",
+							"candidate 5: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.",
+							"candidate 6: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.",
+							"candidate 7: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11."
+						],
+						"distinct_layouts": 0,
+						"issues": [
+							"Непрерывная композиция не смогла построить ни одного допустимого кандидата: candidate 0: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.; candidate 1: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.; candidate 2: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.; candidate 3: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.; candidate 4: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.; candidate 5: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.; candidate 6: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.; candidate 7: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11."
+						],
+						"seed": 588833576
+					},
+					{
+						"attempt": 2,
+						"candidate_count_tested": 8,
+						"context": "macro_embedding",
+						"continuous_failure_details": [
+							"candidate 0: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.",
+							"candidate 1: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.",
+							"candidate 2: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.",
+							"candidate 3: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.",
+							"candidate 4: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.",
+							"candidate 5: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.",
+							"candidate 6: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.",
+							"candidate 7: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11."
+						],
+						"distinct_layouts": 0,
+						"issues": [
+							"Непрерывная композиция не смогла построить ни одного допустимого кандидата: candidate 0: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.; candidate 1: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.; candidate 2: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.; candidate 3: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.; candidate 4: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.; candidate 5: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.; candidate 6: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.; candidate 7: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11."
+						],
+						"seed": 588938305
+					},
+					{
+						"attempt": 3,
+						"candidate_count_tested": 8,
+						"context": "macro_embedding",
+						"continuous_failure_details": [
+							"candidate 0: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.",
+							"candidate 1: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.",
+							"candidate 2: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.",
+							"candidate 3: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.",
+							"candidate 4: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.",
+							"candidate 5: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.",
+							"candidate 6: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.",
+							"candidate 7: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11."
+						],
+						"distinct_layouts": 0,
+						"issues": [
+							"Непрерывная композиция не смогла построить ни одного допустимого кандидата: candidate 0: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.; candidate 1: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.; candidate 2: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.; candidate 3: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.; candidate 4: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.; candidate 5: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.; candidate 6: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.; candidate 7: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11."
+						],
+						"seed": 589147763
+					},
+					{
+						"attempt": 4,
+						"candidate_count_tested": 8,
+						"context": "macro_embedding",
+						"continuous_failure_details": [
+							"candidate 0: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.",
+							"candidate 1: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.",
+							"candidate 2: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.",
+							"candidate 3: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.",
+							"candidate 4: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.",
+							"candidate 5: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.",
+							"candidate 6: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.",
+							"candidate 7: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11."
+						],
+						"distinct_layouts": 0,
+						"issues": [
+							"Непрерывная композиция не смогла построить ни одного допустимого кандидата: candidate 0: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.; candidate 1: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.; candidate 2: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.; candidate 3: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.; candidate 4: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.; candidate 5: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.; candidate 6: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.; candidate 7: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11."
+						],
+						"seed": 589461950
+					}
+				],
+				"selected_candidate_index": -1,
+				"selected_embedding_root": "macro_space_church_entry",
+				"selected_score": 1e99999,
+				"selection_pool_size": 8,
+				"source_diagnostics": {
+					"candidate_seeds_tested": 8,
+					"collision_iterations": 180,
+					"iterations": 220,
+					"solver": "continuous_graph_embedding"
+				}
+			},
+			"issues": [
+				"Непрерывная композиция не смогла построить ни одного допустимого кандидата: candidate 0: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.; candidate 1: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.; candidate 2: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.; candidate 3: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.; candidate 4: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.; candidate 5: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.; candidate 6: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11.; candidate 7: Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11."
+			],
+			"scenario": "res://tests/fixtures/silent_hill_3_church_tarot.json"
+		},
+		{
+			"diagnostics": {
+				"candidate_count_requested": 8,
+				"candidate_count_tested": 8,
+				"candidate_count_valid": 2,
+				"candidate_summaries": [
+					{
+						"candidate_index": 0,
+						"connector_length": 49.327819108963,
+						"duplicate": false,
+						"footprint_area": 2398.55806240439,
+						"score": 150.877351710996,
+						"success": true
+					},
+					{
+						"candidate_index": 1,
+						"issues": [
+							"Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11."
+						],
+						"solver_diagnostics": {
+							"portal_search": {
+								"backtracks": 1734,
+								"best_order": [
+									"transition_apartment_to_corridor_aquarium_aquarium_exit_gate",
+									"transition_neuromod_lobby_to_vent_shaft_vent_route_gate",
+									"transition_neuromod_lobby_to_research_design_simulation_lab_door",
+									"transition_corridor_window_to_simulation_lab"
+								],
+								"candidate_counts": {
+									"transition_apartment_to_corridor_aquarium_aquarium_exit_gate": 2,
+									"transition_apartment_to_corridor_window_window_exit_gate": 35,
+									"transition_bellamy_office_to_research_design": 25,
+									"transition_corridor_aquarium_to_simulation_lab": 25,
+									"transition_corridor_window_to_simulation_lab": 23,
+									"transition_decontamination_to_research_design": 35,
+									"transition_decontamination_to_simulation_lab": 33,
+									"transition_neuromod_lobby_to_research_design_simulation_lab_door": 18,
+									"transition_neuromod_lobby_to_talos_lobby": 79,
+									"transition_neuromod_lobby_to_vent_shaft_vent_route_gate": 2,
+									"transition_research_design_to_vent_shaft": 93
+								},
+								"dead_end_counts": {
+									"transition_apartment_to_corridor_window_window_exit_gate": 432,
+									"transition_corridor_aquarium_to_simulation_lab": 1224
+								},
+								"dead_end_depth": 4,
+								"dead_end_transition": "transition_apartment_to_corridor_window_window_exit_gate",
+								"dead_ends": 1656,
+								"forward_prunes": 1656,
+								"library_block_report": {},
+								"max_depth": 4,
+								"nodes": 1734,
+								"selected_order": []
+							},
+							"solver": "continuous_graph_embedding"
+						},
+						"success": false
+					},
+					{
+						"candidate_index": 2,
+						"issues": [
+							"Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11."
+						],
+						"solver_diagnostics": {
+							"portal_search": {
+								"backtracks": 1734,
+								"best_order": [
+									"transition_apartment_to_corridor_aquarium_aquarium_exit_gate",
+									"transition_neuromod_lobby_to_vent_shaft_vent_route_gate",
+									"transition_neuromod_lobby_to_research_design_simulation_lab_door",
+									"transition_corridor_window_to_simulation_lab"
+								],
+								"candidate_counts": {
+									"transition_apartment_to_corridor_aquarium_aquarium_exit_gate": 2,
+									"transition_apartment_to_corridor_window_window_exit_gate": 35,
+									"transition_bellamy_office_to_research_design": 25,
+									"transition_corridor_aquarium_to_simulation_lab": 25,
+									"transition_corridor_window_to_simulation_lab": 23,
+									"transition_decontamination_to_research_design": 35,
+									"transition_decontamination_to_simulation_lab": 33,
+									"transition_neuromod_lobby_to_research_design_simulation_lab_door": 18,
+									"transition_neuromod_lobby_to_talos_lobby": 79,
+									"transition_neuromod_lobby_to_vent_shaft_vent_route_gate": 2,
+									"transition_research_design_to_vent_shaft": 93
+								},
+								"dead_end_counts": {
+									"transition_apartment_to_corridor_window_window_exit_gate": 432,
+									"transition_corridor_aquarium_to_simulation_lab": 1224
+								},
+								"dead_end_depth": 4,
+								"dead_end_transition": "transition_apartment_to_corridor_window_window_exit_gate",
+								"dead_ends": 1656,
+								"forward_prunes": 1656,
+								"library_block_report": {},
+								"max_depth": 4,
+								"nodes": 1734,
+								"selected_order": []
+							},
+							"solver": "continuous_graph_embedding"
+						},
+						"success": false
+					},
+					{
+						"candidate_index": 3,
+						"issues": [
+							"Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11."
+						],
+						"solver_diagnostics": {
+							"portal_search": {
+								"backtracks": 1734,
+								"best_order": [
+									"transition_apartment_to_corridor_aquarium_aquarium_exit_gate",
+									"transition_neuromod_lobby_to_vent_shaft_vent_route_gate",
+									"transition_neuromod_lobby_to_research_design_simulation_lab_door",
+									"transition_corridor_window_to_simulation_lab"
+								],
+								"candidate_counts": {
+									"transition_apartment_to_corridor_aquarium_aquarium_exit_gate": 2,
+									"transition_apartment_to_corridor_window_window_exit_gate": 35,
+									"transition_bellamy_office_to_research_design": 25,
+									"transition_corridor_aquarium_to_simulation_lab": 25,
+									"transition_corridor_window_to_simulation_lab": 23,
+									"transition_decontamination_to_research_design": 35,
+									"transition_decontamination_to_simulation_lab": 33,
+									"transition_neuromod_lobby_to_research_design_simulation_lab_door": 18,
+									"transition_neuromod_lobby_to_talos_lobby": 79,
+									"transition_neuromod_lobby_to_vent_shaft_vent_route_gate": 2,
+									"transition_research_design_to_vent_shaft": 93
+								},
+								"dead_end_counts": {
+									"transition_apartment_to_corridor_window_window_exit_gate": 432,
+									"transition_corridor_aquarium_to_simulation_lab": 1224
+								},
+								"dead_end_depth": 4,
+								"dead_end_transition": "transition_apartment_to_corridor_window_window_exit_gate",
+								"dead_ends": 1656,
+								"forward_prunes": 1656,
+								"library_block_report": {},
+								"max_depth": 4,
+								"nodes": 1734,
+								"selected_order": []
+							},
+							"solver": "continuous_graph_embedding"
+						},
+						"success": false
+					},
+					{
+						"candidate_index": 4,
+						"connector_length": 49.332409620285,
+						"duplicate": false,
+						"footprint_area": 2398.72481978685,
+						"score": 150.887778730704,
+						"success": true
+					},
+					{
+						"candidate_index": 5,
+						"duplicate": true,
+						"score": 150.887778730704,
+						"success": true
+					},
+					{
+						"candidate_index": 6,
+						"issues": [
+							"Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11."
+						],
+						"solver_diagnostics": {
+							"portal_search": {
+								"backtracks": 1734,
+								"best_order": [
+									"transition_apartment_to_corridor_aquarium_aquarium_exit_gate",
+									"transition_neuromod_lobby_to_vent_shaft_vent_route_gate",
+									"transition_neuromod_lobby_to_research_design_simulation_lab_door",
+									"transition_corridor_window_to_simulation_lab"
+								],
+								"candidate_counts": {
+									"transition_apartment_to_corridor_aquarium_aquarium_exit_gate": 2,
+									"transition_apartment_to_corridor_window_window_exit_gate": 35,
+									"transition_bellamy_office_to_research_design": 25,
+									"transition_corridor_aquarium_to_simulation_lab": 25,
+									"transition_corridor_window_to_simulation_lab": 23,
+									"transition_decontamination_to_research_design": 35,
+									"transition_decontamination_to_simulation_lab": 33,
+									"transition_neuromod_lobby_to_research_design_simulation_lab_door": 18,
+									"transition_neuromod_lobby_to_talos_lobby": 79,
+									"transition_neuromod_lobby_to_vent_shaft_vent_route_gate": 2,
+									"transition_research_design_to_vent_shaft": 93
+								},
+								"dead_end_counts": {
+									"transition_apartment_to_corridor_window_window_exit_gate": 432,
+									"transition_corridor_aquarium_to_simulation_lab": 1224
+								},
+								"dead_end_depth": 4,
+								"dead_end_transition": "transition_apartment_to_corridor_window_window_exit_gate",
+								"dead_ends": 1656,
+								"forward_prunes": 1656,
+								"library_block_report": {},
+								"max_depth": 4,
+								"nodes": 1734,
+								"selected_order": []
+							},
+							"solver": "continuous_graph_embedding"
+						},
+						"success": false
+					},
+					{
+						"candidate_index": 7,
+						"issues": [
+							"Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11."
+						],
+						"solver_diagnostics": {
+							"portal_search": {
+								"backtracks": 1734,
+								"best_order": [
+									"transition_apartment_to_corridor_aquarium_aquarium_exit_gate",
+									"transition_neuromod_lobby_to_vent_shaft_vent_route_gate",
+									"transition_neuromod_lobby_to_research_design_simulation_lab_door",
+									"transition_corridor_window_to_simulation_lab"
+								],
+								"candidate_counts": {
+									"transition_apartment_to_corridor_aquarium_aquarium_exit_gate": 2,
+									"transition_apartment_to_corridor_window_window_exit_gate": 35,
+									"transition_bellamy_office_to_research_design": 25,
+									"transition_corridor_aquarium_to_simulation_lab": 25,
+									"transition_corridor_window_to_simulation_lab": 23,
+									"transition_decontamination_to_research_design": 35,
+									"transition_decontamination_to_simulation_lab": 33,
+									"transition_neuromod_lobby_to_research_design_simulation_lab_door": 18,
+									"transition_neuromod_lobby_to_talos_lobby": 79,
+									"transition_neuromod_lobby_to_vent_shaft_vent_route_gate": 2,
+									"transition_research_design_to_vent_shaft": 93
+								},
+								"dead_end_counts": {
+									"transition_apartment_to_corridor_window_window_exit_gate": 432,
+									"transition_corridor_aquarium_to_simulation_lab": 1224
+								},
+								"dead_end_depth": 4,
+								"dead_end_transition": "transition_apartment_to_corridor_window_window_exit_gate",
+								"dead_ends": 1656,
+								"forward_prunes": 1656,
+								"library_block_report": {},
+								"max_depth": 4,
+								"nodes": 1734,
+								"selected_order": []
+							},
+							"solver": "continuous_graph_embedding"
+						},
+						"success": false
+					}
+				],
+				"continuous_embedding": true,
+				"continuous_failure_count": 5,
+				"continuous_failure_summary": [
+					{
+						"candidate_index": 1,
+						"issues": [
+							"Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11."
+						],
+						"solver_diagnostics": {
+							"portal_search": {
+								"backtracks": 1734,
+								"best_order": [
+									"transition_apartment_to_corridor_aquarium_aquarium_exit_gate",
+									"transition_neuromod_lobby_to_vent_shaft_vent_route_gate",
+									"transition_neuromod_lobby_to_research_design_simulation_lab_door",
+									"transition_corridor_window_to_simulation_lab"
+								],
+								"candidate_counts": {
+									"transition_apartment_to_corridor_aquarium_aquarium_exit_gate": 2,
+									"transition_apartment_to_corridor_window_window_exit_gate": 35,
+									"transition_bellamy_office_to_research_design": 25,
+									"transition_corridor_aquarium_to_simulation_lab": 25,
+									"transition_corridor_window_to_simulation_lab": 23,
+									"transition_decontamination_to_research_design": 35,
+									"transition_decontamination_to_simulation_lab": 33,
+									"transition_neuromod_lobby_to_research_design_simulation_lab_door": 18,
+									"transition_neuromod_lobby_to_talos_lobby": 79,
+									"transition_neuromod_lobby_to_vent_shaft_vent_route_gate": 2,
+									"transition_research_design_to_vent_shaft": 93
+								},
+								"dead_end_counts": {
+									"transition_apartment_to_corridor_window_window_exit_gate": 432,
+									"transition_corridor_aquarium_to_simulation_lab": 1224
+								},
+								"dead_end_depth": 4,
+								"dead_end_transition": "transition_apartment_to_corridor_window_window_exit_gate",
+								"dead_ends": 1656,
+								"forward_prunes": 1656,
+								"library_block_report": {},
+								"max_depth": 4,
+								"nodes": 1734,
+								"selected_order": []
+							},
+							"solver": "continuous_graph_embedding"
+						}
+					},
+					{
+						"candidate_index": 2,
+						"issues": [
+							"Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11."
+						],
+						"solver_diagnostics": {
+							"portal_search": {
+								"backtracks": 1734,
+								"best_order": [
+									"transition_apartment_to_corridor_aquarium_aquarium_exit_gate",
+									"transition_neuromod_lobby_to_vent_shaft_vent_route_gate",
+									"transition_neuromod_lobby_to_research_design_simulation_lab_door",
+									"transition_corridor_window_to_simulation_lab"
+								],
+								"candidate_counts": {
+									"transition_apartment_to_corridor_aquarium_aquarium_exit_gate": 2,
+									"transition_apartment_to_corridor_window_window_exit_gate": 35,
+									"transition_bellamy_office_to_research_design": 25,
+									"transition_corridor_aquarium_to_simulation_lab": 25,
+									"transition_corridor_window_to_simulation_lab": 23,
+									"transition_decontamination_to_research_design": 35,
+									"transition_decontamination_to_simulation_lab": 33,
+									"transition_neuromod_lobby_to_research_design_simulation_lab_door": 18,
+									"transition_neuromod_lobby_to_talos_lobby": 79,
+									"transition_neuromod_lobby_to_vent_shaft_vent_route_gate": 2,
+									"transition_research_design_to_vent_shaft": 93
+								},
+								"dead_end_counts": {
+									"transition_apartment_to_corridor_window_window_exit_gate": 432,
+									"transition_corridor_aquarium_to_simulation_lab": 1224
+								},
+								"dead_end_depth": 4,
+								"dead_end_transition": "transition_apartment_to_corridor_window_window_exit_gate",
+								"dead_ends": 1656,
+								"forward_prunes": 1656,
+								"library_block_report": {},
+								"max_depth": 4,
+								"nodes": 1734,
+								"selected_order": []
+							},
+							"solver": "continuous_graph_embedding"
+						}
+					},
+					{
+						"candidate_index": 3,
+						"issues": [
+							"Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11."
+						],
+						"solver_diagnostics": {
+							"portal_search": {
+								"backtracks": 1734,
+								"best_order": [
+									"transition_apartment_to_corridor_aquarium_aquarium_exit_gate",
+									"transition_neuromod_lobby_to_vent_shaft_vent_route_gate",
+									"transition_neuromod_lobby_to_research_design_simulation_lab_door",
+									"transition_corridor_window_to_simulation_lab"
+								],
+								"candidate_counts": {
+									"transition_apartment_to_corridor_aquarium_aquarium_exit_gate": 2,
+									"transition_apartment_to_corridor_window_window_exit_gate": 35,
+									"transition_bellamy_office_to_research_design": 25,
+									"transition_corridor_aquarium_to_simulation_lab": 25,
+									"transition_corridor_window_to_simulation_lab": 23,
+									"transition_decontamination_to_research_design": 35,
+									"transition_decontamination_to_simulation_lab": 33,
+									"transition_neuromod_lobby_to_research_design_simulation_lab_door": 18,
+									"transition_neuromod_lobby_to_talos_lobby": 79,
+									"transition_neuromod_lobby_to_vent_shaft_vent_route_gate": 2,
+									"transition_research_design_to_vent_shaft": 93
+								},
+								"dead_end_counts": {
+									"transition_apartment_to_corridor_window_window_exit_gate": 432,
+									"transition_corridor_aquarium_to_simulation_lab": 1224
+								},
+								"dead_end_depth": 4,
+								"dead_end_transition": "transition_apartment_to_corridor_window_window_exit_gate",
+								"dead_ends": 1656,
+								"forward_prunes": 1656,
+								"library_block_report": {},
+								"max_depth": 4,
+								"nodes": 1734,
+								"selected_order": []
+							},
+							"solver": "continuous_graph_embedding"
+						}
+					},
+					{
+						"candidate_index": 6,
+						"issues": [
+							"Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11."
+						],
+						"solver_diagnostics": {
+							"portal_search": {
+								"backtracks": 1734,
+								"best_order": [
+									"transition_apartment_to_corridor_aquarium_aquarium_exit_gate",
+									"transition_neuromod_lobby_to_vent_shaft_vent_route_gate",
+									"transition_neuromod_lobby_to_research_design_simulation_lab_door",
+									"transition_corridor_window_to_simulation_lab"
+								],
+								"candidate_counts": {
+									"transition_apartment_to_corridor_aquarium_aquarium_exit_gate": 2,
+									"transition_apartment_to_corridor_window_window_exit_gate": 35,
+									"transition_bellamy_office_to_research_design": 25,
+									"transition_corridor_aquarium_to_simulation_lab": 25,
+									"transition_corridor_window_to_simulation_lab": 23,
+									"transition_decontamination_to_research_design": 35,
+									"transition_decontamination_to_simulation_lab": 33,
+									"transition_neuromod_lobby_to_research_design_simulation_lab_door": 18,
+									"transition_neuromod_lobby_to_talos_lobby": 79,
+									"transition_neuromod_lobby_to_vent_shaft_vent_route_gate": 2,
+									"transition_research_design_to_vent_shaft": 93
+								},
+								"dead_end_counts": {
+									"transition_apartment_to_corridor_window_window_exit_gate": 432,
+									"transition_corridor_aquarium_to_simulation_lab": 1224
+								},
+								"dead_end_depth": 4,
+								"dead_end_transition": "transition_apartment_to_corridor_window_window_exit_gate",
+								"dead_ends": 1656,
+								"forward_prunes": 1656,
+								"library_block_report": {},
+								"max_depth": 4,
+								"nodes": 1734,
+								"selected_order": []
+							},
+							"solver": "continuous_graph_embedding"
+						}
+					},
+					{
+						"candidate_index": 7,
+						"issues": [
+							"Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 11."
+						],
+						"solver_diagnostics": {
+							"portal_search": {
+								"backtracks": 1734,
+								"best_order": [
+									"transition_apartment_to_corridor_aquarium_aquarium_exit_gate",
+									"transition_neuromod_lobby_to_vent_shaft_vent_route_gate",
+									"transition_neuromod_lobby_to_research_design_simulation_lab_door",
+									"transition_corridor_window_to_simulation_lab"
+								],
+								"candidate_counts": {
+									"transition_apartment_to_corridor_aquarium_aquarium_exit_gate": 2,
+									"transition_apartment_to_corridor_window_window_exit_gate": 35,
+									"transition_bellamy_office_to_research_design": 25,
+									"transition_corridor_aquarium_to_simulation_lab": 25,
+									"transition_corridor_window_to_simulation_lab": 23,
+									"transition_decontamination_to_research_design": 35,
+									"transition_decontamination_to_simulation_lab": 33,
+									"transition_neuromod_lobby_to_research_design_simulation_lab_door": 18,
+									"transition_neuromod_lobby_to_talos_lobby": 79,
+									"transition_neuromod_lobby_to_vent_shaft_vent_route_gate": 2,
+									"transition_research_design_to_vent_shaft": 93
+								},
+								"dead_end_counts": {
+									"transition_apartment_to_corridor_window_window_exit_gate": 432,
+									"transition_corridor_aquarium_to_simulation_lab": 1224
+								},
+								"dead_end_depth": 4,
+								"dead_end_transition": "transition_apartment_to_corridor_window_window_exit_gate",
+								"dead_ends": 1656,
+								"forward_prunes": 1656,
+								"library_block_report": {},
+								"max_depth": 4,
+								"nodes": 1734,
+								"selected_order": []
+							},
+							"solver": "continuous_graph_embedding"
+						}
+					}
+				],
+				"continuous_success": true,
+				"distinct_layouts": 2,
+				"legacy_fallback": false,
+				"macro_layout_retry_count": 3,
+				"macro_layout_retry_failures": [
+					{
+						"attempt": 1,
+						"candidate_count_tested": 8,
+						"context": "connector:transition_corridor_window_to_simulation_lab",
+						"continuous_failure_details": [],
+						"distinct_layouts": 1,
+						"issues": [
+							"Не удалось построить проходимую геометрию Transition transition_corridor_window_to_simulation_lab, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+						],
+						"seed": 1257065589
+					},
+					{
+						"attempt": 2,
+						"candidate_count_tested": 8,
+						"context": "connector:transition_corridor_window_to_simulation_lab",
+						"continuous_failure_details": [],
+						"distinct_layouts": 2,
+						"issues": [
+							"Не удалось построить проходимую геометрию Transition transition_corridor_window_to_simulation_lab, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+						],
+						"seed": 1257170318
+					},
+					{
+						"attempt": 3,
+						"candidate_count_tested": 8,
+						"context": "connector:transition_corridor_window_to_simulation_lab",
+						"continuous_failure_details": [],
+						"distinct_layouts": 2,
+						"issues": [
+							"Не удалось построить проходимую геометрию Transition transition_corridor_window_to_simulation_lab, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+						],
+						"seed": 1257379776
+					},
+					{
+						"attempt": 4,
+						"candidate_count_tested": 8,
+						"context": "connector:transition_corridor_window_to_simulation_lab",
+						"continuous_failure_details": [],
+						"distinct_layouts": 2,
+						"issues": [
+							"Не удалось построить проходимую геометрию Transition transition_corridor_window_to_simulation_lab, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+						],
+						"seed": 1257693963
+					}
+				],
+				"selected_candidate_index": 0,
+				"selected_embedding_root": "macro_space_apartment",
+				"selected_score": 150.877351710996,
+				"selection_pool_size": 8,
+				"source_diagnostics": {
+					"candidate_seeds_tested": 8,
+					"collision_iterations": 180,
+					"iterations": 220,
+					"solver": "continuous_graph_embedding"
+				}
+			},
+			"issues": [
+				"Не удалось построить проходимую геометрию Transition transition_corridor_window_to_simulation_lab, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+			],
+			"scenario": "res://tests/fixtures/prey_break_out.json"
+		},
+		{
+			"diagnostics": {
+				"candidate_count_requested": 8,
+				"candidate_count_tested": 8,
+				"candidate_count_valid": 2,
+				"candidate_summaries": [
+					{
+						"candidate_index": 0,
+						"issues": [
+							"Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 9."
+						],
+						"solver_diagnostics": {
+							"portal_search": {
+								"backtracks": 92,
+								"best_order": [
+									"transition_facility_entry_to_main_hall",
+									"transition_main_hall_to_research_hall_security_door",
+									"transition_management_office_to_research_hall"
+								],
+								"candidate_counts": {
+									"transition_b1_access_to_gas_room_b1_gate": 135,
+									"transition_computer_room_to_research_hall": 125,
+									"transition_facility_entry_to_generator_room": 135,
+									"transition_facility_entry_to_main_hall": 2,
+									"transition_facility_entry_to_management_office": 55,
+									"transition_gas_room_to_meeting_room": 49,
+									"transition_main_hall_to_research_hall_security_door": 24,
+									"transition_management_office_to_research_hall": 33,
+									"transition_meeting_room_to_research_hall_ddk_h_door": 125
+								},
+								"dead_end_counts": {
+									"transition_facility_entry_to_management_office": 42,
+									"transition_management_office_to_research_hall": 36
+								},
+								"dead_end_depth": 3,
+								"dead_end_transition": "transition_facility_entry_to_management_office",
+								"dead_ends": 78,
+								"forward_prunes": 78,
+								"library_block_report": {},
+								"max_depth": 3,
+								"nodes": 92,
+								"selected_order": []
+							},
+							"solver": "continuous_graph_embedding"
+						},
+						"success": false
+					},
+					{
+						"candidate_index": 1,
+						"issues": [
+							"Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 9."
+						],
+						"solver_diagnostics": {
+							"portal_search": {
+								"backtracks": 92,
+								"best_order": [
+									"transition_facility_entry_to_main_hall",
+									"transition_main_hall_to_research_hall_security_door",
+									"transition_management_office_to_research_hall"
+								],
+								"candidate_counts": {
+									"transition_b1_access_to_gas_room_b1_gate": 135,
+									"transition_computer_room_to_research_hall": 125,
+									"transition_facility_entry_to_generator_room": 135,
+									"transition_facility_entry_to_main_hall": 2,
+									"transition_facility_entry_to_management_office": 55,
+									"transition_gas_room_to_meeting_room": 49,
+									"transition_main_hall_to_research_hall_security_door": 24,
+									"transition_management_office_to_research_hall": 33,
+									"transition_meeting_room_to_research_hall_ddk_h_door": 125
+								},
+								"dead_end_counts": {
+									"transition_facility_entry_to_management_office": 42,
+									"transition_management_office_to_research_hall": 36
+								},
+								"dead_end_depth": 3,
+								"dead_end_transition": "transition_facility_entry_to_management_office",
+								"dead_ends": 78,
+								"forward_prunes": 78,
+								"library_block_report": {},
+								"max_depth": 3,
+								"nodes": 92,
+								"selected_order": []
+							},
+							"solver": "continuous_graph_embedding"
+						},
+						"success": false
+					},
+					{
+						"candidate_index": 2,
+						"issues": [
+							"Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 9."
+						],
+						"solver_diagnostics": {
+							"portal_search": {
+								"backtracks": 92,
+								"best_order": [
+									"transition_facility_entry_to_main_hall",
+									"transition_main_hall_to_research_hall_security_door",
+									"transition_management_office_to_research_hall"
+								],
+								"candidate_counts": {
+									"transition_b1_access_to_gas_room_b1_gate": 135,
+									"transition_computer_room_to_research_hall": 125,
+									"transition_facility_entry_to_generator_room": 135,
+									"transition_facility_entry_to_main_hall": 2,
+									"transition_facility_entry_to_management_office": 55,
+									"transition_gas_room_to_meeting_room": 49,
+									"transition_main_hall_to_research_hall_security_door": 24,
+									"transition_management_office_to_research_hall": 33,
+									"transition_meeting_room_to_research_hall_ddk_h_door": 125
+								},
+								"dead_end_counts": {
+									"transition_facility_entry_to_management_office": 42,
+									"transition_management_office_to_research_hall": 36
+								},
+								"dead_end_depth": 3,
+								"dead_end_transition": "transition_facility_entry_to_management_office",
+								"dead_ends": 78,
+								"forward_prunes": 78,
+								"library_block_report": {},
+								"max_depth": 3,
+								"nodes": 92,
+								"selected_order": []
+							},
+							"solver": "continuous_graph_embedding"
+						},
+						"success": false
+					},
+					{
+						"candidate_index": 3,
+						"issues": [
+							"Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 9."
+						],
+						"solver_diagnostics": {
+							"portal_search": {
+								"backtracks": 92,
+								"best_order": [
+									"transition_facility_entry_to_main_hall",
+									"transition_main_hall_to_research_hall_security_door",
+									"transition_management_office_to_research_hall"
+								],
+								"candidate_counts": {
+									"transition_b1_access_to_gas_room_b1_gate": 135,
+									"transition_computer_room_to_research_hall": 125,
+									"transition_facility_entry_to_generator_room": 135,
+									"transition_facility_entry_to_main_hall": 2,
+									"transition_facility_entry_to_management_office": 55,
+									"transition_gas_room_to_meeting_room": 49,
+									"transition_main_hall_to_research_hall_security_door": 24,
+									"transition_management_office_to_research_hall": 33,
+									"transition_meeting_room_to_research_hall_ddk_h_door": 125
+								},
+								"dead_end_counts": {
+									"transition_facility_entry_to_management_office": 42,
+									"transition_management_office_to_research_hall": 36
+								},
+								"dead_end_depth": 3,
+								"dead_end_transition": "transition_facility_entry_to_management_office",
+								"dead_ends": 78,
+								"forward_prunes": 78,
+								"library_block_report": {},
+								"max_depth": 3,
+								"nodes": 92,
+								"selected_order": []
+							},
+							"solver": "continuous_graph_embedding"
+						},
+						"success": false
+					},
+					{
+						"candidate_index": 4,
+						"issues": [
+							"Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 9."
+						],
+						"solver_diagnostics": {
+							"portal_search": {
+								"backtracks": 92,
+								"best_order": [
+									"transition_facility_entry_to_main_hall",
+									"transition_main_hall_to_research_hall_security_door",
+									"transition_management_office_to_research_hall"
+								],
+								"candidate_counts": {
+									"transition_b1_access_to_gas_room_b1_gate": 135,
+									"transition_computer_room_to_research_hall": 125,
+									"transition_facility_entry_to_generator_room": 135,
+									"transition_facility_entry_to_main_hall": 2,
+									"transition_facility_entry_to_management_office": 55,
+									"transition_gas_room_to_meeting_room": 49,
+									"transition_main_hall_to_research_hall_security_door": 24,
+									"transition_management_office_to_research_hall": 33,
+									"transition_meeting_room_to_research_hall_ddk_h_door": 125
+								},
+								"dead_end_counts": {
+									"transition_facility_entry_to_management_office": 42,
+									"transition_management_office_to_research_hall": 36
+								},
+								"dead_end_depth": 3,
+								"dead_end_transition": "transition_facility_entry_to_management_office",
+								"dead_ends": 78,
+								"forward_prunes": 78,
+								"library_block_report": {},
+								"max_depth": 3,
+								"nodes": 92,
+								"selected_order": []
+							},
+							"solver": "continuous_graph_embedding"
+						},
+						"success": false
+					},
+					{
+						"candidate_index": 5,
+						"connector_length": 44.0628621578217,
+						"duplicate": false,
+						"footprint_area": 2081.79485768967,
+						"score": 134.7256823859,
+						"success": true
+					},
+					{
+						"candidate_index": 6,
+						"connector_length": 44.0629470348358,
+						"duplicate": false,
+						"footprint_area": 2082.1147272801,
+						"score": 134.736962698579,
+						"success": true
+					},
+					{
+						"candidate_index": 7,
+						"duplicate": true,
+						"score": 134.7256823859,
+						"success": true
+					}
+				],
+				"continuous_embedding": true,
+				"continuous_failure_count": 5,
+				"continuous_failure_summary": [
+					{
+						"candidate_index": 0,
+						"issues": [
+							"Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 9."
+						],
+						"solver_diagnostics": {
+							"portal_search": {
+								"backtracks": 92,
+								"best_order": [
+									"transition_facility_entry_to_main_hall",
+									"transition_main_hall_to_research_hall_security_door",
+									"transition_management_office_to_research_hall"
+								],
+								"candidate_counts": {
+									"transition_b1_access_to_gas_room_b1_gate": 135,
+									"transition_computer_room_to_research_hall": 125,
+									"transition_facility_entry_to_generator_room": 135,
+									"transition_facility_entry_to_main_hall": 2,
+									"transition_facility_entry_to_management_office": 55,
+									"transition_gas_room_to_meeting_room": 49,
+									"transition_main_hall_to_research_hall_security_door": 24,
+									"transition_management_office_to_research_hall": 33,
+									"transition_meeting_room_to_research_hall_ddk_h_door": 125
+								},
+								"dead_end_counts": {
+									"transition_facility_entry_to_management_office": 42,
+									"transition_management_office_to_research_hall": 36
+								},
+								"dead_end_depth": 3,
+								"dead_end_transition": "transition_facility_entry_to_management_office",
+								"dead_ends": 78,
+								"forward_prunes": 78,
+								"library_block_report": {},
+								"max_depth": 3,
+								"nodes": 92,
+								"selected_order": []
+							},
+							"solver": "continuous_graph_embedding"
+						}
+					},
+					{
+						"candidate_index": 1,
+						"issues": [
+							"Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 9."
+						],
+						"solver_diagnostics": {
+							"portal_search": {
+								"backtracks": 92,
+								"best_order": [
+									"transition_facility_entry_to_main_hall",
+									"transition_main_hall_to_research_hall_security_door",
+									"transition_management_office_to_research_hall"
+								],
+								"candidate_counts": {
+									"transition_b1_access_to_gas_room_b1_gate": 135,
+									"transition_computer_room_to_research_hall": 125,
+									"transition_facility_entry_to_generator_room": 135,
+									"transition_facility_entry_to_main_hall": 2,
+									"transition_facility_entry_to_management_office": 55,
+									"transition_gas_room_to_meeting_room": 49,
+									"transition_main_hall_to_research_hall_security_door": 24,
+									"transition_management_office_to_research_hall": 33,
+									"transition_meeting_room_to_research_hall_ddk_h_door": 125
+								},
+								"dead_end_counts": {
+									"transition_facility_entry_to_management_office": 42,
+									"transition_management_office_to_research_hall": 36
+								},
+								"dead_end_depth": 3,
+								"dead_end_transition": "transition_facility_entry_to_management_office",
+								"dead_ends": 78,
+								"forward_prunes": 78,
+								"library_block_report": {},
+								"max_depth": 3,
+								"nodes": 92,
+								"selected_order": []
+							},
+							"solver": "continuous_graph_embedding"
+						}
+					},
+					{
+						"candidate_index": 2,
+						"issues": [
+							"Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 9."
+						],
+						"solver_diagnostics": {
+							"portal_search": {
+								"backtracks": 92,
+								"best_order": [
+									"transition_facility_entry_to_main_hall",
+									"transition_main_hall_to_research_hall_security_door",
+									"transition_management_office_to_research_hall"
+								],
+								"candidate_counts": {
+									"transition_b1_access_to_gas_room_b1_gate": 135,
+									"transition_computer_room_to_research_hall": 125,
+									"transition_facility_entry_to_generator_room": 135,
+									"transition_facility_entry_to_main_hall": 2,
+									"transition_facility_entry_to_management_office": 55,
+									"transition_gas_room_to_meeting_room": 49,
+									"transition_main_hall_to_research_hall_security_door": 24,
+									"transition_management_office_to_research_hall": 33,
+									"transition_meeting_room_to_research_hall_ddk_h_door": 125
+								},
+								"dead_end_counts": {
+									"transition_facility_entry_to_management_office": 42,
+									"transition_management_office_to_research_hall": 36
+								},
+								"dead_end_depth": 3,
+								"dead_end_transition": "transition_facility_entry_to_management_office",
+								"dead_ends": 78,
+								"forward_prunes": 78,
+								"library_block_report": {},
+								"max_depth": 3,
+								"nodes": 92,
+								"selected_order": []
+							},
+							"solver": "continuous_graph_embedding"
+						}
+					},
+					{
+						"candidate_index": 3,
+						"issues": [
+							"Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 9."
+						],
+						"solver_diagnostics": {
+							"portal_search": {
+								"backtracks": 92,
+								"best_order": [
+									"transition_facility_entry_to_main_hall",
+									"transition_main_hall_to_research_hall_security_door",
+									"transition_management_office_to_research_hall"
+								],
+								"candidate_counts": {
+									"transition_b1_access_to_gas_room_b1_gate": 135,
+									"transition_computer_room_to_research_hall": 125,
+									"transition_facility_entry_to_generator_room": 135,
+									"transition_facility_entry_to_main_hall": 2,
+									"transition_facility_entry_to_management_office": 55,
+									"transition_gas_room_to_meeting_room": 49,
+									"transition_main_hall_to_research_hall_security_door": 24,
+									"transition_management_office_to_research_hall": 33,
+									"transition_meeting_room_to_research_hall_ddk_h_door": 125
+								},
+								"dead_end_counts": {
+									"transition_facility_entry_to_management_office": 42,
+									"transition_management_office_to_research_hall": 36
+								},
+								"dead_end_depth": 3,
+								"dead_end_transition": "transition_facility_entry_to_management_office",
+								"dead_ends": 78,
+								"forward_prunes": 78,
+								"library_block_report": {},
+								"max_depth": 3,
+								"nodes": 92,
+								"selected_order": []
+							},
+							"solver": "continuous_graph_embedding"
+						}
+					},
+					{
+						"candidate_index": 4,
+						"issues": [
+							"Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: 0 из 9."
+						],
+						"solver_diagnostics": {
+							"portal_search": {
+								"backtracks": 92,
+								"best_order": [
+									"transition_facility_entry_to_main_hall",
+									"transition_main_hall_to_research_hall_security_door",
+									"transition_management_office_to_research_hall"
+								],
+								"candidate_counts": {
+									"transition_b1_access_to_gas_room_b1_gate": 135,
+									"transition_computer_room_to_research_hall": 125,
+									"transition_facility_entry_to_generator_room": 135,
+									"transition_facility_entry_to_main_hall": 2,
+									"transition_facility_entry_to_management_office": 55,
+									"transition_gas_room_to_meeting_room": 49,
+									"transition_main_hall_to_research_hall_security_door": 24,
+									"transition_management_office_to_research_hall": 33,
+									"transition_meeting_room_to_research_hall_ddk_h_door": 125
+								},
+								"dead_end_counts": {
+									"transition_facility_entry_to_management_office": 42,
+									"transition_management_office_to_research_hall": 36
+								},
+								"dead_end_depth": 3,
+								"dead_end_transition": "transition_facility_entry_to_management_office",
+								"dead_ends": 78,
+								"forward_prunes": 78,
+								"library_block_report": {},
+								"max_depth": 3,
+								"nodes": 92,
+								"selected_order": []
+							},
+							"solver": "continuous_graph_embedding"
+						}
+					}
+				],
+				"continuous_success": true,
+				"distinct_layouts": 2,
+				"legacy_fallback": false,
+				"macro_layout_retry_count": 3,
+				"macro_layout_retry_failures": [
+					{
+						"attempt": 1,
+						"candidate_count_tested": 8,
+						"context": "connector:transition_management_office_to_research_hall",
+						"continuous_failure_details": [],
+						"distinct_layouts": 2,
+						"issues": [
+							"Не удалось построить проходимую геометрию Transition transition_management_office_to_research_hall, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+						],
+						"seed": 134772004
+					},
+					{
+						"attempt": 2,
+						"candidate_count_tested": 8,
+						"context": "connector:transition_management_office_to_research_hall",
+						"continuous_failure_details": [],
+						"distinct_layouts": 2,
+						"issues": [
+							"Не удалось построить проходимую геометрию Transition transition_management_office_to_research_hall, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+						],
+						"seed": 134876733
+					},
+					{
+						"attempt": 3,
+						"candidate_count_tested": 8,
+						"context": "connector:transition_management_office_to_research_hall",
+						"continuous_failure_details": [],
+						"distinct_layouts": 3,
+						"issues": [
+							"Не удалось построить проходимую геометрию Transition transition_management_office_to_research_hall, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+						],
+						"seed": 135086191
+					},
+					{
+						"attempt": 4,
+						"candidate_count_tested": 8,
+						"context": "connector:transition_management_office_to_research_hall",
+						"continuous_failure_details": [],
+						"distinct_layouts": 2,
+						"issues": [
+							"Не удалось построить проходимую геометрию Transition transition_management_office_to_research_hall, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+						],
+						"seed": 135400378
+					}
+				],
+				"selected_candidate_index": 5,
+				"selected_embedding_root": "macro_space_facility_entry",
+				"selected_score": 134.7256823859,
+				"selection_pool_size": 8,
+				"source_diagnostics": {
+					"candidate_seeds_tested": 8,
+					"collision_iterations": 180,
+					"iterations": 220,
+					"solver": "continuous_graph_embedding"
+				}
+			},
+			"issues": [
+				"Не удалось построить проходимую геометрию Transition transition_management_office_to_research_hall, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+			],
+			"scenario": "res://tests/fixtures/dino_crisis_facility.json"
+		},
+		{
+			"diagnostics": {
+				"candidate_count_requested": 8,
+				"candidate_count_tested": 8,
+				"candidate_count_valid": 3,
+				"candidate_summaries": [
+					{
+						"candidate_index": 0,
+						"issues": [
+							"Для Transition transition_mine_entrance_to_shelter_entry_shelter_gate нет геометрически допустимых вариантов порталов."
+						],
+						"solver_diagnostics": {
+							"portal_search": {},
+							"solver": "continuous_graph_embedding"
+						},
+						"success": false
+					},
+					{
+						"candidate_index": 1,
+						"issues": [
+							"Для Transition transition_mine_entrance_to_shelter_entry_shelter_gate нет геометрически допустимых вариантов порталов."
+						],
+						"solver_diagnostics": {
+							"portal_search": {},
+							"solver": "continuous_graph_embedding"
+						},
+						"success": false
+					},
+					{
+						"candidate_index": 2,
+						"issues": [
+							"Для Transition transition_mine_entrance_to_shelter_entry_shelter_gate нет геометрически допустимых вариантов порталов."
+						],
+						"solver_diagnostics": {
+							"portal_search": {},
+							"solver": "continuous_graph_embedding"
+						},
+						"success": false
+					},
+					{
+						"candidate_index": 3,
+						"issues": [
+							"Для Transition transition_mine_entrance_to_shelter_entry_shelter_gate нет геометрически допустимых вариантов порталов."
+						],
+						"solver_diagnostics": {
+							"portal_search": {},
+							"solver": "continuous_graph_embedding"
+						},
+						"success": false
+					},
+					{
+						"candidate_index": 4,
+						"connector_length": 47.9324511289597,
+						"duplicate": false,
+						"footprint_area": 3763.60561190546,
+						"score": 198.058647545651,
+						"success": true
+					},
+					{
+						"candidate_index": 5,
+						"connector_length": 47.905216217041,
+						"duplicate": false,
+						"footprint_area": 3762.63423345372,
+						"score": 197.997414387921,
+						"success": true
+					},
+					{
+						"candidate_index": 6,
+						"connector_length": 47.9052181243896,
+						"duplicate": false,
+						"footprint_area": 3762.6345172037,
+						"score": 197.997426226519,
+						"success": true
+					},
+					{
+						"candidate_index": 7,
+						"duplicate": true,
+						"score": 198.058647545651,
+						"success": true
+					}
+				],
+				"continuous_embedding": true,
+				"continuous_failure_count": 4,
+				"continuous_failure_summary": [
+					{
+						"candidate_index": 0,
+						"issues": [
+							"Для Transition transition_mine_entrance_to_shelter_entry_shelter_gate нет геометрически допустимых вариантов порталов."
+						],
+						"solver_diagnostics": {
+							"portal_search": {},
+							"solver": "continuous_graph_embedding"
+						}
+					},
+					{
+						"candidate_index": 1,
+						"issues": [
+							"Для Transition transition_mine_entrance_to_shelter_entry_shelter_gate нет геометрически допустимых вариантов порталов."
+						],
+						"solver_diagnostics": {
+							"portal_search": {},
+							"solver": "continuous_graph_embedding"
+						}
+					},
+					{
+						"candidate_index": 2,
+						"issues": [
+							"Для Transition transition_mine_entrance_to_shelter_entry_shelter_gate нет геометрически допустимых вариантов порталов."
+						],
+						"solver_diagnostics": {
+							"portal_search": {},
+							"solver": "continuous_graph_embedding"
+						}
+					},
+					{
+						"candidate_index": 3,
+						"issues": [
+							"Для Transition transition_mine_entrance_to_shelter_entry_shelter_gate нет геометрически допустимых вариантов порталов."
+						],
+						"solver_diagnostics": {
+							"portal_search": {},
+							"solver": "continuous_graph_embedding"
+						}
+					}
+				],
+				"continuous_success": true,
+				"distinct_layouts": 3,
+				"legacy_fallback": false,
+				"macro_layout_retry_count": 3,
+				"macro_layout_retry_failures": [
+					{
+						"attempt": 1,
+						"candidate_count_tested": 8,
+						"context": "connector:transition_motel_to_water_tower",
+						"continuous_failure_details": [],
+						"distinct_layouts": 2,
+						"issues": [
+							"Не удалось построить проходимую геометрию Transition transition_motel_to_water_tower, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+						],
+						"seed": 278681329
+					},
+					{
+						"attempt": 2,
+						"candidate_count_tested": 8,
+						"context": "connector:transition_motel_to_water_tower",
+						"continuous_failure_details": [],
+						"distinct_layouts": 2,
+						"issues": [
+							"Не удалось построить проходимую геометрию Transition transition_motel_to_water_tower, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+						],
+						"seed": 278786058
+					},
+					{
+						"attempt": 3,
+						"candidate_count_tested": 8,
+						"context": "connector:transition_motel_to_water_tower",
+						"continuous_failure_details": [],
+						"distinct_layouts": 2,
+						"issues": [
+							"Не удалось построить проходимую геометрию Transition transition_motel_to_water_tower, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+						],
+						"seed": 278995516
+					},
+					{
+						"attempt": 4,
+						"candidate_count_tested": 8,
+						"context": "connector:transition_motel_to_water_tower",
+						"continuous_failure_details": [],
+						"distinct_layouts": 3,
+						"issues": [
+							"Не удалось построить проходимую геометрию Transition transition_motel_to_water_tower, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+						],
+						"seed": 279309703
+					}
+				],
+				"selected_candidate_index": 5,
+				"selected_embedding_root": "macro_space_akropolis_roof",
+				"selected_score": 197.997414387921,
+				"selection_pool_size": 8,
+				"source_diagnostics": {
+					"candidate_seeds_tested": 8,
+					"collision_iterations": 180,
+					"iterations": 220,
+					"solver": "continuous_graph_embedding"
+				}
+			},
+			"issues": [
+				"Не удалось построить проходимую геометрию Transition transition_motel_to_water_tower, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+			],
+			"scenario": "res://tests/fixtures/parasite_eve_2_route.json"
+		},
+		{
+			"diagnostics": {
+				"candidate_count_requested": 8,
+				"candidate_count_tested": 8,
+				"candidate_count_valid": 2,
+				"candidate_summaries": [
+					{
+						"candidate_index": 0,
+						"connector_length": 30.5111212730408,
+						"duplicate": false,
+						"footprint_area": 1496.85954542726,
+						"score": 116.501205362995,
+						"success": true
+					},
+					{
+						"candidate_index": 1,
+						"connector_length": 26.5716257095337,
+						"duplicate": false,
+						"footprint_area": 1581.84087377149,
+						"score": 99.5360562915359,
+						"success": true
+					},
+					{
+						"candidate_index": 2,
+						"duplicate": true,
+						"score": 99.5360562915359,
+						"success": true
+					},
+					{
+						"candidate_index": 3,
+						"issues": [
+							"Collision solver остановлен: остаточное нарушение 0.223 м, пара macro_space_markarth_market / macro_space_silver_blood_inn, причина residual_stagnation."
+						],
+						"solver_diagnostics": {
+							"collision_corrections": 100,
+							"collision_solver": {
+								"best_residual": 0.222195491790771,
+								"current_residual": 0.222727165222168,
+								"diverging_iterations": 0,
+								"iterations": 33,
+								"portal_pair_count": 7,
+								"residual_pair": "macro_space_markarth_market / macro_space_silver_blood_inn",
+								"solver": "gauss_seidel_post_relax_locked_portal_sides",
+								"stagnant_iterations": 32,
+								"termination_reason": "residual_stagnation",
+								"total_group_displacement": 29.362974666059
+							}
+						},
+						"success": false
+					},
+					{
+						"candidate_index": 4,
+						"issues": [
+							"Collision solver остановлен: остаточное нарушение 0.223 м, пара macro_space_markarth_market / macro_space_silver_blood_inn, причина residual_stagnation."
+						],
+						"solver_diagnostics": {
+							"collision_corrections": 100,
+							"collision_solver": {
+								"best_residual": 0.222195491790771,
+								"current_residual": 0.222727165222168,
+								"diverging_iterations": 0,
+								"iterations": 33,
+								"portal_pair_count": 7,
+								"residual_pair": "macro_space_markarth_market / macro_space_silver_blood_inn",
+								"solver": "gauss_seidel_post_relax_locked_portal_sides",
+								"stagnant_iterations": 32,
+								"termination_reason": "residual_stagnation",
+								"total_group_displacement": 29.362974666059
+							}
+						},
+						"success": false
+					},
+					{
+						"candidate_index": 5,
+						"duplicate": true,
+						"score": 116.501205362995,
+						"success": true
+					},
+					{
+						"candidate_index": 6,
+						"issues": [
+							"Collision solver остановлен: остаточное нарушение 0.223 м, пара macro_space_markarth_market / macro_space_silver_blood_inn, причина residual_stagnation."
+						],
+						"solver_diagnostics": {
+							"collision_corrections": 100,
+							"collision_solver": {
+								"best_residual": 0.222195491790771,
+								"current_residual": 0.222727165222168,
+								"diverging_iterations": 0,
+								"iterations": 33,
+								"portal_pair_count": 7,
+								"residual_pair": "macro_space_markarth_market / macro_space_silver_blood_inn",
+								"solver": "gauss_seidel_post_relax_locked_portal_sides",
+								"stagnant_iterations": 32,
+								"termination_reason": "residual_stagnation",
+								"total_group_displacement": 29.362974666059
+							}
+						},
+						"success": false
+					},
+					{
+						"candidate_index": 7,
+						"issues": [
+							"Collision solver остановлен: остаточное нарушение 0.223 м, пара macro_space_markarth_market / macro_space_silver_blood_inn, причина residual_stagnation."
+						],
+						"solver_diagnostics": {
+							"collision_corrections": 100,
+							"collision_solver": {
+								"best_residual": 0.222195491790771,
+								"current_residual": 0.222727165222168,
+								"diverging_iterations": 0,
+								"iterations": 33,
+								"portal_pair_count": 7,
+								"residual_pair": "macro_space_markarth_market / macro_space_silver_blood_inn",
+								"solver": "gauss_seidel_post_relax_locked_portal_sides",
+								"stagnant_iterations": 32,
+								"termination_reason": "residual_stagnation",
+								"total_group_displacement": 29.362974666059
+							}
+						},
+						"success": false
+					}
+				],
+				"continuous_embedding": true,
+				"continuous_failure_count": 4,
+				"continuous_failure_summary": [
+					{
+						"candidate_index": 3,
+						"issues": [
+							"Collision solver остановлен: остаточное нарушение 0.223 м, пара macro_space_markarth_market / macro_space_silver_blood_inn, причина residual_stagnation."
+						],
+						"solver_diagnostics": {
+							"collision_corrections": 100,
+							"collision_solver": {
+								"best_residual": 0.222195491790771,
+								"current_residual": 0.222727165222168,
+								"diverging_iterations": 0,
+								"iterations": 33,
+								"portal_pair_count": 7,
+								"residual_pair": "macro_space_markarth_market / macro_space_silver_blood_inn",
+								"solver": "gauss_seidel_post_relax_locked_portal_sides",
+								"stagnant_iterations": 32,
+								"termination_reason": "residual_stagnation",
+								"total_group_displacement": 29.362974666059
+							}
+						}
+					},
+					{
+						"candidate_index": 4,
+						"issues": [
+							"Collision solver остановлен: остаточное нарушение 0.223 м, пара macro_space_markarth_market / macro_space_silver_blood_inn, причина residual_stagnation."
+						],
+						"solver_diagnostics": {
+							"collision_corrections": 100,
+							"collision_solver": {
+								"best_residual": 0.222195491790771,
+								"current_residual": 0.222727165222168,
+								"diverging_iterations": 0,
+								"iterations": 33,
+								"portal_pair_count": 7,
+								"residual_pair": "macro_space_markarth_market / macro_space_silver_blood_inn",
+								"solver": "gauss_seidel_post_relax_locked_portal_sides",
+								"stagnant_iterations": 32,
+								"termination_reason": "residual_stagnation",
+								"total_group_displacement": 29.362974666059
+							}
+						}
+					},
+					{
+						"candidate_index": 6,
+						"issues": [
+							"Collision solver остановлен: остаточное нарушение 0.223 м, пара macro_space_markarth_market / macro_space_silver_blood_inn, причина residual_stagnation."
+						],
+						"solver_diagnostics": {
+							"collision_corrections": 100,
+							"collision_solver": {
+								"best_residual": 0.222195491790771,
+								"current_residual": 0.222727165222168,
+								"diverging_iterations": 0,
+								"iterations": 33,
+								"portal_pair_count": 7,
+								"residual_pair": "macro_space_markarth_market / macro_space_silver_blood_inn",
+								"solver": "gauss_seidel_post_relax_locked_portal_sides",
+								"stagnant_iterations": 32,
+								"termination_reason": "residual_stagnation",
+								"total_group_displacement": 29.362974666059
+							}
+						}
+					},
+					{
+						"candidate_index": 7,
+						"issues": [
+							"Collision solver остановлен: остаточное нарушение 0.223 м, пара macro_space_markarth_market / macro_space_silver_blood_inn, причина residual_stagnation."
+						],
+						"solver_diagnostics": {
+							"collision_corrections": 100,
+							"collision_solver": {
+								"best_residual": 0.222195491790771,
+								"current_residual": 0.222727165222168,
+								"diverging_iterations": 0,
+								"iterations": 33,
+								"portal_pair_count": 7,
+								"residual_pair": "macro_space_markarth_market / macro_space_silver_blood_inn",
+								"solver": "gauss_seidel_post_relax_locked_portal_sides",
+								"stagnant_iterations": 32,
+								"termination_reason": "residual_stagnation",
+								"total_group_displacement": 29.362974666059
+							}
+						}
+					}
+				],
+				"continuous_success": true,
+				"distinct_layouts": 2,
+				"legacy_fallback": false,
+				"macro_layout_retry_count": 3,
+				"macro_layout_retry_failures": [
+					{
+						"attempt": 1,
+						"candidate_count_tested": 8,
+						"context": "connector:transition_markarth_market_to_treasury_house",
+						"continuous_failure_details": [],
+						"distinct_layouts": 2,
+						"issues": [
+							"Не удалось построить проходимую геометрию Transition transition_markarth_market_to_treasury_house, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+						],
+						"seed": 3429888018
+					},
+					{
+						"attempt": 2,
+						"candidate_count_tested": 8,
+						"context": "connector:transition_markarth_market_to_treasury_house",
+						"continuous_failure_details": [],
+						"distinct_layouts": 2,
+						"issues": [
+							"Не удалось построить проходимую геометрию Transition transition_markarth_market_to_treasury_house, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+						],
+						"seed": 3429992747
+					},
+					{
+						"attempt": 3,
+						"candidate_count_tested": 8,
+						"context": "connector:transition_markarth_market_to_treasury_house",
+						"continuous_failure_details": [],
+						"distinct_layouts": 2,
+						"issues": [
+							"Не удалось построить проходимую геометрию Transition transition_markarth_market_to_treasury_house, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+						],
+						"seed": 3430202205
+					},
+					{
+						"attempt": 4,
+						"candidate_count_tested": 8,
+						"context": "connector:transition_markarth_market_to_treasury_house",
+						"continuous_failure_details": [],
+						"distinct_layouts": 2,
+						"issues": [
+							"Не удалось построить проходимую геометрию Transition transition_markarth_market_to_treasury_house, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+						],
+						"seed": 3430516392
+					}
+				],
+				"selected_candidate_index": 1,
+				"selected_embedding_root": "macro_space_markarth_market",
+				"selected_score": 99.5360562915359,
+				"selection_pool_size": 8,
+				"source_diagnostics": {
+					"candidate_seeds_tested": 8,
+					"collision_iterations": 180,
+					"iterations": 220,
+					"solver": "continuous_graph_embedding"
+				}
+			},
+			"issues": [
+				"Не удалось построить проходимую геометрию Transition transition_markarth_market_to_treasury_house, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+			],
+			"scenario": "res://tests/fixtures/skyrim_forsworn_conspiracy.json"
+		}
+	],
+	"generated_at": "2026-12-23T15:14:31",
+	"schema_version": 1,
+	"summary": {
+		"continuous_pass": 11,
+		"failed": 7,
+		"legacy_pass": 2,
+		"skipped": 1,
+		"total": 21
+	}
+}
