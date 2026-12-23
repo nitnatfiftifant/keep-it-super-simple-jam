@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://d0c2nnhhyjqkp"]
+
+[ext_resource type="Script" uid="uid://etkmixl0gbg5" path="res://gameplay/procedural_architectural_level.gd" id="1"]
+
+[node name="ProceduralArchitecturalLevel" type="Node3D" unique_id=340760214]
+script = ExtResource("1")
+enable_room_composition = false
+design_path = "res://tests/fixtures/silent_hill_3_church_tarot.json"
+layout_path = "res://tests/fixtures/silent_hill_3_church_tarot.json"

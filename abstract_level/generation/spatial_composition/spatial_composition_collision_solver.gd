@@ -32,19 +32,29 @@ static func measure_collision_residual(
 
 			var pair_key: String = Relations.space_pair_key(a, b)
 
-			var clearance: float = float(
-				pair_clearance_cache.get(
-					pair_key,
-					Relations.pair_clearance(design, transition_demands, a, b)
-				)
-			)
+			var clearance: float
 
-			var required_portal: float = float(
-				portal_requirement_cache.get(
-					pair_key,
-					pair_portal_requirement(design, transition_demands, a, b)
+			if pair_clearance_cache.has(pair_key):
+				clearance = float(pair_clearance_cache[pair_key])
+			else:
+				clearance = Relations.pair_clearance(
+					design,
+					transition_demands,
+					a,
+					b
 				)
-			)
+
+			var required_portal: float
+
+			if portal_requirement_cache.has(pair_key):
+				required_portal = float(portal_requirement_cache[pair_key])
+			else:
+				required_portal = pair_portal_requirement(
+					design,
+					transition_demands,
+					a,
+					b
+				)
 
 			var delta: Vector2 = positions[b] - positions[a]
 			var half_x: float = (
@@ -197,33 +207,6 @@ static func _resolve_room_overlaps(
 		if not group_members.has(gid):
 			group_members[gid] = []
 		group_members[gid].append(sid)
-		var pair_clearance_cache: Dictionary = {}
-		var portal_requirement_cache: Dictionary = {}
-
-		for i in range(space_ids.size()):
-			var a := str(space_ids[i])
-
-			for j in range(i + 1, space_ids.size()):
-				var b := str(space_ids[j])
-
-				if int(floor_by_space[a]) != int(floor_by_space[b]):
-					continue
-
-				var pair_key := Relations.space_pair_key(a, b)
-
-				pair_clearance_cache[pair_key] = Relations.pair_clearance(
-					design,
-					transition_demands,
-					a,
-					b
-				)
-
-				portal_requirement_cache[pair_key] = pair_portal_requirement(
-					design,
-					transition_demands,
-					a,
-					b
-				)
 
 	var pair_clearance_cache: Dictionary = {}
 	var portal_requirement_cache: Dictionary = {}
@@ -299,26 +282,15 @@ static func _resolve_room_overlaps(
 				var size_a: Vector2 = room_sizes[a]
 				var size_b: Vector2 = room_sizes[b]
 
-				var clearance = Relations.pair_clearance(
-					design,
-					transition_demands,
-					a,
-					b
-				)
+				var pair_key: String = Relations.space_pair_key(a, b)
+				var clearance: float = float(pair_clearance_cache[pair_key])
+				var required_portal: float = float(portal_requirement_cache[pair_key])
 
-				var half_x := (size_a.x + size_b.x) * 0.5
-				var half_y := (size_a.y + size_b.y) * 0.5
+				var half_x: float = (size_a.x + size_b.x) * 0.5
+				var half_y: float = (size_a.y + size_b.y) * 0.5
 
-				var overlap_x = half_x + clearance - absf(delta.x)
-				var overlap_y = half_y + clearance - absf(delta.y)
-
-				var pair_key := Relations.space_pair_key(a, b)
-				var required_portal := pair_portal_requirement(
-					design,
-					transition_demands,
-					a,
-					b
-				)
+				var overlap_x: float = half_x + clearance - absf(delta.x)
+				var overlap_y: float = half_y + clearance - absf(delta.y)
 
 				var relative_correction := Vector2.ZERO
 				var violation := 0.0

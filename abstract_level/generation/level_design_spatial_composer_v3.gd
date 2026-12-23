@@ -54,7 +54,9 @@ static func _measure_collision_residual(
 		room_sizes,
 		floor_by_space,
 		positions,
-		portal_constraints
+		portal_constraints,
+		{},
+		{}
 	)
 
 static func _resolve_room_overlaps(
