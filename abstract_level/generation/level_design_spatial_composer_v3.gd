@@ -339,8 +339,24 @@ static func _compose_single_candidate(
 		start_id
 	)
 	if not bool(collision_result.get("valid", false)):
-		return {"success": false, "issues": [str(collision_result.get("reason", "Не удалось устранить пересечения помещений."))]}
-
+		return {
+			"success": false,
+			"issues": [
+				str(collision_result.get(
+					"reason",
+					"Не удалось устранить пересечения помещений."
+				))
+			],
+			"diagnostics": {
+				"collision_solver": collision_result.get(
+					"diagnostics",
+					{}
+				).duplicate(true),
+				"collision_corrections": int(
+					collision_result.get("corrections", 0)
+				)
+			}
+		}
 	var layout := _build_layout(
 		design,
 		demands,
@@ -741,9 +757,6 @@ static func _relax_positions(
 				positions[str(member_value)] = next_position
 
 
-
-
-
 static func _resolve_room_overlaps(
 	design: LevelDesignModel,
 	transition_demands: Dictionary,
@@ -774,25 +787,56 @@ static func _resolve_room_overlaps(
 
 	var anchor_group := str(group_by_space.get(start_id, start_id))
 
+	# Ориентация порталов определяется один раз по исходной композиции.
+	# Она не может переключаться в процессе решения.
+	var portal_axis_by_pair: Dictionary = {}
+	var portal_pair_count := 0
+
+	for i in range(space_ids.size()):
+		var a := str(space_ids[i])
+
+		for j in range(i + 1, space_ids.size()):
+			var b := str(space_ids[j])
+
+			if int(floor_by_space[a]) != int(floor_by_space[b]):
+				continue
+
+			var required_portal := _pair_portal_requirement(
+				design,
+				transition_demands,
+				a,
+				b
+			)
+
+			if required_portal <= 0.0:
+				continue
+
+			var initial_delta: Vector2 = (
+				initial_positions[b] - initial_positions[a]
+			)
+
+			var portal_axis_x := _portal_axis_x_for_pair(
+				initial_delta,
+				room_sizes[a],
+				room_sizes[b],
+				required_portal
+			)
+
+			portal_axis_by_pair[a + "::" + b] = portal_axis_x
+			portal_pair_count += 1
+
 	var corrections := 0
 	var iterations_used := 0
 	var total_group_displacement := 0.0
 	var termination_reason := "iteration_limit"
 
-	var max_overlap := 0.0
-	var max_overlap_pair := ""
-	var max_portal_deficit := 0.0
-	var max_portal_pair := ""
+	var peak_constraint_violation := 0.0
+	var peak_violation_pair := ""
 
-	# Gauss-Seidel:
-	# Каждая коррекция немедленно применяется к positions.
-	# Следующая пара использует уже обновлённые координаты.
 	for iteration in range(MAX_ITERATIONS):
 		iterations_used = iteration + 1
 
 		var applied_any := false
-		var iteration_max_violation := 0.0
-		var iteration_max_pair := ""
 
 		for i in range(space_ids.size()):
 			var a := str(space_ids[i])
@@ -826,6 +870,7 @@ static func _resolve_room_overlaps(
 				var overlap_x := half_x + clearance - absf(delta.x)
 				var overlap_y := half_y + clearance - absf(delta.y)
 
+				var pair_key := a + "::" + b
 				var required_portal := _pair_portal_requirement(
 					design,
 					transition_demands,
@@ -837,17 +882,17 @@ static func _resolve_room_overlaps(
 				var violation := 0.0
 
 				if required_portal > 0.0:
-					var portal_axis_x := _portal_axis_x_for_pair(
-						delta,
-						size_a,
-						size_b,
-						required_portal
+					# Ось берётся из зафиксированной таблицы.
+					var portal_axis_x := bool(
+						portal_axis_by_pair.get(pair_key, true)
 					)
 
-					# Касательное направление определяет ширину портала.
 					var tangent_extent := half_y if portal_axis_x else half_x
 					var tangent_delta := delta.y if portal_axis_x else delta.x
-					var maximum_tangent_offset := tangent_extent - required_portal
+
+					var maximum_tangent_offset := (
+						tangent_extent - required_portal
+					)
 
 					if maximum_tangent_offset < -VALIDATION_EPSILON:
 						return {
@@ -859,10 +904,12 @@ static func _resolve_room_overlaps(
 							],
 							"corrections": corrections,
 							"diagnostics": {
+								"solver": "gauss_seidel_locked_portal_axes",
 								"iterations": iterations_used,
 								"termination_reason": "portal_impossible",
-								"failed_pair": "%s / %s" % [a, b],
-								"required_portal": required_portal
+								"failed_pair": pair_key,
+								"required_portal": required_portal,
+								"portal_axis_x": portal_axis_x
 							}
 						}
 
@@ -891,13 +938,11 @@ static func _resolve_room_overlaps(
 
 						violation = maxf(violation, tangent_excess)
 
-					# Нормальное направление обеспечивает зазор
-					# для connector или контакт для shared_wall.
 					var normal_delta := delta.x if portal_axis_x else delta.y
 					var normal_extent := half_x if portal_axis_x else half_y
 
-					var normal_penetration := normal_extent + clearance - absf(
-						normal_delta
+					var normal_penetration := (
+						normal_extent + clearance - absf(normal_delta)
 					)
 
 					if normal_penetration > SOLVER_EPSILON:
@@ -918,7 +963,10 @@ static func _resolve_room_overlaps(
 						else:
 							relative_correction.y += normal_push
 
-						violation = maxf(violation, normal_penetration)
+						violation = maxf(
+							violation,
+							normal_penetration
+						)
 
 				elif overlap_x > SOLVER_EPSILON and overlap_y > SOLVER_EPSILON:
 					# Несвязанные пространства раздвигаются
@@ -927,7 +975,10 @@ static func _resolve_room_overlaps(
 						var sx := signf(delta.x)
 
 						if absf(sx) < SOLVER_EPSILON:
-							sx = 1.0 if posmod((a + b).hash(), 2) == 0 else -1.0
+							sx = 1.0 if posmod(
+								(a + b).hash(),
+								2
+							) == 0 else -1.0
 
 						relative_correction.x = sx * (
 							overlap_x + CONTACT_MARGIN
@@ -937,7 +988,10 @@ static func _resolve_room_overlaps(
 						var sy := signf(delta.y)
 
 						if absf(sy) < SOLVER_EPSILON:
-							sy = 1.0 if posmod((a + b).hash(), 2) == 0 else -1.0
+							sy = 1.0 if posmod(
+								(a + b).hash(),
+								2
+							) == 0 else -1.0
 
 						relative_correction.y = sy * (
 							overlap_y + CONTACT_MARGIN
@@ -958,10 +1012,10 @@ static func _resolve_room_overlaps(
 						],
 						"corrections": corrections,
 						"diagnostics": {
+							"solver": "gauss_seidel_locked_portal_axes",
 							"iterations": iterations_used,
 							"termination_reason": "constraint_inside_vertical_group",
-							"failed_pair": "%s / %s" % [a, b],
-							"required_portal": required_portal,
+							"failed_pair": pair_key,
 							"overlap_x": overlap_x,
 							"overlap_y": overlap_y
 						}
@@ -979,14 +1033,13 @@ static func _resolve_room_overlaps(
 						],
 						"corrections": corrections,
 						"diagnostics": {
+							"solver": "gauss_seidel_locked_portal_axes",
 							"iterations": iterations_used,
 							"termination_reason": "both_groups_anchored",
-							"failed_pair": "%s / %s" % [a, b]
+							"failed_pair": pair_key
 						}
 					}
 
-				# Немедленно перемещаем группы.
-				# Следующая пара уже увидит новые координаты.
 				if movable_a and movable_b:
 					var offset_a := -relative_correction * 0.5 * DAMPING
 					var offset_b := relative_correction * 0.5 * DAMPING
@@ -1031,20 +1084,18 @@ static func _resolve_room_overlaps(
 				applied_any = true
 				corrections += 1
 
-				if violation > iteration_max_violation:
-					iteration_max_violation = violation
-					iteration_max_pair = "%s / %s" % [a, b]
-
-		max_overlap = maxf(max_overlap, iteration_max_violation)
-
-		if iteration_max_violation > 0.0:
-			max_overlap_pair = iteration_max_pair
+				if violation > peak_constraint_violation:
+					peak_constraint_violation = violation
+					peak_violation_pair = pair_key
 
 		if not applied_any:
 			termination_reason = "converged"
 			break
 
-	# Строгая проверка физических пересечений.
+	# Финальная проверка физических пересечений.
+	var final_max_overlap := 0.0
+	var final_max_overlap_pair := ""
+
 	for i in range(space_ids.size()):
 		var a := str(space_ids[i])
 
@@ -1075,10 +1126,13 @@ static func _resolve_room_overlaps(
 				- absf(delta.y)
 			)
 
-			if (
-				overlap_x > VALIDATION_EPSILON
-				and overlap_y > VALIDATION_EPSILON
-			):
+			var pair_overlap := minf(overlap_x, overlap_y)
+
+			if overlap_x > VALIDATION_EPSILON and overlap_y > VALIDATION_EPSILON:
+				if pair_overlap > final_max_overlap:
+					final_max_overlap = pair_overlap
+					final_max_overlap_pair = a + " / " + b
+
 				return {
 					"valid": false,
 					"reason": "После разрешения коллизий пересекаются пространства %s и %s: penetration X=%.3f, Z=%.3f." % [
@@ -1089,18 +1143,24 @@ static func _resolve_room_overlaps(
 					],
 					"corrections": corrections,
 					"diagnostics": {
+						"solver": "gauss_seidel_locked_portal_axes",
 						"iterations": iterations_used,
 						"termination_reason": "unresolved_room_overlap",
-						"failed_pair": "%s / %s" % [a, b],
+						"failed_pair": a + " / " + b,
 						"overlap_x": overlap_x,
 						"overlap_y": overlap_y,
-						"max_overlap": max_overlap,
-						"max_overlap_pair": max_overlap_pair,
-						"total_group_displacement": total_group_displacement
+						"final_max_overlap": pair_overlap,
+						"peak_constraint_violation": peak_constraint_violation,
+						"peak_violation_pair": peak_violation_pair,
+						"total_group_displacement": total_group_displacement,
+						"portal_pair_count": portal_pair_count
 					}
 				}
 
-	# Отдельная проверка ширины всех порталов.
+	# Финальная проверка ширины порталов по тем же зафиксированным осям.
+	var max_portal_deficit := 0.0
+	var max_portal_pair := ""
+
 	for i in range(space_ids.size()):
 		var a := str(space_ids[i])
 
@@ -1120,14 +1180,12 @@ static func _resolve_room_overlaps(
 			if required <= 0.0:
 				continue
 
-			var delta: Vector2 = positions[b] - positions[a]
-
-			var portal_axis_x := _portal_axis_x_for_pair(
-				delta,
-				room_sizes[a],
-				room_sizes[b],
-				required
+			var pair_key := a + "::" + b
+			var portal_axis_x := bool(
+				portal_axis_by_pair.get(pair_key, true)
 			)
+
+			var delta: Vector2 = positions[b] - positions[a]
 
 			var tangent_overlap = (
 				(room_sizes[a].y + room_sizes[b].y) * 0.5 - absf(delta.y)
@@ -1138,8 +1196,8 @@ static func _resolve_room_overlaps(
 			var deficit = required - tangent_overlap
 
 			if deficit > VALIDATION_EPSILON:
-				max_portal_deficit = maxf(max_portal_deficit, deficit)
-				max_portal_pair = "%s / %s" % [a, b]
+				max_portal_deficit = deficit
+				max_portal_pair = a + " / " + b
 
 				return {
 					"valid": false,
@@ -1151,17 +1209,18 @@ static func _resolve_room_overlaps(
 					],
 					"corrections": corrections,
 					"diagnostics": {
+						"solver": "gauss_seidel_locked_portal_axes",
 						"iterations": iterations_used,
 						"termination_reason": "unresolved_portal_width",
 						"failed_pair": max_portal_pair,
 						"portal_overlap": tangent_overlap,
 						"portal_required": required,
 						"portal_deficit": deficit,
+						"portal_axis_x": portal_axis_x,
 						"total_group_displacement": total_group_displacement
 					}
 				}
 
-	# Фактическое смещение относительно начальной композиции.
 	var maximum_space_displacement := 0.0
 	var maximum_displacement_space := ""
 
@@ -1175,17 +1234,18 @@ static func _resolve_room_overlaps(
 			maximum_displacement_space = sid
 
 	var final_diagnostics := {
-		"solver": "gauss_seidel",
+		"solver": "gauss_seidel_locked_portal_axes",
 		"iterations": iterations_used,
 		"termination_reason": termination_reason,
 		"corrections": corrections,
-		"max_overlap": max_overlap,
-		"max_overlap_pair": max_overlap_pair,
+		"peak_constraint_violation": peak_constraint_violation,
+		"peak_violation_pair": peak_violation_pair,
 		"max_portal_deficit": max_portal_deficit,
 		"max_portal_pair": max_portal_pair,
 		"total_group_displacement": total_group_displacement,
 		"maximum_space_displacement": maximum_space_displacement,
 		"maximum_displacement_space": maximum_displacement_space,
+		"portal_pair_count": portal_pair_count,
 		"vertical_group_count": group_members.size(),
 		"anchor_group": anchor_group
 	}
@@ -1195,7 +1255,6 @@ static func _resolve_room_overlaps(
 		"corrections": corrections,
 		"diagnostics": final_diagnostics
 	}
-
 
 
 static func _portal_axis_x_for_pair(
