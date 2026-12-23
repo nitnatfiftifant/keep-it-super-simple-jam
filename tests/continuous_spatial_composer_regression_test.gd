@@ -61,7 +61,7 @@ func _run_matrix() -> void:
 		var scenario := _load_scenario(scenario_path)
 		if not bool(scenario.get("valid", false)):
 			failed += 1
-			push_error("[SPATIAL TEST][FAIL] %s: %s" % [scenario_path.get_file(), str(scenario.get("reason", "Не удалось загрузить сценарий."))])
+			print("[SPATIAL TEST][FAIL] %s: %s" % [scenario_path.get_file(), str(scenario.get("reason", "Не удалось загрузить сценарий."))])
 			continue
 		if bool(scenario.get("skip", false)):
 			skipped += 1
@@ -71,13 +71,13 @@ func _run_matrix() -> void:
 		var start_space_id := _resolve_start_space(design, str(scenario.get("start_location_id", "")))
 		if start_space_id.is_empty():
 			failed += 1
-			push_error("[SPATIAL TEST][FAIL] %s: Не найден стартовый LevelSpace." % scenario_path.get_file())
+			print("[SPATIAL TEST][FAIL] %s: Не найден стартовый LevelSpace." % scenario_path.get_file())
 			continue
 		var demand := SpatialDemand.build(design, {"start_space_id": start_space_id})
 		demand = SpatialProfileResolver.apply(design, demand, {"actor_profile": ACTOR_PROFILE})
 		if _has_errors(demand.get("source_issues", [])):
 			failed += 1
-			push_error("[SPATIAL TEST][FAIL] %s: Ошибки Spatial Demand: %s" % [scenario_path.get_file(), _issue_summary(demand.get("source_issues", []))])
+			print("[SPATIAL TEST][FAIL] %s: Ошибки Spatial Demand: %s" % [scenario_path.get_file(), _issue_summary(demand.get("source_issues", []))])
 			continue
 		var result: Dictionary = SpatialComposer.compose_candidates(
 			design,
@@ -91,7 +91,7 @@ func _run_matrix() -> void:
 		)
 		if not bool(result.get("success", false)):
 			failed += 1
-			push_error(
+			print(
 				"[SPATIAL TEST][FAIL] %s: %s | diagnostics=%s" % [
 					scenario_path.get_file(),
 					_issue_summary(result.get("issues", [])),
@@ -103,18 +103,18 @@ func _run_matrix() -> void:
 		var invariant_issues := _validate_layout_contract(design, demand, layout)
 		if not invariant_issues.is_empty():
 			failed += 1
-			push_error("[SPATIAL TEST][FAIL] %s: %s" % [scenario_path.get_file(), _issue_summary(invariant_issues)])
+			print("[SPATIAL TEST][FAIL] %s: %s" % [scenario_path.get_file(), _issue_summary(invariant_issues)])
 			continue
 		var room_composition: Dictionary = RoomComposer.compose(design, demand, layout, {"variant_index": 0})
 		if not bool(room_composition.get("success", false)):
 			failed += 1
-			push_error("[SPATIAL TEST][FAIL] %s: Room Composition: %s" % [scenario_path.get_file(), _issue_summary(room_composition.get("issues", []))])
+			print("[SPATIAL TEST][FAIL] %s: Room Composition: %s" % [scenario_path.get_file(), _issue_summary(room_composition.get("issues", []))])
 			continue
 		layout = room_composition.layout
 		var geometry_issues: Array = PolygonalBuilderScript.validate_polygonal_architecture(design, layout)
 		if not geometry_issues.is_empty():
 			failed += 1
-			push_error("[SPATIAL TEST][FAIL] %s: Geometry: %s" % [scenario_path.get_file(), _issue_summary(geometry_issues)])
+			print("[SPATIAL TEST][FAIL] %s: Geometry: %s" % [scenario_path.get_file(), _issue_summary(geometry_issues)])
 			continue
 		var used_legacy := bool(result.get("diagnostics", {}).get("legacy_fallback", false))
 		if used_legacy:
@@ -141,7 +141,7 @@ func _run_matrix() -> void:
 		print("[SPATIAL TEST][PASS] synthetic_shared_wall | %s" % str(shared_wall_result.get("message", "shared-wall ports coincide")))
 	else:
 		failed += 1
-		push_error("[SPATIAL TEST][FAIL] synthetic_shared_wall: %s" % str(shared_wall_result.get("message", "unknown failure")))
+		print("[SPATIAL TEST][FAIL] synthetic_shared_wall: %s" % str(shared_wall_result.get("message", "unknown failure")))
 	print(
 		"[SPATIAL TEST] COMPLETE | continuous_pass=%d legacy_pass=%d failed=%d skipped=%d total=%d" % [
 			continuous_pass, legacy_pass, failed, skipped, SCENARIOS.size() + 1

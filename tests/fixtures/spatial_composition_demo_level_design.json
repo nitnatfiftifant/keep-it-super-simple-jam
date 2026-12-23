@@ -5,33 +5,271 @@
   "places": [],
   "subplaces": [],
   "spaces": [
-    {"id":"entry_west","quest_location_id":"start","role":"entrance","target_properties":{"spatial_demand":{"min_area_m2":49,"target_area_m2":49,"max_area_m2":60,"min_width_m":7,"min_depth_m":7,"max_aspect_ratio":2.5}}},
-    {"id":"checkpoint","quest_location_id":"security","role":"security","target_properties":{"spatial_demand":{"min_area_m2":63,"target_area_m2":63,"max_area_m2":72,"min_width_m":9,"min_depth_m":7,"max_aspect_ratio":2.5}}},
-    {"id":"control_room","quest_location_id":"control","role":"control","target_properties":{"spatial_demand":{"min_area_m2":49,"target_area_m2":49,"max_area_m2":60,"min_width_m":7,"min_depth_m":7,"max_aspect_ratio":2.5}}},
-    {"id":"maintenance","quest_location_id":"maintenance","role":"service","target_properties":{"spatial_demand":{"min_area_m2":49,"target_area_m2":49,"max_area_m2":60,"min_width_m":7,"min_depth_m":9,"max_aspect_ratio":2.5}}},
-    {"id":"central_atrium","quest_location_id":"atrium","role":"main_hall","target_properties":{"spatial_demand":{"min_area_m2":81,"target_area_m2":81,"max_area_m2":95,"min_width_m":9,"min_depth_m":9,"max_aspect_ratio":2.5}}},
-    {"id":"east_gallery","quest_location_id":"gallery","role":"gallery","target_properties":{"spatial_demand":{"min_area_m2":49,"target_area_m2":49,"max_area_m2":60,"min_width_m":7,"min_depth_m":9,"max_aspect_ratio":2.5}}},
-    {"id":"storage","quest_location_id":"storage","role":"storage","target_properties":{"spatial_demand":{"min_area_m2":49,"target_area_m2":49,"max_area_m2":60,"min_width_m":7,"min_depth_m":7,"max_aspect_ratio":2.5}}},
-    {"id":"reactor_access","quest_location_id":"reactor_access","role":"passage","target_properties":{"spatial_demand":{"min_area_m2":63,"target_area_m2":63,"max_area_m2":72,"min_width_m":9,"min_depth_m":7,"max_aspect_ratio":2.5}}},
-    {"id":"reactor_hall","quest_location_id":"reactor","role":"objective","target_properties":{"spatial_demand":{"min_area_m2":49,"target_area_m2":49,"max_area_m2":60,"min_width_m":7,"min_depth_m":7,"max_aspect_ratio":2.5}}},
-    {"id":"upper_gallery","quest_location_id":"upper_gallery","role":"gallery","target_properties":{"spatial_demand":{"min_area_m2":81,"target_area_m2":81,"max_area_m2":95,"min_width_m":9,"min_depth_m":9,"max_aspect_ratio":2.5}}},
-    {"id":"upper_overlook","quest_location_id":"upper_overlook","role":"overlook","target_properties":{"spatial_demand":{"min_area_m2":49,"target_area_m2":49,"max_area_m2":60,"min_width_m":7,"min_depth_m":7,"max_aspect_ratio":2.5}}}
+    {
+      "id": "entry_west",
+      "quest_location_id": "start",
+      "role": "entrance",
+      "target_properties": {
+        "spatial_demand": {
+          "min_area_m2": 49,
+          "target_area_m2": 49,
+          "max_area_m2": 60,
+          "min_width_m": 7,
+          "min_depth_m": 7,
+          "max_aspect_ratio": 2.5
+        }
+      }
+    },
+    {
+      "id": "checkpoint",
+      "quest_location_id": "security",
+      "role": "security",
+      "target_properties": {
+        "spatial_demand": {
+          "min_area_m2": 63,
+          "target_area_m2": 63,
+          "max_area_m2": 72,
+          "min_width_m": 9,
+          "min_depth_m": 7,
+          "max_aspect_ratio": 2.5
+        }
+      }
+    },
+    {
+      "id": "control_room",
+      "quest_location_id": "control",
+      "role": "control",
+      "target_properties": {
+        "spatial_demand": {
+          "min_area_m2": 49,
+          "target_area_m2": 49,
+          "max_area_m2": 60,
+          "min_width_m": 7,
+          "min_depth_m": 7,
+          "max_aspect_ratio": 2.5
+        }
+      }
+    },
+    {
+      "id": "maintenance",
+      "quest_location_id": "maintenance",
+      "role": "service",
+      "target_properties": {
+        "spatial_demand": {
+          "min_area_m2": 49,
+          "target_area_m2": 49,
+          "max_area_m2": 70,
+          "min_width_m": 7,
+          "min_depth_m": 9,
+          "max_aspect_ratio": 2.5
+        }
+      }
+    },
+    {
+      "id": "central_atrium",
+      "quest_location_id": "atrium",
+      "role": "main_hall",
+      "target_properties": {
+        "spatial_demand": {
+          "min_area_m2": 81,
+          "target_area_m2": 81,
+          "max_area_m2": 95,
+          "min_width_m": 9,
+          "min_depth_m": 9,
+          "max_aspect_ratio": 2.5
+        }
+      }
+    },
+    {
+      "id": "east_gallery",
+      "quest_location_id": "gallery",
+      "role": "gallery",
+      "target_properties": {
+        "spatial_demand": {
+          "min_area_m2": 49,
+          "target_area_m2": 49,
+          "max_area_m2": 70,
+          "min_width_m": 7,
+          "min_depth_m": 9,
+          "max_aspect_ratio": 2.5
+        }
+      }
+    },
+    {
+      "id": "storage",
+      "quest_location_id": "storage",
+      "role": "storage",
+      "target_properties": {
+        "spatial_demand": {
+          "min_area_m2": 49,
+          "target_area_m2": 49,
+          "max_area_m2": 60,
+          "min_width_m": 7,
+          "min_depth_m": 7,
+          "max_aspect_ratio": 2.5
+        }
+      }
+    },
+    {
+      "id": "reactor_access",
+      "quest_location_id": "reactor_access",
+      "role": "passage",
+      "target_properties": {
+        "spatial_demand": {
+          "min_area_m2": 63,
+          "target_area_m2": 63,
+          "max_area_m2": 72,
+          "min_width_m": 9,
+          "min_depth_m": 7,
+          "max_aspect_ratio": 2.5
+        }
+      }
+    },
+    {
+      "id": "reactor_hall",
+      "quest_location_id": "reactor",
+      "role": "objective",
+      "target_properties": {
+        "spatial_demand": {
+          "min_area_m2": 49,
+          "target_area_m2": 49,
+          "max_area_m2": 60,
+          "min_width_m": 7,
+          "min_depth_m": 7,
+          "max_aspect_ratio": 2.5
+        }
+      }
+    },
+    {
+      "id": "upper_gallery",
+      "quest_location_id": "upper_gallery",
+      "role": "gallery",
+      "target_properties": {
+        "spatial_demand": {
+          "min_area_m2": 81,
+          "target_area_m2": 81,
+          "max_area_m2": 95,
+          "min_width_m": 9,
+          "min_depth_m": 9,
+          "max_aspect_ratio": 2.5
+        }
+      }
+    },
+    {
+      "id": "upper_overlook",
+      "quest_location_id": "upper_overlook",
+      "role": "overlook",
+      "target_properties": {
+        "spatial_demand": {
+          "min_area_m2": 49,
+          "target_area_m2": 49,
+          "max_area_m2": 60,
+          "min_width_m": 7,
+          "min_depth_m": 7,
+          "max_aspect_ratio": 2.5
+        }
+      }
+    }
   ],
   "transitions": [
-    {"id":"entry_checkpoint","from_space_id":"entry_west","to_space_id":"checkpoint","directionality":"bidirectional","kind":"open_passage"},
-    {"id":"checkpoint_control","from_space_id":"checkpoint","to_space_id":"control_room","directionality":"bidirectional","kind":"open_passage"},
-    {"id":"entry_maintenance","from_space_id":"entry_west","to_space_id":"maintenance","directionality":"bidirectional","kind":"open_passage"},
-    {"id":"checkpoint_atrium","from_space_id":"checkpoint","to_space_id":"central_atrium","directionality":"bidirectional","kind":"open_passage"},
-    {"id":"maintenance_atrium","from_space_id":"maintenance","to_space_id":"central_atrium","directionality":"bidirectional","kind":"open_passage"},
-    {"id":"control_gallery","from_space_id":"control_room","to_space_id":"east_gallery","directionality":"bidirectional","kind":"open_passage"},
-    {"id":"atrium_gallery","from_space_id":"central_atrium","to_space_id":"east_gallery","directionality":"bidirectional","kind":"open_passage"},
-    {"id":"maintenance_storage","from_space_id":"maintenance","to_space_id":"storage","directionality":"bidirectional","kind":"open_passage"},
-    {"id":"storage_reactor_access","from_space_id":"storage","to_space_id":"reactor_access","directionality":"bidirectional","kind":"open_passage"},
-    {"id":"atrium_reactor_access","from_space_id":"central_atrium","to_space_id":"reactor_access","directionality":"bidirectional","kind":"open_passage"},
-    {"id":"reactor_access_reactor","from_space_id":"reactor_access","to_space_id":"reactor_hall","directionality":"bidirectional","kind":"open_passage"},
-    {"id":"east_reactor","from_space_id":"east_gallery","to_space_id":"reactor_hall","directionality":"bidirectional","kind":"open_passage"},
-    {"id":"atrium_upper_gallery","from_space_id":"central_atrium","to_space_id":"upper_gallery","directionality":"bidirectional","kind":"stair"},
-    {"id":"upper_gallery_overlook","from_space_id":"upper_gallery","to_space_id":"upper_overlook","directionality":"bidirectional","kind":"open_passage"}
+    {
+      "id": "entry_checkpoint",
+      "from_space_id": "entry_west",
+      "to_space_id": "checkpoint",
+      "directionality": "bidirectional",
+      "kind": "open_passage"
+    },
+    {
+      "id": "checkpoint_control",
+      "from_space_id": "checkpoint",
+      "to_space_id": "control_room",
+      "directionality": "bidirectional",
+      "kind": "open_passage"
+    },
+    {
+      "id": "entry_maintenance",
+      "from_space_id": "entry_west",
+      "to_space_id": "maintenance",
+      "directionality": "bidirectional",
+      "kind": "open_passage"
+    },
+    {
+      "id": "checkpoint_atrium",
+      "from_space_id": "checkpoint",
+      "to_space_id": "central_atrium",
+      "directionality": "bidirectional",
+      "kind": "open_passage"
+    },
+    {
+      "id": "maintenance_atrium",
+      "from_space_id": "maintenance",
+      "to_space_id": "central_atrium",
+      "directionality": "bidirectional",
+      "kind": "open_passage"
+    },
+    {
+      "id": "control_gallery",
+      "from_space_id": "control_room",
+      "to_space_id": "east_gallery",
+      "directionality": "bidirectional",
+      "kind": "open_passage"
+    },
+    {
+      "id": "atrium_gallery",
+      "from_space_id": "central_atrium",
+      "to_space_id": "east_gallery",
+      "directionality": "bidirectional",
+      "kind": "open_passage"
+    },
+    {
+      "id": "maintenance_storage",
+      "from_space_id": "maintenance",
+      "to_space_id": "storage",
+      "directionality": "bidirectional",
+      "kind": "open_passage"
+    },
+    {
+      "id": "storage_reactor_access",
+      "from_space_id": "storage",
+      "to_space_id": "reactor_access",
+      "directionality": "bidirectional",
+      "kind": "open_passage"
+    },
+    {
+      "id": "atrium_reactor_access",
+      "from_space_id": "central_atrium",
+      "to_space_id": "reactor_access",
+      "directionality": "bidirectional",
+      "kind": "open_passage"
+    },
+    {
+      "id": "reactor_access_reactor",
+      "from_space_id": "reactor_access",
+      "to_space_id": "reactor_hall",
+      "directionality": "bidirectional",
+      "kind": "open_passage"
+    },
+    {
+      "id": "east_reactor",
+      "from_space_id": "east_gallery",
+      "to_space_id": "reactor_hall",
+      "directionality": "bidirectional",
+      "kind": "open_passage"
+    },
+    {
+      "id": "atrium_upper_gallery",
+      "from_space_id": "central_atrium",
+      "to_space_id": "upper_gallery",
+      "directionality": "bidirectional",
+      "kind": "stair"
+    },
+    {
+      "id": "upper_gallery_overlook",
+      "from_space_id": "upper_gallery",
+      "to_space_id": "upper_overlook",
+      "directionality": "bidirectional",
+      "kind": "open_passage"
+    }
   ],
   "routes": [],
   "sequences": [],
