@@ -742,6 +742,7 @@ static func _relax_positions(
 
 
 
+
 static func _resolve_room_overlaps(
 	design: LevelDesignModel,
 	transition_demands: Dictionary,
@@ -751,9 +752,16 @@ static func _resolve_room_overlaps(
 	positions: Dictionary,
 	start_id: String
 ) -> Dictionary:
+	const MAX_GROUP_STEP := 2.0
+	const DAMPING := 0.85
+	const CONTACT_MARGIN := 0.025
+	const SOLVER_EPSILON := 0.001
+	const VALIDATION_EPSILON := 0.02
+
 	var space_ids: Array = positions.keys()
 	space_ids.sort()
 
+	var initial_positions: Dictionary = positions.duplicate(true)
 	var group_by_space: Dictionary = vertical_groups.group_by_space
 	var group_members: Dictionary = {}
 
@@ -764,10 +772,37 @@ static func _resolve_room_overlaps(
 		group_members[gid].append(sid)
 
 	var anchor_group := str(group_by_space.get(start_id, start_id))
-	var corrections := 0
 
-	for iteration in range(OVERLAP_ITERATIONS):
-		var moved := false
+	var transition_ids: Array = design.transitions.keys()
+	transition_ids.sort()
+
+	var corrections := 0
+	var iterations_used := 0
+	var total_group_displacement := 0.0
+	var termination_reason := "iteration_limit"
+
+	var max_overlap := 0.0
+	var max_overlap_pair := ""
+	var max_portal_deficit := 0.0
+	var max_portal_pair := ""
+
+	var final_diagnostics := {}
+
+	for iteration in range(360):
+		iterations_used = iteration + 1
+
+		# Jacobi: все ограничения вычисляются по одному снимку позиций.
+		# До завершения обхода пар positions не изменяется.
+		var accumulated_offsets: Dictionary = {}
+		var contribution_counts: Dictionary = {}
+
+		for group_id: String in group_members:
+			accumulated_offsets[group_id] = Vector2.ZERO
+			contribution_counts[group_id] = 0
+
+		var iteration_corrections := 0
+		var iteration_max_violation := 0.0
+		var iteration_max_pair := ""
 
 		for i in range(space_ids.size()):
 			var a := str(space_ids[i])
@@ -778,7 +813,16 @@ static func _resolve_room_overlaps(
 				if int(floor_by_space[a]) != int(floor_by_space[b]):
 					continue
 
-				var delta: Vector2 = positions[b] - positions[a]
+				var group_a := str(group_by_space.get(a, a))
+				var group_b := str(group_by_space.get(b, b))
+
+				var position_a: Vector2 = positions[a]
+				var position_b: Vector2 = positions[b]
+				var delta := position_b - position_a
+
+				var size_a: Vector2 = room_sizes[a]
+				var size_b: Vector2 = room_sizes[b]
+
 				var clearance := _pair_clearance(
 					design,
 					transition_demands,
@@ -786,162 +830,152 @@ static func _resolve_room_overlaps(
 					b
 				)
 
-				var overlap_x = (
-					(room_sizes[a].x + room_sizes[b].x) * 0.5
-					+ clearance
-					- absf(delta.x)
-				)
+				var half_x := (size_a.x + size_b.x) * 0.5
+				var half_y := (size_a.y + size_b.y) * 0.5
 
-				var overlap_y = (
-					(room_sizes[a].y + room_sizes[b].y) * 0.5
-					+ clearance
-					- absf(delta.y)
-				)
+				var overlap_x := half_x + clearance - absf(delta.x)
+				var overlap_y := half_y + clearance - absf(delta.y)
 
-				var group_a := str(group_by_space.get(a, a))
-				var group_b := str(group_by_space.get(b, b))
-
-				if group_a == group_b and overlap_x > 0.001 and overlap_y > 0.001:
-					return {
-						"valid": false,
-						"reason": "Вертикальная группа содержит два пересекающихся пространства одного этажа: %s / %s." % [a, b]
-					}
-
-				# Ограничение ширины портала независимо от пересечения комнат.
-				# Connector предполагает физический зазор между помещениями,
-				# поэтому проверять портал только внутри overlap-ветки нельзя.
-				var required_portal_overlap := _pair_portal_requirement(
+				var required_portal := _pair_portal_requirement(
 					design,
 					transition_demands,
 					a,
 					b
 				)
 
-				if required_portal_overlap > 0.0:
-					var portal_axis_x := absf(delta.x) >= absf(delta.y)
+				var relative_correction := Vector2.ZERO
+				var violation := 0.0
 
-					var tangent_delta := (
-						delta.y if portal_axis_x else delta.x
+				if required_portal > 0.0:
+					# Связанные пространства должны иметь допустимую
+					# нормаль перехода и достаточное касательное перекрытие.
+					var portal_axis_x := _portal_axis_x_for_pair(
+						delta,
+						size_a,
+						size_b,
+						required_portal
 					)
 
-					var tangent_extent = (
-						(room_sizes[a].y + room_sizes[b].y) * 0.5
-						if portal_axis_x
-						else (room_sizes[a].x + room_sizes[b].x) * 0.5
-					)
+					var tangent_extent := half_y if portal_axis_x else half_x
+					var tangent_delta := delta.y if portal_axis_x else delta.x
+					var maximum_tangent_offset := tangent_extent - required_portal
 
-					var maximum_tangent_offset = (
-						tangent_extent - required_portal_overlap
-					)
-
-					if maximum_tangent_offset < 0.0:
+					if maximum_tangent_offset < -VALIDATION_EPSILON:
 						return {
 							"valid": false,
-							"reason": "Пространства %s и %s физически не могут обеспечить требуемую ширину портала %.2f м." % [
+							"reason": "Пространства %s и %s физически не могут обеспечить ширину портала %.2f м." % [
 								a,
 								b,
-								required_portal_overlap
-							]
+								required_portal
+							],
+							"corrections": corrections,
+							"diagnostics": {
+								"iterations": iterations_used,
+								"termination_reason": "portal_impossible",
+								"failed_pair": "%s / %s" % [a, b],
+								"required_portal": required_portal
+							}
 						}
 
-					var tangent_excess = (
-						absf(tangent_delta) - maximum_tangent_offset
+					# Касательная коррекция: центрируем допустимую
+					# область перекрытия относительно портала.
+					var tangent_excess := absf(tangent_delta) - maxf(
+						0.0,
+						maximum_tangent_offset
 					)
 
-					if tangent_excess > 0.001:
+					if tangent_excess > SOLVER_EPSILON:
 						var tangent_sign := signf(tangent_delta)
 
-						if absf(tangent_sign) < 0.01:
-							tangent_sign = (
-								1.0
-								if int((a + b).hash()) % 2 == 0
-								else -1.0
-							)
+						if absf(tangent_sign) < SOLVER_EPSILON:
+							tangent_sign = 1.0 if posmod(
+								(a + b).hash(),
+								2
+							) == 0 else -1.0
 
-						var correction := (
-							Vector2(0.0, tangent_sign * (tangent_excess + 0.02))
-							if portal_axis_x
-							else Vector2(tangent_sign * (tangent_excess + 0.02), 0.0)
+						var tangent_push := -tangent_sign * (
+							tangent_excess + CONTACT_MARGIN
 						)
 
-						var movable_a := group_a != anchor_group
-						var movable_b := group_b != anchor_group
-
-						if not movable_a and not movable_b:
-							return {
-								"valid": false,
-								"reason": "Невозможно совместить порталы закреплённых пространств %s и %s." % [
-									a,
-									b
-								]
-							}
-
-						if movable_a and movable_b:
-							_apply_group_offset(
-								group_members[group_a],
-								positions,
-								correction * 0.5
-							)
-							_apply_group_offset(
-								group_members[group_b],
-								positions,
-								-correction * 0.5
-							)
-						elif movable_a:
-							_apply_group_offset(
-								group_members[group_a],
-								positions,
-								correction
-							)
+						if portal_axis_x:
+							relative_correction.y += tangent_push
 						else:
-							_apply_group_offset(
-								group_members[group_b],
-								positions,
-								-correction
-							)
+							relative_correction.x += tangent_push
 
-						corrections += 1
-						moved = true
-						continue
+						violation = maxf(violation, tangent_excess)
 
-				# Только после коррекции портала проверяем,
-				# осталось ли физическое пересечение комнат.
-				if overlap_x <= 0.001 or overlap_y <= 0.001:
-					continue
-
-				# Обычные пары раздвигаются по оси наименьшего проникновения.
-				# Связанные пары раздвигаются по нормальной оси соединения,
-				# сохраняя ширину портала.
-				var use_x_axis = (
-					absf(delta.x) >= absf(delta.y)
-					if required_portal_overlap > 0.0
-					else overlap_x < overlap_y
-				)
-
-				var axis := Vector2.RIGHT if use_x_axis else Vector2.DOWN
-
-				var sign_value := (
-					signf(delta.x)
-					if use_x_axis
-					else signf(delta.y)
-				)
-
-				if absf(sign_value) < 0.01:
-					sign_value = (
-						1.0
-						if int((a + b).hash()) % 2 == 0
-						else -1.0
+					# Нормальная коррекция: создаём физический зазор
+					# для connector либо контакт для shared_wall.
+					var normal_delta := delta.x if portal_axis_x else delta.y
+					var normal_extent := half_x if portal_axis_x else half_y
+					var normal_penetration := normal_extent + clearance - absf(
+						normal_delta
 					)
 
-				var contact_margin := (
-					0.02 if clearance <= 0.001 else 0.08
-				)
+					if normal_penetration > SOLVER_EPSILON:
+						var normal_sign := signf(normal_delta)
 
-				var penetration = (
-					overlap_x if use_x_axis else overlap_y
-				) + contact_margin
+						if absf(normal_sign) < SOLVER_EPSILON:
+							normal_sign = 1.0 if posmod(
+								(a + b).hash(),
+								2
+							) == 0 else -1.0
 
-				var push = axis * sign_value * penetration
+						var normal_push := normal_sign * (
+							normal_penetration + CONTACT_MARGIN
+						)
+
+						if portal_axis_x:
+							relative_correction.x += normal_push
+						else:
+							relative_correction.y += normal_push
+
+						violation = maxf(violation, normal_penetration)
+
+				elif overlap_x > SOLVER_EPSILON and overlap_y > SOLVER_EPSILON:
+					# Несвязанные пространства раздвигаются по оси
+					# наименьшего проникновения.
+					if overlap_x <= overlap_y:
+						var sx := signf(delta.x)
+
+						if absf(sx) < SOLVER_EPSILON:
+							sx = 1.0 if posmod((a + b).hash(), 2) == 0 else -1.0
+
+						relative_correction.x = sx * (
+							overlap_x + CONTACT_MARGIN
+						)
+						violation = overlap_x
+					else:
+						var sy := signf(delta.y)
+
+						if absf(sy) < SOLVER_EPSILON:
+							sy = 1.0 if posmod((a + b).hash(), 2) == 0 else -1.0
+
+						relative_correction.y = sy * (
+							overlap_y + CONTACT_MARGIN
+						)
+						violation = overlap_y
+
+				if relative_correction.length_squared() <= SOLVER_EPSILON * SOLVER_EPSILON:
+					continue
+
+				if group_a == group_b:
+					return {
+						"valid": false,
+						"reason": "Невозможно разрешить пространственное ограничение внутри одной вертикальной группы: %s / %s." % [
+							a,
+							b
+						],
+						"corrections": corrections,
+						"diagnostics": {
+							"iterations": iterations_used,
+							"termination_reason": "constraint_inside_vertical_group",
+							"failed_pair": "%s / %s" % [a, b],
+							"required_portal": required_portal,
+							"overlap_x": overlap_x,
+							"overlap_y": overlap_y
+						}
+					}
 
 				var movable_a := group_a != anchor_group
 				var movable_b := group_b != anchor_group
@@ -949,40 +983,80 @@ static func _resolve_room_overlaps(
 				if not movable_a and not movable_b:
 					return {
 						"valid": false,
-						"reason": "Нельзя устранить пересечение двух закреплённых пространств."
+						"reason": "Невозможно разрешить ограничение между закреплёнными группами %s и %s." % [
+							a,
+							b
+						],
+						"corrections": corrections,
+						"diagnostics": {
+							"iterations": iterations_used,
+							"termination_reason": "both_groups_anchored",
+							"failed_pair": "%s / %s" % [a, b]
+						}
 					}
 
+				# relative_correction означает изменение (B - A).
+				# Распределяем его между подвижными группами.
 				if movable_a and movable_b:
-					_apply_group_offset(
-						group_members[group_a],
-						positions,
-						-push * 0.5
-					)
-					_apply_group_offset(
-						group_members[group_b],
-						positions,
-						push * 0.5
-					)
+					accumulated_offsets[group_a] -= relative_correction * 0.5
+					accumulated_offsets[group_b] += relative_correction * 0.5
+
+					contribution_counts[group_a] += 1
+					contribution_counts[group_b] += 1
 				elif movable_a:
-					_apply_group_offset(
-						group_members[group_a],
-						positions,
-						-push
-					)
+					accumulated_offsets[group_a] -= relative_correction
+					contribution_counts[group_a] += 1
 				else:
-					_apply_group_offset(
-						group_members[group_b],
-						positions,
-						push
-					)
+					accumulated_offsets[group_b] += relative_correction
+					contribution_counts[group_b] += 1
+
+				iteration_corrections += 1
+
+				if violation > iteration_max_violation:
+					iteration_max_violation = violation
+					iteration_max_pair = "%s / %s" % [a, b]
 
 				corrections += 1
-				moved = true
 
-		if not moved:
+		# Применяем накопленные коррекции одновременно.
+		var applied_any := false
+
+		for group_id: String in group_members:
+			if group_id == anchor_group:
+				continue
+
+			var count := int(contribution_counts[group_id])
+			if count <= 0:
+				continue
+
+			var offset_sum: Vector2 = accumulated_offsets[group_id]
+			var average_offset := offset_sum / float(count)
+			var applied_offset := average_offset * DAMPING
+
+			applied_offset = applied_offset.limit_length(MAX_GROUP_STEP)
+
+			if applied_offset.length_squared() <= SOLVER_EPSILON * SOLVER_EPSILON:
+				continue
+
+			for member_value: Variant in group_members[group_id]:
+				var member := str(member_value)
+				var current_position: Vector2 = positions[member]
+				positions[member] = current_position + applied_offset
+
+			total_group_displacement += applied_offset.length()
+			applied_any = true
+
+		max_overlap = maxf(max_overlap, iteration_max_violation)
+
+		if iteration_max_violation > 0.0:
+			max_overlap_pair = iteration_max_pair
+
+		if not applied_any:
+			termination_reason = "converged"
 			break
 
-	# Финальная проверка пересечений.
+	# Финальная проверка физических пересечений.
+	# Она не использует допуски решателя для принятия невалидного layout.
 	for i in range(space_ids.size()):
 		var a := str(space_ids[i])
 
@@ -1012,17 +1086,29 @@ static func _resolve_room_overlaps(
 				- absf(delta.y)
 			)
 
-			if overlap_x > 0.02 and overlap_y > 0.02:
+			if overlap_x > VALIDATION_EPSILON and overlap_y > VALIDATION_EPSILON:
 				return {
 					"valid": false,
-					"reason": "После разрешения коллизий пересекаются пространства %s и %s." % [
+					"reason": "После разрешения коллизий пересекаются пространства %s и %s: penetration X=%.3f, Z=%.3f." % [
 						a,
-						b
+						b,
+						overlap_x,
+						overlap_y
 					],
-					"corrections": corrections
+					"corrections": corrections,
+					"diagnostics": {
+						"iterations": iterations_used,
+						"termination_reason": "unresolved_room_overlap",
+						"failed_pair": "%s / %s" % [a, b],
+						"overlap_x": overlap_x,
+						"overlap_y": overlap_y,
+						"max_overlap": max_overlap,
+						"max_overlap_pair": max_overlap_pair,
+						"total_group_displacement": total_group_displacement
+					}
 				}
 
-	# Финальная проверка ширины порталов.
+	# Финальная проверка ширины всех порталов.
 	for i in range(space_ids.size()):
 		var a := str(space_ids[i])
 
@@ -1043,7 +1129,12 @@ static func _resolve_room_overlaps(
 				continue
 
 			var delta: Vector2 = positions[b] - positions[a]
-			var portal_axis_x := absf(delta.x) >= absf(delta.y)
+			var portal_axis_x := _portal_axis_x_for_pair(
+				delta,
+				room_sizes[a],
+				room_sizes[b],
+				required
+			)
 
 			var tangent_overlap = (
 				(room_sizes[a].y + room_sizes[b].y) * 0.5 - absf(delta.y)
@@ -1051,22 +1142,109 @@ static func _resolve_room_overlaps(
 				else (room_sizes[a].x + room_sizes[b].x) * 0.5 - absf(delta.x)
 			)
 
-			if tangent_overlap < required - 0.02:
+			var deficit = required - tangent_overlap
+
+			if deficit > VALIDATION_EPSILON:
+				max_portal_deficit = maxf(max_portal_deficit, deficit)
+				max_portal_pair = "%s / %s" % [a, b]
+
 				return {
 					"valid": false,
-					"reason": "После разрешения коллизий недостаточная ширина портала между %s и %s: %.2f м, требуется %.2f м." % [
+					"reason": "Недостаточная ширина портала между %s и %s: %.3f м, требуется %.3f м." % [
 						a,
 						b,
 						tangent_overlap,
 						required
 					],
-					"corrections": corrections
+					"corrections": corrections,
+					"diagnostics": {
+						"iterations": iterations_used,
+						"termination_reason": "unresolved_portal_width",
+						"failed_pair": max_portal_pair,
+						"portal_overlap": tangent_overlap,
+						"portal_required": required,
+						"portal_deficit": deficit,
+						"total_group_displacement": total_group_displacement
+					}
 				}
+
+	# Измеряем фактическое смещение относительно начальной композиции.
+	var maximum_space_displacement := 0.0
+	var maximum_displacement_space := ""
+
+	for sid: String in space_ids:
+		var initial_position: Vector2 = initial_positions[sid]
+		var final_position: Vector2 = positions[sid]
+		var displacement := initial_position.distance_to(final_position)
+
+		if displacement > maximum_space_displacement:
+			maximum_space_displacement = displacement
+			maximum_displacement_space = sid
+
+	final_diagnostics = {
+		"iterations": iterations_used,
+		"termination_reason": termination_reason,
+		"corrections": corrections,
+		"max_overlap": max_overlap,
+		"max_overlap_pair": max_overlap_pair,
+		"max_portal_deficit": max_portal_deficit,
+		"max_portal_pair": max_portal_pair,
+		"total_group_displacement": total_group_displacement,
+		"maximum_space_displacement": maximum_space_displacement,
+		"maximum_displacement_space": maximum_displacement_space,
+		"vertical_group_count": group_members.size(),
+		"anchor_group": anchor_group
+	}
 
 	return {
 		"valid": true,
-		"corrections": corrections
+		"corrections": corrections,
+		"diagnostics": final_diagnostics
 	}
+
+
+static func _portal_axis_x_for_pair(
+	delta: Vector2,
+	size_a: Vector2,
+	size_b: Vector2,
+	required_portal: float
+) -> bool:
+	var half_x := (size_a.x + size_b.x) * 0.5
+	var half_y := (size_a.y + size_b.y) * 0.5
+
+	# Если переход проходит через восточную/западную стену,
+	# ширина портала определяется перекрытием по Z.
+	var x_tangent_overlap := half_y - absf(delta.y)
+	var x_normal_gap := absf(delta.x) - half_x
+
+	# Если переход проходит через северную/южную стену,
+	# ширина портала определяется перекрытием по X.
+	var y_tangent_overlap := half_x - absf(delta.x)
+	var y_normal_gap := absf(delta.y) - half_y
+
+	var x_feasible := (
+		x_tangent_overlap >= required_portal - 0.02
+		and x_normal_gap >= -0.08
+	)
+
+	var y_feasible := (
+		y_tangent_overlap >= required_portal - 0.02
+		and y_normal_gap >= -0.08
+	)
+
+	if x_feasible and y_feasible:
+		# Если допустимы обе ориентации, выбираем более короткий зазор.
+		return x_normal_gap <= y_normal_gap
+
+	if x_feasible:
+		return true
+
+	if y_feasible:
+		return false
+
+	# Пока ни одна ориентация невалидна, выбираем ту,
+	# которая ближе к требуемой ширине портала.
+	return x_tangent_overlap >= y_tangent_overlap
 
 
 static func _pair_portal_requirement(
