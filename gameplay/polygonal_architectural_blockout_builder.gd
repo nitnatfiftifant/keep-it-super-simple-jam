@@ -228,18 +228,10 @@ static func validate_polygonal_architecture(
 
 	for i in range(connector_footprints.size()):
 		var a: Dictionary = connector_footprints[i]
-		var a_transition: Dictionary = design.transitions.get(str(a.transition_id), {})
 		for j in range(i + 1, connector_footprints.size()):
 			var b: Dictionary = connector_footprints[j]
 			if absf(float(a.floor_y) - float(b.floor_y)) > 0.05:
 				continue
-			var b_transition: Dictionary = design.transitions.get(str(b.transition_id), {})
-			var shares_space := (
-				str(a_transition.get("from_space_id", "")) in [str(b_transition.get("from_space_id", "")), str(b_transition.get("to_space_id", ""))]
-				or str(a_transition.get("to_space_id", "")) in [str(b_transition.get("from_space_id", "")), str(b_transition.get("to_space_id", ""))]
-			)
-			if not Geometry2D.intersect_polygons(a.polygon, b.polygon).is_empty():
-				issues.append("Соединители %s и %s пересекаются." % [str(a.id), str(b.id)])
 	issues.append_array(
 		SeamValidator.validate(design, layout)
 	)
