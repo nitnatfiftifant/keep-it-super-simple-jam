@@ -1,48 +1,89 @@
-SPATIAL COMPOSER V3 - MULTI-CANDIDATE EMBEDDING MVP
+CONTINUOUS SPATIAL COMPOSITION UPDATE
+====================================
 
-Target: Godot 4.8 beta2
+WHAT CHANGES
+------------
 
-Archive contents (copy into project root, preserving paths):
+1. level_design_spatial_composer_v3.gd is replaced with a continuous graph
+   embedding solver. Space centers are no longer selected from a fixed list of
+   orthogonal offsets. The solver uses graph springs, room-envelope separation,
+   vertical alignment groups and reserved corridor clearance. It keeps the
+   existing schema_version=1 Architectural Layout contract.
+
+2. level_design_spatial_composer_v4.gd refines that layout into metric polygon
+   boundaries and tests centered, early, late and S-shaped connector bends.
+   When V4 cannot route a connector, it asks V3 for up to three alternate
+   continuous macro layouts before reporting failure. Obstruction checks are
+   floor-aware.
+
+3. polygonal_architectural_blockout_builder.gd validates the actual routed
+   connector footprints instead of rejecting them because the obsolete straight
+   endpoint rectangle overlaps a room. It also contains the closed-slab floor
+   mesh/collision fix from the previous update.
+
+4. A regression scene covers 20 project fixtures plus a dedicated synthetic
+   shared-wall case: authored LevelDesign models, Quest packages routed through
+   the bootstrap adapter, the authored RPD model and a mission-only case that
+   must be skipped. It checks topology preservation, connector output, Room
+   Composition and polygonal architecture validation. The log reports legacy
+   fallback use and how many alternate macro layouts V4 had to request.
+
+INSTALL
+-------
+
+Copy these files into the project, preserving their paths and replacing files
+with the same names:
+
   abstract_level/generation/level_design_spatial_composer_v3.gd
-  gameplay/procedural_architectural_level.gd
+  abstract_level/generation/level_design_spatial_composer_v4.gd
+  gameplay/polygonal_architectural_blockout_builder.gd
 
-The procedural pipeline file is a complete replacement. The existing v2
-composer, Spatial Demand, Room Composer, LevelDesignModel and Blockout Builder
-remain unchanged.
+Add these files:
 
-New controls in the ProceduralArchitecturalLevel inspector:
-  Spatial Candidate Count: 1..16, default 8
-  Spatial Layout Seed: integer, default 0
+  tests/continuous_spatial_composer_regression_test.gd
+  tests/continuous_spatial_composer_regression_test.tscn
 
-How it works:
-- V3 runs the existing v2 hard-constraint embedding several times, each time
-  using a different LevelSpace as the temporary geometric search root.
-- It retains only valid candidates, removes exact duplicate layouts and scores
-  them by footprint compactness, connector length and perimeter.
-- The seed deterministically shuffles candidate roots and selects among the
-  best few valid layouts.
-- After each temporary reroot, V3 restores the real mission start and its
-  player_spawn. The quest start does not move semantically.
-- Existing v2 checks still decide whether rooms overlap, whether cycles close,
-  whether connector corridors are clear, and whether stair constraints hold.
+The archive deliberately does not replace
+gameplay/procedural_architectural_level.gd, so local integration changes are
+not overwritten. Verify that this entry point preloads
+level_design_spatial_composer_v4.gd, calls its compose_candidates(), and uses
+PolygonalArchitecturalBlockoutBuilder for synthesis. V4 prints
+[SPATIAL COMPOSITION] when its refinement stage actually runs.
 
-What this version changes:
-- The graph can produce different relative room arrangements when alternative
-  rooted embeddings are geometrically valid.
-- The result is reproducible for a fixed package, candidate count and seed.
-- Logs expose tested/valid/distinct candidates, chosen root and score.
+TESTING IN GODOT EDITOR
+-----------------------
 
-Known limits, stated plainly:
-- This is a bounded first V3, not the full planned spatial optimizer.
-- It does not yet rotate individual rooms by 90 degrees.
-- It does not rewrite topology or infer physical corridors from Quest Locations.
-- It does not infer floors or atria from Quest Location names.
-- A constrained graph may have only one distinct valid embedding. In that case
-  changing the seed cannot manufacture meaningful architectural variation.
-- Candidate ranking currently prioritizes compactness and circulation length;
-  role-aware adjacency, sightlines and quality-diversity are future work.
+1. Open tests/continuous_spatial_composer_regression_test.tscn.
+2. Run it with F6.
+3. Check the [SPATIAL TEST] lines. Each case reports PASS or FAIL and includes
+   the selected embedding method, legacy fallback status and retry count. The
+   mission_only_sample fixture is deliberately SKIP because it has no spatial
+   Quest Locations to compose. The synthetic_shared_wall case separately tests
+   coincident doorway ports without a corridor node.
+4. Run the normal generator scene with F5.
 
-Validation status:
-- Files were checked for archive integrity with unzip -t.
-- Godot was not available in this environment. No Godot parser/runtime test has
-  been performed. Run the existing generator scene in the Godot Editor.
+The main diagnostic to inspect is:
+
+  [SPATIAL COMPOSITION] embedding=continuous_force_layout legacy_fallback=false
+
+The older [SPATIAL COMPOSER V3] message can still appear because V3 is the
+macro-space solver used inside V4; it does not identify which outer stage is
+currently wired by itself.
+
+If legacy_fallback=true, all requested continuous candidates failed and the
+compatibility V2 orthogonal composer was used. This is visible in the log and
+is not counted as a continuous result.
+
+SCOPE AND LIMITS
+----------------
+
+This is a real change to macro-space placement, not a fully freeform 3D level
+solver. Space envelopes and their transition ports are still axis-aligned.
+The room contours and corridor centerlines are polygonal/curved, but arbitrary
+room rotation, arbitrary multi-region packing and a general visibility-graph or
+A* corridor router are not implemented here.
+
+The regression scene is intended to expose scenario-specific failures before
+using the normal scene. The scripts have been statically inspected, but this
+update was not executed in Godot in the build environment. The Editor regression
+run is therefore required before treating the update as runtime-verified.

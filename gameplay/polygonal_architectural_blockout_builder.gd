@@ -137,7 +137,16 @@ static func validate_polygonal_architecture(
 		layout
 	)
 	for issue_value: Variant in legacy_issues:
-		issues.append(str(issue_value))
+		var message := str(issue_value)
+		# The legacy validator checks the straight endpoint-to-endpoint corridor
+		# rectangle. V4 replaces that physical footprint with a routed polygon and
+		# validates it below, so retaining these old broad-phase errors would
+		# reject a valid detour around an intervening room.
+		if message.begins_with("Соединитель ") and message.contains("пересекает постороннее пространство"):
+			continue
+		if message.begins_with("Соединители ") and message.contains("пересекаются"):
+			continue
+		issues.append(message)
 
 	var seen: Dictionary = {}
 	for raw_space: Variant in layout.get("spaces", []):
@@ -171,6 +180,7 @@ static func validate_polygonal_architecture(
 			continue
 		var connector: Dictionary = raw_connector
 		if not connector.has("footprint"):
+			issues.append("Соединитель %s не содержит полигонального footprint." % str(connector.get("connector_id", "?")))
 			continue
 		var footprint := _to_polygon_static(connector.footprint)
 		var connector_id := str(connector.get("connector_id", "?"))
@@ -180,9 +190,12 @@ static func validate_polygonal_architecture(
 		if Geometry2D.triangulate_polygon(footprint).is_empty():
 			issues.append("Контур соединителя %s не триангулируется." % connector_id)
 			continue
+		var connector_start: Array = connector.get("start", [])
+		var connector_floor_y := float(connector_start[1]) if connector_start.size() == 3 else 0.0
 		connector_footprints.append({
 			"id": connector_id,
 			"polygon": footprint,
+			"floor_y": connector_floor_y,
 			"transition_id": str(connector.get("transition_id", ""))
 		})
 
@@ -204,6 +217,9 @@ static func validate_polygonal_architecture(
 			var unrelated_space_id := str(unrelated_space.get("space_id", ""))
 			if unrelated_space_id in [from_id, to_id]:
 				continue
+			var room_center: Array = unrelated_space.get("center", [])
+			if room_center.size() != 3 or absf(float(room_center[1]) - float(connector_entry.floor_y)) > 0.05:
+				continue
 			var room_polygon := _to_polygon_static(unrelated_space.get("boundary", []))
 			if room_polygon.size() >= 3 and not Geometry2D.intersect_polygons(connector_polygon, room_polygon).is_empty():
 				issues.append("Соединитель %s пересекает постороннее пространство %s." % [str(connector_entry.id), unrelated_space_id])
@@ -213,6 +229,8 @@ static func validate_polygonal_architecture(
 		var a_transition: Dictionary = design.transitions.get(str(a.transition_id), {})
 		for j in range(i + 1, connector_footprints.size()):
 			var b: Dictionary = connector_footprints[j]
+			if absf(float(a.floor_y) - float(b.floor_y)) > 0.05:
+				continue
 			var b_transition: Dictionary = design.transitions.get(str(b.transition_id), {})
 			var shares_space := (
 				str(a_transition.get("from_space_id", "")) in [str(b_transition.get("from_space_id", "")), str(b_transition.get("to_space_id", ""))]
@@ -311,25 +329,60 @@ func _build_polygon_floor(
 	floor_y: float,
 	thickness: float
 ) -> void:
-	var faces := _triangulated_faces(polygons, floor_y)
+	# Build a closed slab rather than a zero-thickness, single-sided triangle
+	# sheet. A flat sheet is easy to cull from the wrong side and gives the
+	# physics engine no robust edge volume. floor_y is the walkable top surface.
+	var slab_thickness := maxf(thickness, 0.05)
+	var faces := _extruded_polygon_faces(
+		polygons,
+		floor_y,
+		slab_thickness
+	)
 	if faces.is_empty():
 		push_error("[POLYGONAL ARCHITECTURE] Не удалось триангулировать пол %s." % space_id)
 		return
+
 	var body := StaticBody3D.new()
 	body.name = "PolygonFloor_%s" % space_id
 	body.collision_layer = 1
 	body.collision_mask = 1
+
 	var collision := CollisionShape3D.new()
 	var shape := ConcavePolygonShape3D.new()
 	shape.set_faces(faces)
 	collision.shape = shape
 	body.add_child(collision)
+
 	var visual := MeshInstance3D.new()
-	visual.mesh = _mesh_from_faces(faces)
-	visual.material_override = _material(FLOOR_COLOR)
+	var mesh := _mesh_from_faces(faces)
+	if mesh.get_surface_count() == 0:
+		push_error("[POLYGONAL ARCHITECTURE] Mesh пола %s не содержит поверхностей." % space_id)
+		body.free()
+		return
+	visual.mesh = mesh
+	var floor_material := _material(FLOOR_COLOR)
+	floor_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	visual.material_override = floor_material
 	body.add_child(visual)
 	add_child(body)
-	floor_piece_records.append({"space_id": space_id, "node": body, "polygon": true, "thickness": thickness})
+
+	floor_piece_records.append({
+		"space_id": space_id,
+		"node": body,
+		"polygon": true,
+		"thickness": slab_thickness,
+		"triangle_count": int(faces.size() / 3),
+		"surface_count": mesh.get_surface_count()
+	})
+	print(
+		"[POLYGONAL FLOOR] %s | triangles=%d surfaces=%d top_y=%.2f thickness=%.2f" % [
+			space_id,
+			int(faces.size() / 3),
+			mesh.get_surface_count(),
+			floor_y,
+			slab_thickness
+		]
+	)
 
 
 func _build_polygon_space_walls(
@@ -736,39 +789,106 @@ func _camera_layout_with_connector_bounds(layout: Dictionary) -> Dictionary:
 	return result
 
 
-func _triangulated_faces(polygons: Array[PackedVector2Array], y: float) -> PackedVector3Array:
+func _extruded_polygon_faces(
+	polygons: Array[PackedVector2Array],
+	top_y: float,
+	thickness: float
+) -> PackedVector3Array:
 	var faces := PackedVector3Array()
+	var bottom_y := top_y - thickness
+
 	for polygon: PackedVector2Array in polygons:
 		if polygon.size() < 3:
 			continue
+
 		var indices := Geometry2D.triangulate_polygon(polygon)
+		if indices.is_empty():
+			continue
+
+		# Top and bottom caps use explicitly oriented triangles. This avoids
+		# relying on the winding returned by Geometry2D for a 3D render surface.
 		for i in range(0, indices.size(), 3):
-			var a := polygon[indices[i]]
-			var b := polygon[indices[i + 1]]
-			var c := polygon[indices[i + 2]]
-			var va := Vector3(a.x, y, a.y)
-			var vb := Vector3(b.x, y, b.y)
-			var vc := Vector3(c.x, y, c.y)
-			if (vb - va).cross(vc - va).y < 0.0:
-				var swap := vb
-				vb = vc
-				vc = swap
-			faces.append(va)
-			faces.append(vb)
-			faces.append(vc)
+			var triangle_a := polygon[indices[i]]
+			var triangle_b := polygon[indices[i + 1]]
+			var triangle_c := polygon[indices[i + 2]]
+
+			var cap_top_a := Vector3(triangle_a.x, top_y, triangle_a.y)
+			var cap_top_b := Vector3(triangle_b.x, top_y, triangle_b.y)
+			var cap_top_c := Vector3(triangle_c.x, top_y, triangle_c.y)
+			faces.append_array(_oriented_triangle(cap_top_a, cap_top_b, cap_top_c, Vector3.UP))
+
+			var cap_bottom_a := Vector3(triangle_a.x, bottom_y, triangle_a.y)
+			var cap_bottom_b := Vector3(triangle_b.x, bottom_y, triangle_b.y)
+			var cap_bottom_c := Vector3(triangle_c.x, bottom_y, triangle_c.y)
+			faces.append_array(_oriented_triangle(cap_bottom_a, cap_bottom_b, cap_bottom_c, Vector3.DOWN))
+
+		# Close the slab along each polygon boundary. When a floor opening was
+		# subtracted, each remaining polygon piece gets its own closed boundary.
+		var winding := _signed_area_static(polygon)
+		for edge_index in range(polygon.size()):
+			var edge_start := polygon[edge_index]
+			var edge_end := polygon[(edge_index + 1) % polygon.size()]
+			var edge := edge_end - edge_start
+			if edge.length() <= POLYGON_EPSILON:
+				continue
+
+			var outward_2d := Vector2(edge.y, -edge.x)
+			if winding < 0.0:
+				outward_2d = -outward_2d
+			var outward := Vector3(outward_2d.x, 0.0, outward_2d.y).normalized()
+
+			var wall_top_start := Vector3(edge_start.x, top_y, edge_start.y)
+			var wall_top_end := Vector3(edge_end.x, top_y, edge_end.y)
+			var wall_bottom_start := Vector3(edge_start.x, bottom_y, edge_start.y)
+			var wall_bottom_end := Vector3(edge_end.x, bottom_y, edge_end.y)
+			faces.append_array(_oriented_triangle(wall_top_start, wall_top_end, wall_bottom_end, outward))
+			faces.append_array(_oriented_triangle(wall_top_start, wall_bottom_end, wall_bottom_start, outward))
+
 	return faces
+
+
+func _oriented_triangle(
+	a: Vector3,
+	b: Vector3,
+	c: Vector3,
+	desired_normal: Vector3
+) -> PackedVector3Array:
+	var triangle := PackedVector3Array()
+	var cross := (b - a).cross(c - a)
+	if cross.length_squared() <= 0.0000001:
+		return triangle
+	if cross.dot(desired_normal) < 0.0:
+		var swap := b
+		b = c
+		c = swap
+	triangle.append(a)
+	triangle.append(b)
+	triangle.append(c)
+	return triangle
 
 
 func _mesh_from_faces(faces: PackedVector3Array) -> ArrayMesh:
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = faces
+
+	# Use actual face normals rather than assigning UP to every triangle.
+	# This matters for the newly closed side walls and underside of the slab.
 	var normals := PackedVector3Array()
-	for i in range(faces.size()):
-		normals.append(Vector3.UP)
+	for i in range(0, faces.size(), 3):
+		var normal := (faces[i + 1] - faces[i]).cross(faces[i + 2] - faces[i])
+		if normal.length_squared() <= 0.0000001:
+			normal = Vector3.UP
+		else:
+			normal = normal.normalized()
+		normals.append(normal)
+		normals.append(normal)
+		normals.append(normal)
+
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	if not faces.is_empty():
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh
 
 

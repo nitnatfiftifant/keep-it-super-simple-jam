@@ -1,19 +1,30 @@
 extends RefCounted
 class_name LevelDesignSpatialComposerV3
 
-## Multi-candidate graph embedding wrapper for Spatial Composer v2.
-##
-## V3 explores multiple valid embedding roots instead of accepting the first
-## deterministic traversal. The mission start remains unchanged: each candidate
-## is re-rooted only for geometric search, then player_spawn is restored to the
-## actual start LevelSpace.
-##
-## This first V3 step deliberately preserves the v2 geometry contract. It does
-## not yet rotate individual rooms or invent corridors absent from LevelDesign.
-
-const ComposerV2 = preload(
-    "res://abstract_level/generation/level_design_spatial_composer.gd"
+const LegacyComposerV2 = preload(
+	"res://abstract_level/generation/level_design_spatial_composer.gd"
 )
+
+## Continuous, constraint-driven macro-space embedding.
+##
+## The previous implementation placed rooms on a small set of orthogonal
+## offsets and used recursive backtracking to find a valid arrangement. This
+## implementation keeps the existing Architectural Layout contract, but uses
+## continuous positions, graph springs, collision resolution and corridor
+## clearance forces. Transition connectivity is never changed.
+
+const SCHEMA_VERSION := 1
+const FLOOR_HEIGHT_MIN := 4.0
+const WALL_THICKNESS := 0.22
+const FLOOR_THICKNESS := 0.28
+const WALL_HEIGHT_DEFAULT := 3.2
+const MIN_ROOM_SIZE := 3.0
+const STAIR_WIDTH_DEFAULT := 1.8
+const EPSILON := 0.05
+const DEFAULT_CORRIDOR_CLEARANCE := 0.75
+const MAX_CANDIDATES := 16
+const SOLVER_ITERATIONS := 220
+const OVERLAP_ITERATIONS := 180
 
 
 static func compose_candidates(
@@ -21,247 +32,1285 @@ static func compose_candidates(
 	demand: Dictionary,
 	options: Dictionary = {}
 ) -> Dictionary:
-	var actual_start := str(
-		options.get("start_space_id", demand.get("start_space_id", ""))
-	)
-
+	var requested := clampi(int(options.get("candidate_count", 8)), 1, MAX_CANDIDATES)
 	var result := {
 		"success": false,
 		"layout": {},
 		"issues": [],
 		"floor_count": 0,
 		"diagnostics": {
-			"candidate_count_requested": int(options.get("candidate_count", 8)),
+			"candidate_count_requested": requested,
 			"candidate_count_tested": 0,
 			"candidate_count_valid": 0,
 			"selected_embedding_root": "",
 			"selected_candidate_index": -1,
-			"candidate_summaries": []
+			"candidate_summaries": [],
+			"distinct_layouts": 0,
+			"selection_pool_size": requested,
+			"selected_score": INF,
+			"continuous_embedding": true
 		}
 	}
 
 	if design == null:
 		result.issues.append("LevelDesignModel отсутствует.")
 		return result
-
-	if not design.spaces.has(actual_start):
-		result.issues.append("Стартовое LevelSpace не найдено: %s." % actual_start)
+	if int(demand.get("schema_version", 0)) != 1:
+		result.issues.append("Некорректная версия Spatial Demand.")
+		return result
+	if design.spaces.is_empty() or demand.get("spaces", {}).size() != design.spaces.size():
+		result.issues.append("Spatial Demand не соответствует набору LevelSpace.")
 		return result
 
-	var candidate_limit := clampi(
-		int(options.get("candidate_count", 8)),
-		1,
-		mini(24, design.spaces.size())
-	)
-	var seed := int(options.get("seed", 0))
-	var rng := RandomNumberGenerator.new()
-	rng.seed = seed
+	for raw_issue: Variant in demand.get("source_issues", []):
+		if typeof(raw_issue) == TYPE_DICTIONARY and str(raw_issue.get("severity", "ERROR")).to_upper() == "ERROR":
+			result.issues.append(str(raw_issue.get("message", "Ошибка Spatial Demand.")))
+	if not result.issues.is_empty():
+		return result
 
-	var roots: Array[String] = []
-	for raw_id: Variant in design.spaces.keys():
-		roots.append(str(raw_id))
-	roots.sort()
-	_seeded_shuffle(roots, rng)
+	var start_id := str(options.get("start_space_id", demand.get("start_space_id", "")))
+	if not design.spaces.has(start_id):
+		result.issues.append("Стартовое пространство не найдено: %s." % start_id)
+		return result
 
-	var candidates: Array[Dictionary] = []
+	var selected_layout: Dictionary = {}
+	var selected_score := INF
+	var selected_index := -1
 	var signatures: Dictionary = {}
-	var first_failure: Dictionary = {}
+	var first_failure := ""
+	var floor_count := 0
+	var seed := int(options.get("seed", 0))
 
-	for root_index in range(mini(candidate_limit, roots.size())):
-		var root_id := roots[root_index]
-		var candidate_options: Dictionary = options.duplicate(true)
-		candidate_options["start_space_id"] = root_id
-		candidate_options["max_layout_attempts"] = int(
-			options.get("max_layout_attempts", 12000)
-		)
-
-		var candidate: Dictionary = ComposerV2.compose(
+	for candidate_index in range(requested):
+		result.diagnostics.candidate_count_tested += 1
+		var candidate_seed := seed + candidate_index * 7919
+		var candidate := _compose_single_candidate(
 			design,
 			demand,
-			candidate_options
+			start_id,
+			candidate_seed,
+			options
 		)
-
-		result.diagnostics.candidate_count_tested += 1
-
 		if not bool(candidate.get("success", false)):
+			var issue_text := _join_issues(candidate.get("issues", []))
 			if first_failure.is_empty():
-				first_failure = candidate
+				first_failure = issue_text
 			result.diagnostics.candidate_summaries.append({
-				"embedding_root": root_id,
+				"candidate_index": candidate_index,
 				"success": false,
 				"issues": candidate.get("issues", []).duplicate(true),
-				"search_attempts": candidate.get("diagnostics", {}).get("search_attempts", 0)
+				"solver_diagnostics": candidate.get("diagnostics", {}).duplicate(true)
 			})
 			continue
 
-		var layout: Dictionary = candidate.layout.duplicate(true)
-		_restore_mission_start(layout, actual_start)
-		layout["embedding_root_id"] = root_id
-
+		var layout: Dictionary = candidate.layout
 		var signature := _layout_signature(layout)
 		if signatures.has(signature):
 			result.diagnostics.candidate_summaries.append({
-				"embedding_root": root_id,
+				"candidate_index": candidate_index,
 				"success": true,
 				"duplicate": true,
-				"score": _score_layout(layout)
+				"score": float(candidate.score)
 			})
 			continue
 
 		signatures[signature] = true
-		var score := _score_layout(layout)
-		candidates.append({
-			"layout": layout,
-			"floor_count": int(candidate.get("floor_count", 1)),
-			"score": score,
-			"embedding_root": root_id,
-			"source_diagnostics": candidate.get("diagnostics", {}).duplicate(true)
-		})
-
+		result.diagnostics.candidate_count_valid += 1
+		var score := float(candidate.score)
 		result.diagnostics.candidate_summaries.append({
-			"embedding_root": root_id,
+			"candidate_index": candidate_index,
 			"success": true,
 			"duplicate": false,
 			"score": score,
-			"footprint_area": _footprint_area(layout)
+			"footprint_area": float(candidate.get("footprint_area", 0.0)),
+			"connector_length": float(candidate.get("connector_length", 0.0))
 		})
+		if score < selected_score:
+			selected_score = score
+			selected_layout = layout
+			selected_index = candidate_index
+			floor_count = int(candidate.get("floor_count", 1))
 
-	result.diagnostics.candidate_count_valid = candidates.size()
+	result.diagnostics.distinct_layouts = signatures.size()
+	result.diagnostics.selected_embedding_root = start_id
+	result.diagnostics.selected_candidate_index = selected_index
+	result.diagnostics.selected_score = selected_score
+	result.diagnostics.source_diagnostics = {
+		"solver": "continuous_graph_embedding",
+		"iterations": SOLVER_ITERATIONS,
+		"collision_iterations": OVERLAP_ITERATIONS,
+		"candidate_seeds_tested": result.diagnostics.candidate_count_tested
+	}
 
-	if candidates.is_empty():
-		if not first_failure.is_empty():
-			result.issues = first_failure.get("issues", []).duplicate(true)
-			result.diagnostics["last_failed_diagnostics"] = first_failure.get("diagnostics", {}).duplicate(true)
+	if selected_layout.is_empty():
+		var legacy_result: Dictionary = LegacyComposerV2.compose(
+			design,
+			demand,
+			options
+		)
+		if bool(legacy_result.get("success", false)):
+			selected_layout = legacy_result.get("layout", {}).duplicate(true)
+			selected_layout["embedding_method"] = "legacy_orthogonal_fallback"
+			floor_count = int(legacy_result.get("floor_count", 1))
+			result.diagnostics["continuous_embedding"] = false
+			result.diagnostics["legacy_fallback"] = true
+			result.diagnostics["legacy_fallback_reason"] = first_failure
+			result.diagnostics["legacy_diagnostics"] = legacy_result.get("diagnostics", {}).duplicate(true)
 		else:
-			result.issues.append("Не удалось построить ни одного кандидата Spatial Layout.")
-		return result
-
-	candidates.sort_custom(
-		func(a: Dictionary, b: Dictionary) -> bool:
-			return float(a.score) < float(b.score)
-	)
-
-	# Keep selection among the best few layouts. This prevents a poor, very
-	# spread-out candidate from winning merely because it was generated last,
-	# while allowing the seed to select visibly different near-best embeddings.
-	var selection_pool := mini(
-		candidates.size(),
-		maxi(1, int(options.get("selection_pool_size", 4)))
-	)
-	var selected_index := posmod(seed, selection_pool)
-	var selected: Dictionary = candidates[selected_index]
+			result.issues.append(
+				"Непрерывная композиция не прошла проверку (%s); совместимый ортогональный fallback также не сработал (%s)." % [
+					first_failure,
+					_join_issues(legacy_result.get("issues", []))
+				]
+			)
+			return result
+	else:
+		result.diagnostics["legacy_fallback"] = false
 
 	result.success = true
-	result.layout = selected.layout
-	result.floor_count = int(selected.floor_count)
-	result.diagnostics.selected_embedding_root = str(selected.embedding_root)
-	result.diagnostics.selected_candidate_index = selected_index
-	result.diagnostics["selected_score"] = float(selected.score)
-	result.diagnostics["selection_pool_size"] = selection_pool
-	result.diagnostics["distinct_layouts"] = candidates.size()
-	result.diagnostics["source_diagnostics"] = selected.source_diagnostics
+	result.layout = selected_layout
+	result.floor_count = floor_count
 	return result
 
 
-static func _restore_mission_start(layout: Dictionary, actual_start: String) -> void:
-	layout["start_space_id"] = actual_start
+static func _compose_single_candidate(
+	design: LevelDesignModel,
+	demand: Dictionary,
+	start_id: String,
+	seed: int,
+	options: Dictionary
+) -> Dictionary:
+	var demands: Dictionary = demand.get("spaces", {})
+	var raw_transition_demands: Dictionary = demand.get("transitions", {})
+	var transition_demands: Dictionary = {}
+	var space_ids: Array = design.spaces.keys()
+	space_ids.sort()
+	var transition_ids: Array = design.transitions.keys()
+	transition_ids.sort()
 
-	for raw_space: Variant in layout.get("spaces", []):
-		if typeof(raw_space) != TYPE_DICTIONARY:
+	var issues: Array[String] = []
+	for tid_value: Variant in transition_ids:
+		var tid := str(tid_value)
+		if not raw_transition_demands.has(tid):
+			issues.append("Отсутствует Spatial Demand для Transition %s." % tid)
 			continue
-		var entry: Dictionary = raw_space
-		if str(entry.get("space_id", "")) != actual_start:
+		var transition_demand: Dictionary = raw_transition_demands[tid].duplicate(true)
+		var geometry_mode := str(transition_demand.get("geometry_mode", "connector")).to_lower()
+		if geometry_mode not in ["connector", "shared_wall"]:
+			issues.append("Неизвестный geometry_mode у Transition %s." % tid)
 			continue
-
-		var center: Array = entry.get("center", [])
-		if center.size() == 3:
-			layout["player_spawn"] = [
-				float(center[0]),
-				float(center[1]) + 0.1,
-				float(center[2])
-			]
-		return
-
-
-static func _score_layout(layout: Dictionary) -> float:
-	var bounds := _layout_bounds(layout)
-	var width := maxf(0.1, bounds.size.x)
-	var depth := maxf(0.1, bounds.size.y)
-	var area := width * depth
-	var perimeter := 2.0 * (width + depth)
-
-	var connector_length := 0.0
-	for raw_connector: Variant in layout.get("connectors", []):
-		if typeof(raw_connector) != TYPE_DICTIONARY:
+		transition_demand["geometry_mode"] = geometry_mode
+		transition_demand["vertical"] = bool(transition_demand.get("vertical", false))
+		var minimum_width := maxf(0.9, float(transition_demand.get("min_width_m", 1.2)))
+		var preferred_width := maxf(minimum_width, float(transition_demand.get("preferred_width_m", 2.0)))
+		var maximum_width := float(transition_demand.get("max_width_m", 6.0))
+		if minimum_width > 6.0 or preferred_width > 6.0 or minimum_width > maximum_width:
+			issues.append("Ширина Transition %s выходит за допустимый диапазон генератора." % tid)
 			continue
-		var connector: Dictionary = raw_connector
-		var a: Array = connector.get("start", [])
-		var b: Array = connector.get("end", [])
-		if a.size() == 3 and b.size() == 3:
-			connector_length += Vector2(
-				float(b[0]) - float(a[0]),
-				float(b[2]) - float(a[2])
-			).length()
+		transition_demand["min_width_m"] = minimum_width
+		transition_demand["preferred_width_m"] = clampf(preferred_width, minimum_width, maximum_width)
+		if not bool(transition_demand["vertical"]) and geometry_mode == "connector":
+			var min_length := float(transition_demand.get("min_connector_length_m", 2.0))
+			var preferred_length := float(transition_demand.get("preferred_connector_length_m", 3.0))
+			if min_length < 1.0 or preferred_length < min_length:
+				issues.append("Некорректный диапазон длины Connector у %s." % tid)
+				continue
+			transition_demand["min_connector_length_m"] = min_length
+			transition_demand["preferred_connector_length_m"] = preferred_length
+		transition_demands[tid] = transition_demand
+	if not issues.is_empty():
+		return {"success": false, "issues": issues}
 
-	# Primary objective: compact footprint. Secondary objectives: avoid long
-	# circulation links and excessive perimeter. Hard validity is handled by v2.
-	return area + connector_length * 2.0 + perimeter * 0.15
-
-
-static func _footprint_area(layout: Dictionary) -> float:
-	var bounds := _layout_bounds(layout)
-	return bounds.size.x * bounds.size.y
-
-
-static func _layout_bounds(layout: Dictionary) -> Rect2:
-	var min_x := INF
-	var min_z := INF
-	var max_x := -INF
-	var max_z := -INF
-
-	for raw_space: Variant in layout.get("spaces", []):
-		if typeof(raw_space) != TYPE_DICTIONARY:
+	var room_sizes: Dictionary = {}
+	for sid_value: Variant in space_ids:
+		var sid := str(sid_value)
+		if not demands.has(sid):
+			issues.append("Отсутствует Spatial Demand для %s." % sid)
 			continue
-		var entry: Dictionary = raw_space
+		var size := _calculate_room_size(demands[sid])
+		if size == Vector2.ZERO:
+			issues.append("Невозможно подобрать размеры пространства %s." % sid)
+		else:
+			room_sizes[sid] = size
+	if not issues.is_empty():
+		return {"success": false, "issues": issues}
+
+	var adjacency: Dictionary = {}
+	for sid: String in space_ids:
+		adjacency[sid] = []
+	for tid_value: Variant in transition_ids:
+		var tid := str(tid_value)
+		var transition: Dictionary = design.transitions[tid]
+		var from_id := str(transition.get("from_space_id", ""))
+		var to_id := str(transition.get("to_space_id", ""))
+		if from_id == to_id or not adjacency.has(from_id) or not adjacency.has(to_id):
+			issues.append("Transition %s имеет некорректные концы." % tid)
+			continue
+		if not transition_demands.has(tid):
+			issues.append("Отсутствует Spatial Demand для Transition %s." % tid)
+			continue
+		adjacency[from_id].append({"transition_id": tid, "neighbor_id": to_id})
+		adjacency[to_id].append({"transition_id": tid, "neighbor_id": from_id})
+	if not issues.is_empty():
+		return {"success": false, "issues": issues}
+
+	var floor_result := _assign_floors(design, transition_demands, adjacency, start_id)
+	if not bool(floor_result.get("valid", false)):
+		return {"success": false, "issues": [str(floor_result.get("reason", "Не удалось назначить этажи."))]}
+	var floor_by_space: Dictionary = floor_result.floors
+	var floor_count := int(floor_result.floor_count)
+
+	var max_clearance := WALL_HEIGHT_DEFAULT
+	for sid: String in demands:
+		max_clearance = maxf(max_clearance, float(demands[sid].get("clear_height_m", WALL_HEIGHT_DEFAULT)))
+	var minimum_vertical_rise := 0.0
+	var preferred_vertical_rise := 0.0
+	for tid: String in transition_demands:
+		var vertical_demand: Dictionary = transition_demands[tid]
+		if not bool(vertical_demand.get("vertical", false)):
+			continue
+		minimum_vertical_rise = maxf(minimum_vertical_rise, float(vertical_demand.get("min_vertical_rise_m", 0.0)))
+		preferred_vertical_rise = maxf(preferred_vertical_rise, float(vertical_demand.get("preferred_vertical_rise_m", 0.0)))
+	var required_floor_height := maxf(max_clearance + 0.6, maxf(minimum_vertical_rise, preferred_vertical_rise))
+	var floor_height := maxf(FLOOR_HEIGHT_MIN, float(options.get("floor_height_m", required_floor_height)))
+	if floor_height < max_clearance + 0.6 or floor_height < minimum_vertical_rise - 0.001:
+		return {"success": false, "issues": ["Заданная высота этажа %.2f м не удовлетворяет clearance/rise требованиям." % floor_height]}
+
+	var vertical_groups := _build_vertical_groups(design, transition_demands, adjacency, space_ids)
+	var positions := _initial_positions(
+		design,
+		transition_demands,
+		adjacency,
+		room_sizes,
+		floor_by_space,
+		vertical_groups.group_by_space,
+		start_id,
+		seed
+	)
+	if positions.size() != design.spaces.size():
+		return {"success": false, "issues": ["Граф LevelSpace не связан со стартовым пространством."]}
+
+	_relax_positions(
+		design,
+		transition_demands,
+		adjacency,
+		room_sizes,
+		floor_by_space,
+		vertical_groups,
+		positions,
+		start_id,
+		seed
+	)
+	var collision_result := _resolve_room_overlaps(
+		design,
+		transition_demands,
+		room_sizes,
+		floor_by_space,
+		vertical_groups,
+		positions,
+		start_id
+	)
+	if not bool(collision_result.get("valid", false)):
+		return {"success": false, "issues": [str(collision_result.get("reason", "Не удалось устранить пересечения помещений."))]}
+
+	var layout := _build_layout(
+		design,
+		demands,
+		transition_demands,
+		room_sizes,
+		floor_by_space,
+		positions,
+		start_id,
+		floor_height
+	)
+	var portal_result := _build_horizontal_transitions(
+		design,
+		transition_demands,
+		room_sizes,
+		floor_by_space,
+		positions,
+		floor_height,
+		layout
+	)
+	if not bool(portal_result.get("valid", false)):
+		return {"success": false, "issues": [str(portal_result.get("reason", "Не удалось разместить порталы и соединители."))]}
+
+	var vertical_result := _build_vertical_transitions(
+		design,
+		transition_demands,
+		room_sizes,
+		floor_by_space,
+		positions,
+		floor_height,
+		layout
+	)
+	if not bool(vertical_result.get("valid", false)):
+		return {"success": false, "issues": [str(vertical_result.get("reason", "Не удалось построить вертикальные переходы."))]}
+
+	_add_atrium_openings(design, floor_by_space, positions, room_sizes, layout)
+	_add_spawn_and_anchors(design, floor_by_space, positions, floor_height, start_id, layout)
+
+	var footprint_area := _layout_footprint_area(layout)
+	var connector_length := _total_connector_length(layout)
+	var direct_conflicts := int(layout.get("direct_corridor_conflicts", []).size())
+	var score := footprint_area * 0.035 + connector_length * 1.0 + _layout_aspect_penalty(layout) * 2.0 + float(direct_conflicts) * 16.0
+	return {
+		"success": true,
+		"layout": layout,
+		"floor_count": floor_count,
+		"score": score,
+		"footprint_area": footprint_area,
+		"connector_length": connector_length,
+		"diagnostics": {
+			"solver": "continuous_graph_embedding",
+			"rooms": design.spaces.size(),
+			"transitions": design.transitions.size(),
+			"positions": positions.size(),
+			"collision_corrections": int(collision_result.get("corrections", 0)),
+			"connector_count": layout.connectors.size(),
+			"direct_corridor_conflicts": direct_conflicts
+		}
+	}
+
+
+static func _assign_floors(
+	design: LevelDesignModel,
+	transition_demands: Dictionary,
+	adjacency: Dictionary,
+	start_id: String
+) -> Dictionary:
+	var floors: Dictionary = {start_id: 0}
+	var queue: Array[String] = [start_id]
+	var head := 0
+	while head < queue.size():
+		var current := queue[head]
+		head += 1
+		for edge: Dictionary in adjacency[current]:
+			var tid := str(edge.transition_id)
+			var neighbor := str(edge.neighbor_id)
+			var transition_demand: Dictionary = transition_demands[tid]
+			var transition: Dictionary = design.transitions[tid]
+			var delta := 0
+			if bool(transition_demand.get("vertical", false)):
+				delta = 1 if str(transition.get("from_space_id", "")) == current else -1
+			var expected := int(floors[current]) + delta
+			if floors.has(neighbor):
+				if int(floors[neighbor]) != expected:
+					return {"valid": false, "reason": "Противоречивые этажи в цикле через Transition %s." % tid}
+			else:
+				floors[neighbor] = expected
+				queue.append(neighbor)
+	if floors.size() != design.spaces.size():
+		return {"valid": false, "reason": "Топология несвязна: часть LevelSpace недостижима от старта."}
+	var minimum_floor := 0
+	for sid: String in floors:
+		minimum_floor = mini(minimum_floor, int(floors[sid]))
+	for sid: String in floors:
+		floors[sid] = int(floors[sid]) - minimum_floor
+	var maximum_floor := 0
+	for sid: String in floors:
+		maximum_floor = maxi(maximum_floor, int(floors[sid]))
+	return {"valid": true, "floors": floors, "floor_count": maximum_floor + 1}
+
+
+static func _build_vertical_groups(
+	design: LevelDesignModel,
+	transition_demands: Dictionary,
+	adjacency: Dictionary,
+	space_ids: Array
+) -> Dictionary:
+	var visited: Dictionary = {}
+	var groups: Array = []
+	var group_by_space: Dictionary = {}
+	for sid_value: Variant in space_ids:
+		var sid := str(sid_value)
+		if visited.has(sid):
+			continue
+		var group: Array[String] = []
+		var queue: Array[String] = [sid]
+		visited[sid] = true
+		var head := 0
+		while head < queue.size():
+			var current := queue[head]
+			head += 1
+			group.append(current)
+			for edge: Dictionary in adjacency[current]:
+				var tid := str(edge.transition_id)
+				if not bool(transition_demands[tid].get("vertical", false)):
+					continue
+				var neighbor := str(edge.neighbor_id)
+				if not visited.has(neighbor):
+					visited[neighbor] = true
+					queue.append(neighbor)
+		var group_id := "vg_%03d" % groups.size()
+		groups.append(group)
+		for member: String in group:
+			group_by_space[member] = group_id
+	return {"groups": groups, "group_by_space": group_by_space}
+
+
+static func _initial_positions(
+	design: LevelDesignModel,
+	transition_demands: Dictionary,
+	adjacency: Dictionary,
+	room_sizes: Dictionary,
+	floor_by_space: Dictionary,
+	group_by_space: Dictionary,
+	start_id: String,
+	seed: int
+) -> Dictionary:
+	var positions: Dictionary = {start_id: Vector2.ZERO}
+	var parent: Dictionary = {start_id: ""}
+	var rng := RandomNumberGenerator.new()
+	rng.seed = absi(seed + 19260817)
+	var queue: Array[String] = [start_id]
+	var head := 0
+	while head < queue.size():
+		var current := queue[head]
+		head += 1
+		var fresh_horizontal: Array[Dictionary] = []
+		var fresh_vertical: Array[Dictionary] = []
+		var edges: Array = adjacency[current].duplicate(true)
+		edges.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return str(a.neighbor_id) < str(b.neighbor_id))
+		for edge: Dictionary in edges:
+			var neighbor := str(edge.neighbor_id)
+			if positions.has(neighbor):
+				continue
+			var tid := str(edge.transition_id)
+			if bool(transition_demands[tid].get("vertical", false)):
+				fresh_vertical.append(edge)
+			else:
+				fresh_horizontal.append(edge)
+		for edge: Dictionary in fresh_vertical:
+			var neighbor := str(edge.neighbor_id)
+			positions[neighbor] = positions[current]
+			parent[neighbor] = current
+			queue.append(neighbor)
+		if fresh_horizontal.is_empty():
+			continue
+		var base_angle := float(rng.randi_range(0, 7)) * PI * 0.25
+		if parent[current] != "":
+			var incoming: Vector2 = positions[current] - positions[str(parent[current])]
+			if incoming.length() > 0.01:
+				base_angle = incoming.angle()
+		var count := fresh_horizontal.size()
+		var branch_offsets: Array[float] = [0.0, PI * 0.5, -PI * 0.5, PI, PI * 0.25, -PI * 0.25, PI * 0.75, -PI * 0.75]
+		var branch_rotation := rng.randi_range(0, branch_offsets.size() - 1)
+		for child_index in range(count):
+			var edge: Dictionary = fresh_horizontal[child_index]
+			var neighbor := str(edge.neighbor_id)
+			var tid := str(edge.transition_id)
+			var branch_index := posmod(child_index + branch_rotation, branch_offsets.size())
+			var angle_offset := branch_offsets[branch_index]
+			if count > branch_offsets.size():
+				angle_offset += float(child_index / branch_offsets.size()) * PI * 0.5
+			var direction := Vector2.from_angle(base_angle + angle_offset + rng.randf_range(-0.025, 0.025)).normalized()
+			var current_size: Vector2 = room_sizes[current]
+			var neighbor_size: Vector2 = room_sizes[neighbor]
+			var distance := _projected_extent(current_size, direction) + _projected_extent(neighbor_size, direction)
+			var geometry_mode := str(transition_demands[tid].get("geometry_mode", "connector"))
+			var preferred_gap := float(transition_demands[tid].get("preferred_connector_length_m", 3.0))
+			var minimum_gap := float(transition_demands[tid].get("min_connector_length_m", 2.0))
+			var gap := 0.15 if geometry_mode == "shared_wall" else maxf(minimum_gap, preferred_gap) + 1.4
+			positions[neighbor] = positions[current] + direction * (distance + gap)
+			parent[neighbor] = current
+			queue.append(neighbor)
+	# Vertically linked spaces share a footprint. Reconcile groups in case a
+	# member was discovered through a different horizontal branch first.
+	for group_id: String in _unique_values(group_by_space):
+		var members := _group_members(group_by_space, group_id)
+		if members.size() <= 1:
+			continue
+		var average := Vector2.ZERO
+		for member: String in members:
+			average += positions.get(member, Vector2.ZERO)
+		average /= float(members.size())
+		for member: String in members:
+			positions[member] = average
+	return positions
+
+
+static func _relax_positions(
+	design: LevelDesignModel,
+	transition_demands: Dictionary,
+	adjacency: Dictionary,
+	room_sizes: Dictionary,
+	floor_by_space: Dictionary,
+	vertical_groups: Dictionary,
+	positions: Dictionary,
+	start_id: String,
+	seed: int
+) -> void:
+	var space_ids: Array = positions.keys()
+	space_ids.sort()
+	var transition_ids: Array = design.transitions.keys()
+	transition_ids.sort()
+	var group_by_space: Dictionary = vertical_groups.group_by_space
+	var anchor_group := str(group_by_space.get(start_id, start_id))
+	var group_members: Dictionary = {}
+	for sid: String in space_ids:
+		var gid := str(group_by_space.get(sid, sid))
+		if not group_members.has(gid):
+			group_members[gid] = []
+		group_members[gid].append(sid)
+
+	for iteration in range(SOLVER_ITERATIONS):
+		var forces: Dictionary = {}
+		for sid: String in space_ids:
+			forces[sid] = Vector2.ZERO
+
+		# Graph springs maintain useful corridor lengths and align portal axes.
+		for tid_value: Variant in transition_ids:
+			var tid := str(tid_value)
+			var td: Dictionary = transition_demands[tid]
+			if bool(td.get("vertical", false)):
+				continue
+			var tr: Dictionary = design.transitions[tid]
+			var a := str(tr.get("from_space_id", ""))
+			var b := str(tr.get("to_space_id", ""))
+			var delta: Vector2 = positions[b] - positions[a]
+			var axis_x := absf(delta.x) >= absf(delta.y)
+			var preferred_gap := float(td.get("preferred_connector_length_m", 3.0))
+			var minimum_gap := float(td.get("min_connector_length_m", 2.0))
+			var geometry_mode := str(td.get("geometry_mode", "connector"))
+			# A shared-wall portal requires coincident world-space port points in
+			# the legacy layout contract. A slight 2 cm envelope overlap allows the
+			# overlap resolver to leave a small, validator-safe contact tolerance.
+			var gap_target := -0.02 if geometry_mode == "shared_wall" else maxf(minimum_gap, preferred_gap) + 0.55
+			var target_axis = room_sizes[a].x * 0.5 + room_sizes[b].x * 0.5 + gap_target if axis_x else room_sizes[a].y * 0.5 + room_sizes[b].y * 0.5 + gap_target
+			var axis_delta := delta.x if axis_x else delta.y
+			var sign_axis := signf(axis_delta)
+			if absf(sign_axis) < 0.01:
+				sign_axis = 1.0 if int(tid.hash()) % 2 == 0 else -1.0
+			var distance_error = absf(axis_delta) - target_axis
+			var axis_force := sign_axis * clampf(distance_error * 0.035, -0.75, 0.75)
+			var tangent_delta := delta.y if axis_x else delta.x
+			var required_port_width := maxf(float(td.get("min_width_m", 1.2)), float(td.get("preferred_width_m", 2.0)))
+			var tangent_limit = (room_sizes[a].y + room_sizes[b].y) * 0.5 - required_port_width - 0.40 if axis_x else (room_sizes[a].x + room_sizes[b].x) * 0.5 - required_port_width - 0.40
+			var tangent_force := 0.0
+			if absf(tangent_delta) > maxf(0.0, tangent_limit):
+				# Keep diagonal offsets whenever the wall overlap can still host the
+				# required portal. Pull only when the actual overlap is insufficient.
+				tangent_force = signf(tangent_delta) * minf(0.9, (absf(tangent_delta) - maxf(0.0, tangent_limit)) * 0.10)
+			var force := Vector2(axis_force, tangent_force) if axis_x else Vector2(tangent_force, axis_force)
+			var spring_force_a: Vector2 = forces[a]
+			var spring_force_b: Vector2 = forces[b]
+			spring_force_a += force
+			spring_force_b -= force
+			forces[a] = spring_force_a
+			forces[b] = spring_force_b
+
+		# Room envelopes repel one another on the same floor.
+		for i in range(space_ids.size()):
+			var a := str(space_ids[i])
+			for j in range(i + 1, space_ids.size()):
+				var b := str(space_ids[j])
+				if int(floor_by_space[a]) != int(floor_by_space[b]):
+					continue
+				var delta: Vector2 = positions[b] - positions[a]
+				var clearance := _pair_clearance(design, transition_demands, a, b)
+				var overlap_x = (room_sizes[a].x + room_sizes[b].x) * 0.5 + clearance - absf(delta.x)
+				var overlap_y = (room_sizes[a].y + room_sizes[b].y) * 0.5 + clearance - absf(delta.y)
+				if overlap_x > 0.0 and overlap_y > 0.0:
+					if overlap_x < overlap_y:
+						var sx := signf(delta.x)
+						if absf(sx) < 0.01: sx = 1.0 if int((a + b).hash()) % 2 == 0 else -1.0
+						var push_x := sx * minf(1.0, overlap_x * 0.16)
+						var repel_force_a_x: Vector2 = forces[a]
+						var repel_force_b_x: Vector2 = forces[b]
+						repel_force_a_x.x -= push_x
+						repel_force_b_x.x += push_x
+						forces[a] = repel_force_a_x
+						forces[b] = repel_force_b_x
+					else:
+						var sy := signf(delta.y)
+						if absf(sy) < 0.01: sy = 1.0 if int((a + b).hash()) % 2 == 0 else -1.0
+						var push_y := sy * minf(1.0, overlap_y * 0.16)
+						var repel_force_a_y: Vector2 = forces[a]
+						var repel_force_b_y: Vector2 = forces[b]
+						repel_force_a_y.y -= push_y
+						repel_force_b_y.y += push_y
+						forces[a] = repel_force_a_y
+						forces[b] = repel_force_b_y
+
+		# Keep unrelated rooms out of the direct corridor envelopes. This is the
+		# force that the old solver lacked: a connection is planned as usable
+		# negative space, not merely as a line between two room centers.
+		for tid_value: Variant in transition_ids:
+			var tid := str(tid_value)
+			if bool(transition_demands[tid].get("vertical", false)):
+				continue
+			var tr: Dictionary = design.transitions[tid]
+			var a := str(tr.get("from_space_id", ""))
+			var b := str(tr.get("to_space_id", ""))
+			var delta: Vector2 = positions[b] - positions[a]
+			var axis_x := absf(delta.x) >= absf(delta.y)
+			var port_width := maxf(float(transition_demands[tid].get("min_width_m", 1.2)), float(transition_demands[tid].get("preferred_width_m", 2.0)))
+			var segment_start: Vector2
+			var segment_end: Vector2
+			if axis_x:
+				var overlap_min_z := maxf(positions[a].y - room_sizes[a].y * 0.5, positions[b].y - room_sizes[b].y * 0.5) + port_width * 0.5 + 0.18
+				var overlap_max_z := minf(positions[a].y + room_sizes[a].y * 0.5, positions[b].y + room_sizes[b].y * 0.5) - port_width * 0.5 - 0.18
+				if overlap_max_z <= overlap_min_z:
+					continue
+				var portal_z := clampf((positions[a].y + positions[b].y) * 0.5, overlap_min_z, overlap_max_z)
+				if delta.x >= 0.0:
+					segment_start = Vector2(positions[a].x + room_sizes[a].x * 0.5, portal_z)
+					segment_end = Vector2(positions[b].x - room_sizes[b].x * 0.5, portal_z)
+				else:
+					segment_start = Vector2(positions[a].x - room_sizes[a].x * 0.5, portal_z)
+					segment_end = Vector2(positions[b].x + room_sizes[b].x * 0.5, portal_z)
+			else:
+				var overlap_min_x := maxf(positions[a].x - room_sizes[a].x * 0.5, positions[b].x - room_sizes[b].x * 0.5) + port_width * 0.5 + 0.18
+				var overlap_max_x := minf(positions[a].x + room_sizes[a].x * 0.5, positions[b].x + room_sizes[b].x * 0.5) - port_width * 0.5 - 0.18
+				if overlap_max_x <= overlap_min_x:
+					continue
+				var portal_x := clampf((positions[a].x + positions[b].x) * 0.5, overlap_min_x, overlap_max_x)
+				if delta.y >= 0.0:
+					segment_start = Vector2(portal_x, positions[a].y + room_sizes[a].y * 0.5)
+					segment_end = Vector2(portal_x, positions[b].y - room_sizes[b].y * 0.5)
+				else:
+					segment_start = Vector2(portal_x, positions[a].y - room_sizes[a].y * 0.5)
+					segment_end = Vector2(portal_x, positions[b].y + room_sizes[b].y * 0.5)
+			var segment := segment_end - segment_start
+			var segment_length_sq := segment.length_squared()
+			if segment_length_sq < 0.01:
+				continue
+			var direction := segment.normalized()
+			var corridor_radius := port_width * 0.5 + 0.75
+			for other: String in space_ids:
+				if other in [a, b] or int(floor_by_space[other]) != int(floor_by_space[a]):
+					continue
+				var t := clampf((positions[other] - segment_start).dot(segment) / segment_length_sq, 0.0, 1.0)
+				if t <= 0.12 or t >= 0.88:
+					continue
+				var nearest := segment_start + segment * t
+				var offset: Vector2 = positions[other] - nearest
+				var desired := corridor_radius + minf(room_sizes[other].x, room_sizes[other].y) * 0.5
+				var distance := offset.length()
+				if distance < desired:
+					var away := offset.normalized()
+					if away.length() < 0.01:
+						away = Vector2(-direction.y, direction.x)
+					var obstacle_force: Vector2 = forces[other]
+					obstacle_force += away * minf(1.1, (desired - distance) * 0.10)
+					forces[other] = obstacle_force
+
+		# Apply forces to vertical groups so linked stair spaces keep their
+		# shared X/Z footprint. The mission start remains a fixed anchor.
+		for group_id: String in group_members:
+			if group_id == anchor_group:
+				continue
+			var members: Array = group_members[group_id]
+			var group_force := Vector2.ZERO
+			for member_value: Variant in members:
+				group_force += forces[str(member_value)]
+			group_force /= maxf(1.0, float(members.size()))
+			group_force = group_force.limit_length(1.15)
+			var current_position: Vector2 = positions[str(members[0])]
+			var next_position := current_position + group_force
+			for member_value: Variant in members:
+				positions[str(member_value)] = next_position
+
+
+static func _resolve_room_overlaps(
+	design: LevelDesignModel,
+	transition_demands: Dictionary,
+	room_sizes: Dictionary,
+	floor_by_space: Dictionary,
+	vertical_groups: Dictionary,
+	positions: Dictionary,
+	start_id: String
+) -> Dictionary:
+	var space_ids: Array = positions.keys()
+	space_ids.sort()
+	var group_by_space: Dictionary = vertical_groups.group_by_space
+	var group_members: Dictionary = {}
+	for sid: String in space_ids:
+		var gid := str(group_by_space.get(sid, sid))
+		if not group_members.has(gid): group_members[gid] = []
+		group_members[gid].append(sid)
+	var anchor_group := str(group_by_space.get(start_id, start_id))
+	var corrections := 0
+	for iteration in range(OVERLAP_ITERATIONS):
+		var moved := false
+		for i in range(space_ids.size()):
+			var a := str(space_ids[i])
+			for j in range(i + 1, space_ids.size()):
+				var b := str(space_ids[j])
+				if int(floor_by_space[a]) != int(floor_by_space[b]):
+					continue
+				var delta: Vector2 = positions[b] - positions[a]
+				var clearance := _pair_clearance(design, transition_demands, a, b)
+				var overlap_x = (room_sizes[a].x + room_sizes[b].x) * 0.5 + clearance - absf(delta.x)
+				var overlap_y = (room_sizes[a].y + room_sizes[b].y) * 0.5 + clearance - absf(delta.y)
+				if overlap_x <= 0.001 or overlap_y <= 0.001:
+					continue
+				var group_a := str(group_by_space.get(a, a))
+				var group_b := str(group_by_space.get(b, b))
+				if group_a == group_b:
+					return {"valid": false, "reason": "Вертикальная группа содержит два пересекающихся пространства одного этажа: %s / %s." % [a, b]}
+				var axis := Vector2.RIGHT if overlap_x < overlap_y else Vector2.DOWN
+				var sign_value := signf(delta.x) if overlap_x < overlap_y else signf(delta.y)
+				if absf(sign_value) < 0.01:
+					sign_value = 1.0 if int((a + b).hash()) % 2 == 0 else -1.0
+				var contact_margin := 0.02 if clearance <= 0.001 else 0.08
+				var penetration = (overlap_x if overlap_x < overlap_y else overlap_y) + contact_margin
+				var push = axis * sign_value * penetration
+				var movable_a := group_a != anchor_group
+				var movable_b := group_b != anchor_group
+				if not movable_a and not movable_b:
+					return {"valid": false, "reason": "Нельзя устранить пересечение двух закреплённых пространств."}
+				if movable_a and movable_b:
+					_apply_group_offset(group_members[group_a], positions, -push * 0.5)
+					_apply_group_offset(group_members[group_b], positions, push * 0.5)
+				elif movable_a:
+					_apply_group_offset(group_members[group_a], positions, -push)
+				else:
+					_apply_group_offset(group_members[group_b], positions, push)
+				corrections += 1
+				moved = true
+		if not moved:
+			break
+
+	for i in range(space_ids.size()):
+		var a := str(space_ids[i])
+		for j in range(i + 1, space_ids.size()):
+			var b := str(space_ids[j])
+			if int(floor_by_space[a]) != int(floor_by_space[b]):
+				continue
+			var delta: Vector2 = positions[b] - positions[a]
+			var clearance := _pair_clearance(design, transition_demands, a, b)
+			var overlap_x = (room_sizes[a].x + room_sizes[b].x) * 0.5 + clearance - absf(delta.x)
+			var overlap_y = (room_sizes[a].y + room_sizes[b].y) * 0.5 + clearance - absf(delta.y)
+			if overlap_x > 0.02 and overlap_y > 0.02:
+				return {"valid": false, "reason": "После непрерывного разрешения коллизий пересекаются пространства %s и %s." % [a, b], "corrections": corrections}
+	return {"valid": true, "corrections": corrections}
+
+
+static func _build_layout(
+	design: LevelDesignModel,
+	demands: Dictionary,
+	transition_demands: Dictionary,
+	room_sizes: Dictionary,
+	floor_by_space: Dictionary,
+	positions: Dictionary,
+	start_id: String,
+	floor_height: float
+) -> Dictionary:
+	var layout := {
+		"schema_version": SCHEMA_VERSION,
+		"start_space_id": start_id,
+		"wall_height": WALL_HEIGHT_DEFAULT,
+		"wall_thickness": WALL_THICKNESS,
+		"floor_thickness": FLOOR_THICKNESS,
+		"wall_height_by_space": {},
+		"spaces": [],
+		"transitions": [],
+		"connectors": [],
+		"vertical_transitions": [],
+		"floor_openings": [],
+		"player_spawn": [],
+		"landmark_positions": {},
+		"anchor_positions": {},
+		"direct_corridor_conflicts": [],
+		"embedding_method": "continuous_force_layout"
+	}
+	var ids: Array = positions.keys()
+	ids.sort()
+	for sid_value: Variant in ids:
+		var sid := str(sid_value)
+		var center: Vector2 = positions[sid]
+		var floor_y := float(floor_by_space[sid]) * floor_height
+		var size: Vector2 = room_sizes[sid]
+		layout.spaces.append({
+			"space_id": sid,
+			"center": [center.x, floor_y, center.y],
+			"size": [size.x, size.y]
+		})
+		layout.wall_height_by_space[sid] = maxf(WALL_HEIGHT_DEFAULT, float(demands.get(sid, {}).get("clear_height_m", WALL_HEIGHT_DEFAULT)))
+	return layout
+
+
+static func _build_horizontal_transitions(
+	design: LevelDesignModel,
+	transition_demands: Dictionary,
+	room_sizes: Dictionary,
+	floor_by_space: Dictionary,
+	positions: Dictionary,
+	floor_height: float,
+	layout: Dictionary
+) -> Dictionary:
+	var reservation: Dictionary = {}
+	var corridor_rects: Array[Dictionary] = []
+	var transition_ids: Array = design.transitions.keys()
+	transition_ids.sort()
+	for tid_value: Variant in transition_ids:
+		var tid := str(tid_value)
+		var tr: Dictionary = design.transitions[tid]
+		var td: Dictionary = transition_demands[tid]
+		if bool(td.get("vertical", false)):
+			continue
+		var from_id := str(tr.get("from_space_id", ""))
+		var to_id := str(tr.get("to_space_id", ""))
+		if int(floor_by_space[from_id]) != int(floor_by_space[to_id]):
+			return {"valid": false, "reason": "Горизонтальный Transition %s соединяет разные этажи." % tid}
+		var width := _transition_width(td)
+		if width <= 0.0:
+			return {"valid": false, "reason": "Требуемая ширина Transition %s превышает допустимый диапазон генератора." % tid}
+		var relation := _find_relation(
+			positions[from_id], room_sizes[from_id],
+			positions[to_id], room_sizes[to_id],
+			width, td, from_id, to_id, reservation
+		)
+		if not bool(relation.get("valid", false)):
+			return {"valid": false, "reason": "Не удалось подобрать свободные порталы Transition %s. Проверьте ширину помещений и количество входов на одной стене." % tid}
+		var transition_layout := {
+			"transition_id": tid,
+			"from_side": str(relation.from_side),
+			"to_side": str(relation.to_side),
+			"from_offset": float(relation.from_offset),
+			"to_offset": float(relation.to_offset),
+			"width": width,
+			"height": minf(2.5, WALL_HEIGHT_DEFAULT - 0.1)
+		}
+		if str(td.get("geometry_mode", "connector")) != "connector":
+			layout.transitions.append(transition_layout)
+			continue
+		var from_floor_y := float(floor_by_space[from_id]) * floor_height
+		var to_floor_y := float(floor_by_space[to_id]) * floor_height
+		var from_center := Vector3(positions[from_id].x, from_floor_y, positions[from_id].y)
+		var to_center := Vector3(positions[to_id].x, to_floor_y, positions[to_id].y)
+		var start := _space_port(from_center, room_sizes[from_id], str(relation.from_side), float(relation.from_offset))
+		var finish := _space_port(to_center, room_sizes[to_id], str(relation.to_side), float(relation.to_offset))
+		var wall_height := minf(float(layout.wall_height_by_space[from_id]), float(layout.wall_height_by_space[to_id]))
+		var connector_id := "connector_%s" % tid
+		layout.connectors.append({
+			"connector_id": connector_id,
+			"transition_id": tid,
+			"start": [start.x, start.y, start.z],
+			"end": [finish.x, finish.y, finish.z],
+			"width": width,
+			"wall_height": wall_height
+		})
+		transition_layout["connector_id"] = connector_id
+		layout.transitions.append(transition_layout)
+		var corridor_rect: Rect2 = relation.corridor_rect
+		if not _corridor_clear(corridor_rect, from_id, to_id, tid, positions, room_sizes, floor_by_space, design, transition_demands, corridor_rects):
+			# V4 may route this connector around the obstacle. Keep the candidate,
+			# but penalize it so a fully clear direct composition wins when available.
+			layout.direct_corridor_conflicts.append({"transition_id": tid})
+		corridor_rects.append({"transition_id": tid, "from_id": from_id, "to_id": to_id, "floor_index": int(floor_by_space[from_id]), "rect": corridor_rect})
+	return {"valid": true}
+
+
+static func _find_relation(
+	a: Vector2,
+	asize: Vector2,
+	b: Vector2,
+	bsize: Vector2,
+	width: float,
+	demand: Dictionary,
+	from_id: String,
+	to_id: String,
+	reservation: Dictionary
+) -> Dictionary:
+	var geometry_mode := str(demand.get("geometry_mode", "connector"))
+	var min_gap := 0.0 if geometry_mode == "shared_wall" else maxf(1.0, float(demand.get("min_connector_length_m", 2.0)))
+	var preferred_gap := 0.0 if geometry_mode == "shared_wall" else maxf(min_gap, float(demand.get("preferred_connector_length_m", 3.0)))
+	var max_gap := 0.20 if geometry_mode == "shared_wall" else float(demand.get("max_connector_length_m", INF))
+	var options: Array[Dictionary] = []
+	var dx := b.x - a.x
+	var dz := b.y - a.y
+	var gap_x := absf(dx) - (asize.x + bsize.x) * 0.5
+	var overlap_z := minf(a.y + asize.y * 0.5, b.y + bsize.y * 0.5) - maxf(a.y - asize.y * 0.5, b.y - bsize.y * 0.5)
+	if overlap_z >= width + 0.1 and gap_x >= min_gap - EPSILON and gap_x <= max_gap + EPSILON:
+		var side_a := "east" if dx > 0.0 else "west"
+		var side_b := "west" if dx > 0.0 else "east"
+		var center_min := maxf(a.y - asize.y * 0.5, b.y - bsize.y * 0.5) + width * 0.5 + 0.18
+		var center_max := minf(a.y + asize.y * 0.5, b.y + bsize.y * 0.5) - width * 0.5 - 0.18
+		var port := _reserve_port_coordinate(center_min, center_max, (a.y + b.y) * 0.5, width, from_id + "|" + side_a, to_id + "|" + side_b, reservation)
+		if port.valid:
+			var rect_width := width + WALL_THICKNESS * 2.0
+			options.append({
+				"valid": true, "axis": "x", "from_side": side_a, "to_side": side_b,
+				"from_offset": port.coordinate - a.y, "to_offset": port.coordinate - b.y,
+				"port_coordinate": port.coordinate,
+				"gap": gap_x,
+				"score": absf(gap_x - preferred_gap) + absf((a.y + b.y) * 0.5 - port.coordinate) * 0.05,
+				"corridor_rect": Rect2(Vector2(minf(a.x + (asize.x * 0.5 if dx > 0.0 else -asize.x * 0.5), b.x + (bsize.x * 0.5 if dx < 0.0 else -bsize.x * 0.5)), port.coordinate - rect_width * 0.5), Vector2(gap_x, rect_width))
+			})
+	var gap_z := absf(dz) - (asize.y + bsize.y) * 0.5
+	var overlap_x := minf(a.x + asize.x * 0.5, b.x + bsize.x * 0.5) - maxf(a.x - asize.x * 0.5, b.x - bsize.x * 0.5)
+	if overlap_x >= width + 0.1 and gap_z >= min_gap - EPSILON and gap_z <= max_gap + EPSILON:
+		var side_a := "south" if dz > 0.0 else "north"
+		var side_b := "north" if dz > 0.0 else "south"
+		var center_min := maxf(a.x - asize.x * 0.5, b.x - bsize.x * 0.5) + width * 0.5 + 0.18
+		var center_max := minf(a.x + asize.x * 0.5, b.x + bsize.x * 0.5) - width * 0.5 - 0.18
+		var port := _reserve_port_coordinate(center_min, center_max, (a.x + b.x) * 0.5, width, from_id + "|" + side_a, to_id + "|" + side_b, reservation)
+		if port.valid:
+			var rect_width := width + WALL_THICKNESS * 2.0
+			options.append({
+				"valid": true, "axis": "z", "from_side": side_a, "to_side": side_b,
+				"from_offset": port.coordinate - a.x, "to_offset": port.coordinate - b.x,
+				"port_coordinate": port.coordinate,
+				"gap": gap_z,
+				"score": absf(gap_z - preferred_gap) + absf((a.x + b.x) * 0.5 - port.coordinate) * 0.05,
+				"corridor_rect": Rect2(Vector2(port.coordinate - rect_width * 0.5, minf(a.y + (asize.y * 0.5 if dz > 0.0 else -asize.y * 0.5), b.y + (bsize.y * 0.5 if dz < 0.0 else -bsize.y * 0.5))), Vector2(rect_width, gap_z))
+			})
+	if options.is_empty():
+		return {"valid": false}
+	options.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return float(x.score) < float(y.score))
+	var selected: Dictionary = options[0]
+	_reserve_port_value(reservation, from_id + "|" + str(selected.from_side), float(selected.port_coordinate), width)
+	_reserve_port_value(reservation, to_id + "|" + str(selected.to_side), float(selected.port_coordinate), width)
+	return selected
+
+
+static func _reserve_port_coordinate(
+	minimum: float,
+	maximum: float,
+	desired: float,
+	width: float,
+	key_a: String,
+	key_b: String,
+	reservation: Dictionary
+) -> Dictionary:
+	if maximum < minimum:
+		return {"valid": false}
+	var span := maximum - minimum
+	var step_count := maxi(1, ceili(span / 0.25))
+	var candidates: Array[float] = []
+	for i in range(step_count + 1):
+		candidates.append(lerpf(minimum, maximum, float(i) / float(step_count)))
+	candidates.sort_custom(func(a: float, b: float) -> bool: return absf(a - desired) < absf(b - desired))
+	for candidate: float in candidates:
+		if _port_coordinate_free(candidate, width, key_a, reservation) and _port_coordinate_free(candidate, width, key_b, reservation):
+			return {"valid": true, "coordinate": candidate}
+	return {"valid": false}
+
+
+static func _port_coordinate_free(coordinate: float, width: float, key: String, reservation: Dictionary) -> bool:
+	for entry: Dictionary in reservation.get(key, []):
+		var separation := (width + float(entry.width)) * 0.5 + 0.35
+		if absf(coordinate - float(entry.coordinate)) < separation:
+			return false
+	return true
+
+
+static func _reserve_port_value(reservation: Dictionary, key: String, coordinate: float, width: float) -> void:
+	if not reservation.has(key):
+		reservation[key] = []
+	reservation[key].append({"coordinate": coordinate, "width": width})
+
+
+static func _corridor_clear(
+	candidate_rect: Rect2,
+	from_id: String,
+	to_id: String,
+	transition_id: String,
+	positions: Dictionary,
+	room_sizes: Dictionary,
+	floor_by_space: Dictionary,
+	design: LevelDesignModel,
+	transition_demands: Dictionary,
+	existing: Array[Dictionary]
+) -> bool:
+	var safety_rect := candidate_rect.grow(0.38)
+	for sid: String in positions:
+		if sid in [from_id, to_id] or int(floor_by_space[sid]) != int(floor_by_space[from_id]):
+			continue
+		var center: Vector2 = positions[sid]
+		var size: Vector2 = room_sizes[sid]
+		var room_rect := Rect2(center - size * 0.5, size)
+		if _rects_overlap(safety_rect, room_rect):
+			return false
+	for entry: Dictionary in existing:
+		if int(entry.get("floor_index", 0)) != int(floor_by_space[from_id]):
+			continue
+		var old_id := str(entry.transition_id)
+		if old_id == transition_id:
+			continue
+		if str(entry.from_id) in [from_id, to_id] or str(entry.to_id) in [from_id, to_id]:
+			continue
+		var existing_rect: Rect2 = entry.rect
+		if _rects_overlap(safety_rect, existing_rect.grow(0.20)):
+			return false
+	return true
+
+
+static func _build_vertical_transitions(
+	design: LevelDesignModel,
+	transition_demands: Dictionary,
+	room_sizes: Dictionary,
+	floor_by_space: Dictionary,
+	positions: Dictionary,
+	floor_height: float,
+	layout: Dictionary
+) -> Dictionary:
+	var ids: Array = design.transitions.keys()
+	ids.sort()
+	for tid_value: Variant in ids:
+		var tid := str(tid_value)
+		var td: Dictionary = transition_demands[tid]
+		if not bool(td.get("vertical", false)):
+			continue
+		var tr: Dictionary = design.transitions[tid]
+		var from_id := str(tr.get("from_space_id", ""))
+		var to_id := str(tr.get("to_space_id", ""))
+		var from_floor := int(floor_by_space[from_id])
+		var to_floor := int(floor_by_space[to_id])
+		if from_floor == to_floor:
+			return {"valid": false, "reason": "Вертикальный Transition %s не меняет этаж." % tid}
+		var run := minf(4.0, minf(minf(room_sizes[from_id].x, room_sizes[from_id].y), minf(room_sizes[to_id].x, room_sizes[to_id].y)) - 1.0)
+		if run < 2.0:
+			return {"valid": false, "reason": "Недостаточно места для лестницы %s." % tid}
+		var minimum_width := maxf(1.0, float(td.get("min_width_m", STAIR_WIDTH_DEFAULT)))
+		var preferred_width := maxf(minimum_width, float(td.get("preferred_width_m", STAIR_WIDTH_DEFAULT)))
+		var maximum_width := float(td.get("max_width_m", 6.0))
+		if minimum_width > maximum_width:
+			return {"valid": false, "reason": "Недопустимый диапазон ширины лестницы %s." % tid}
+		var width := clampf(preferred_width, minimum_width, maximum_width)
+		var available_width := minf(room_sizes[from_id].x, room_sizes[from_id].y) - 0.6
+		available_width = minf(available_width, minf(room_sizes[to_id].x, room_sizes[to_id].y) - 0.6)
+		if width > available_width + 0.01:
+			return {"valid": false, "reason": "Лестница %s шириной %.2f м не помещается в площадки (доступно %.2f м)." % [tid, width, available_width]}
+		var start_center: Vector2 = positions[from_id]
+		var end_center: Vector2 = positions[to_id]
+		var low_to_high := to_floor > from_floor
+		var start_x := start_center.x - run * 0.5 if low_to_high else start_center.x + run * 0.5
+		var end_x := end_center.x + run * 0.5 if low_to_high else end_center.x - run * 0.5
+		var start_y := float(from_floor) * floor_height
+		var end_y := float(to_floor) * floor_height
+		var steps := maxi(3, ceili(absf(end_y - start_y) / 0.19))
+		layout.vertical_transitions.append({
+			"transition_id": tid,
+			"start": [start_x, start_y, start_center.y],
+			"end": [end_x, end_y, end_center.y],
+			"width": width,
+			"steps": steps
+		})
+		var upper_id := from_id if from_floor > to_floor else to_id
+		var upper_center: Vector2 = positions[upper_id]
+		layout.floor_openings.append({
+			"opening_id": "stairwell_%s" % tid,
+			"space_id": upper_id,
+			"center_xz": [upper_center.x, upper_center.y],
+			"size": [run + 0.4, width + 0.4],
+			"transition_id": tid
+		})
+	return {"valid": true}
+
+
+static func _add_atrium_openings(
+	design: LevelDesignModel,
+	floor_by_space: Dictionary,
+	positions: Dictionary,
+	room_sizes: Dictionary,
+	layout: Dictionary
+) -> void:
+	for tid: String in design.transitions:
+		var tr: Dictionary = design.transitions[tid]
+		var a := str(tr.get("from_space_id", ""))
+		var b := str(tr.get("to_space_id", ""))
+		if int(floor_by_space[a]) == int(floor_by_space[b]):
+			continue
+		var lower_id := a if int(floor_by_space[a]) < int(floor_by_space[b]) else b
+		var upper_id := b if lower_id == a else a
+		var lower_role := str(design.spaces[lower_id].get("spatial_role", design.spaces[lower_id].get("role", ""))).to_lower()
+		var upper_role := str(design.spaces[upper_id].get("spatial_role", design.spaces[upper_id].get("role", ""))).to_lower()
+		if (lower_role.contains("atrium") or lower_role.contains("main_hall") or lower_role.contains("hub")) and upper_role.contains("gallery"):
+			var center: Vector2 = positions[upper_id]
+			var size: Vector2 = room_sizes[upper_id]
+			layout.floor_openings.append({
+				"opening_id": "atrium_void_%s" % tid,
+				"space_id": upper_id,
+				"center_xz": [center.x, center.y + minf(2.5, size.y * 0.28)],
+				"size": [1.8, 1.8],
+				"transition_id": tid
+			})
+
+
+static func _add_spawn_and_anchors(
+	design: LevelDesignModel,
+	floor_by_space: Dictionary,
+	positions: Dictionary,
+	floor_height: float,
+	start_id: String,
+	layout: Dictionary
+) -> void:
+	var spawn: Vector2 = positions[start_id]
+	layout.player_spawn = [spawn.x, float(floor_by_space[start_id]) * floor_height + 0.1, spawn.y]
+	for landmark_id: String in design.landmarks:
+		var sid := str(design.landmarks[landmark_id].get("space_id", ""))
+		if positions.has(sid):
+			var p: Vector2 = positions[sid]
+			layout.landmark_positions[landmark_id] = [p.x, float(floor_by_space[sid]) * floor_height + 1.5, p.y]
+	for placement_id: String in design.event_placements:
+		var placement: Dictionary = design.event_placements[placement_id]
+		var anchor_id := str(placement.get("anchor_id", ""))
+		var sid := str(placement.get("space_id", ""))
+		if not anchor_id.is_empty() and positions.has(sid):
+			var p: Vector2 = positions[sid]
+			layout.anchor_positions[anchor_id] = {"position": [p.x, float(floor_by_space[sid]) * floor_height + 1.0, p.y]}
+
+
+static func _calculate_room_size(demand: Dictionary) -> Vector2:
+	var min_area := float(demand.get("min_area_m2", 25.0))
+	var target_area := float(demand.get("target_area_m2", 45.0))
+	var max_area := float(demand.get("max_area_m2", 85.0))
+	var min_width := maxf(MIN_ROOM_SIZE, float(demand.get("min_width_m", 4.5)))
+	var min_depth := maxf(MIN_ROOM_SIZE, float(demand.get("min_depth_m", 4.5)))
+	var max_aspect := maxf(1.0, float(demand.get("max_aspect_ratio", 2.5)))
+	if min_area <= 0.0 or target_area <= 0.0 or max_area <= 0.0 or min_area > target_area or target_area > max_area:
+		return Vector2.ZERO
+	var dimension_area := maxf(min_width * min_depth, maxf(min_width * min_width / max_aspect, min_depth * min_depth / max_aspect))
+	var feasible_min_area := maxf(min_area, dimension_area)
+	if feasible_min_area > max_area:
+		return Vector2.ZERO
+	var area := clampf(target_area, feasible_min_area, max_area)
+	var lower_width := maxf(min_width, sqrt(area / max_aspect))
+	var upper_width := minf(area / min_depth, sqrt(area * max_aspect))
+	if lower_width > upper_width + 0.001:
+		return Vector2.ZERO
+	var width := clampf(sqrt(area), lower_width, upper_width)
+	var depth := area / width
+	return Vector2(width, depth)
+
+
+static func _transition_width(demand: Dictionary) -> float:
+	var minimum := maxf(0.9, float(demand.get("min_width_m", 1.2)))
+	var preferred := float(demand.get("preferred_width_m", 2.0))
+	var maximum := float(demand.get("max_width_m", 6.0))
+	if minimum > maximum:
+		return -1.0
+	return clampf(preferred, minimum, maximum)
+
+
+static func _pair_clearance(
+	design: LevelDesignModel,
+	transition_demands: Dictionary,
+	a: String,
+	b: String
+) -> float:
+	var has_shared_wall := false
+	var transition_ids: Array = design.transitions.keys()
+	transition_ids.sort()
+	for tid_value: Variant in transition_ids:
+		var tid := str(tid_value)
+		var tr: Dictionary = design.transitions[tid]
+		var endpoints_match := (str(tr.get("from_space_id", "")) == a and str(tr.get("to_space_id", "")) == b) or (str(tr.get("from_space_id", "")) == b and str(tr.get("to_space_id", "")) == a)
+		if not endpoints_match:
+			continue
+		if str(transition_demands.get(tid, {}).get("geometry_mode", "connector")).to_lower() == "connector":
+			return DEFAULT_CORRIDOR_CLEARANCE
+		if str(transition_demands.get(tid, {}).get("geometry_mode", "")).to_lower() == "shared_wall":
+			has_shared_wall = true
+	return 0.0 if has_shared_wall else DEFAULT_CORRIDOR_CLEARANCE
+
+
+static func _projected_extent(size: Vector2, direction: Vector2) -> float:
+	return absf(direction.x) * size.x * 0.5 + absf(direction.y) * size.y * 0.5
+
+
+static func _space_port(center: Vector3, size: Vector2, side: String, offset: float) -> Vector3:
+	match side:
+		"north": return center + Vector3(offset, 0.0, -size.y * 0.5)
+		"south": return center + Vector3(offset, 0.0, size.y * 0.5)
+		"east": return center + Vector3(size.x * 0.5, 0.0, offset)
+		"west": return center + Vector3(-size.x * 0.5, 0.0, offset)
+	return center
+
+
+static func _apply_group_offset(members: Array, positions: Dictionary, offset: Vector2) -> void:
+	for member_value: Variant in members:
+		var member := str(member_value)
+		var current_position: Vector2 = positions[member]
+		positions[member] = current_position + offset
+
+
+static func _group_members(group_by_space: Dictionary, group_id: String) -> Array[String]:
+	var result: Array[String] = []
+	for sid: String in group_by_space:
+		if str(group_by_space[sid]) == group_id:
+			result.append(sid)
+	result.sort()
+	return result
+
+
+static func _unique_values(source: Dictionary) -> Array[String]:
+	var values: Dictionary = {}
+	for sid: String in source:
+		values[str(source[sid])] = true
+	var result: Array[String] = []
+	for value: String in values:
+		result.append(value)
+	result.sort()
+	return result
+
+
+static func _rects_overlap(a: Rect2, b: Rect2) -> bool:
+	return a.position.x < b.end.x - EPSILON and b.position.x < a.end.x - EPSILON and a.position.y < b.end.y - EPSILON and b.position.y < a.end.y - EPSILON
+
+
+static func _layout_footprint_area(layout: Dictionary) -> float:
+	var bounds_by_floor: Dictionary = {}
+	for entry: Dictionary in layout.get("spaces", []):
 		var center: Array = entry.get("center", [])
 		var size: Array = entry.get("size", [])
 		if center.size() != 3 or size.size() != 2:
 			continue
+		var floor_key := str(snappedf(float(center[1]), 0.01))
+		var rect := Rect2(Vector2(float(center[0]) - float(size[0]) * 0.5, float(center[2]) - float(size[1]) * 0.5), Vector2(float(size[0]), float(size[1])))
+		if not bounds_by_floor.has(floor_key):
+			bounds_by_floor[floor_key] = rect
+		else:
+			var old: Rect2 = bounds_by_floor[floor_key]
+			bounds_by_floor[floor_key] = old.merge(rect)
+	var total := 0.0
+	for key: String in bounds_by_floor:
+		var bounds: Rect2 = bounds_by_floor[key]
+		total += bounds.size.x * bounds.size.y
+	return total
 
-		var half_x := float(size[0]) * 0.5
-		var half_z := float(size[1]) * 0.5
-		min_x = minf(min_x, float(center[0]) - half_x)
-		max_x = maxf(max_x, float(center[0]) + half_x)
-		min_z = minf(min_z, float(center[2]) - half_z)
-		max_z = maxf(max_z, float(center[2]) + half_z)
 
-	if not is_finite(min_x):
-		return Rect2()
-	return Rect2(Vector2(min_x, min_z), Vector2(max_x - min_x, max_z - min_z))
+static func _total_connector_length(layout: Dictionary) -> float:
+	var total := 0.0
+	for connector: Dictionary in layout.get("connectors", []):
+		var start: Array = connector.get("start", [])
+		var finish: Array = connector.get("end", [])
+		if start.size() == 3 and finish.size() == 3:
+			total += Vector3(float(start[0]), float(start[1]), float(start[2])).distance_to(Vector3(float(finish[0]), float(finish[1]), float(finish[2])))
+	return total
+
+
+static func _layout_aspect_penalty(layout: Dictionary) -> float:
+	var penalty := 0.0
+	for entry: Dictionary in layout.get("spaces", []):
+		var size: Array = entry.get("size", [])
+		if size.size() != 2:
+			continue
+		var ratio := maxf(float(size[0]) / maxf(float(size[1]), 0.01), float(size[1]) / maxf(float(size[0]), 0.01))
+		penalty += maxf(0.0, ratio - 1.7)
+	return penalty
 
 
 static func _layout_signature(layout: Dictionary) -> String:
 	var entries: Array[String] = []
-	for raw_space: Variant in layout.get("spaces", []):
-		if typeof(raw_space) != TYPE_DICTIONARY:
-			continue
-		var entry: Dictionary = raw_space
+	for entry: Dictionary in layout.get("spaces", []):
 		var center: Array = entry.get("center", [])
-		var size: Array = entry.get("size", [])
-		if center.size() != 3 or size.size() != 2:
+		if center.size() != 3:
 			continue
-		entries.append("%s:%.2f,%.2f,%.2f:%.2f,%.2f" % [
-			str(entry.get("space_id", "")),
-			float(center[0]), float(center[1]), float(center[2]),
-			float(size[0]), float(size[1])
-		])
+		entries.append("%s:%.1f,%.1f" % [str(entry.get("space_id", "")), float(center[0]), float(center[2])])
 	entries.sort()
-	return ";".join(entries)
+	var packed_entries := PackedStringArray()
+	for entry: String in entries:
+		packed_entries.append(entry)
+	return "|".join(packed_entries)
 
 
-static func _seeded_shuffle(values: Array, rng: RandomNumberGenerator) -> void:
-	for i in range(values.size() - 1, 0, -1):
-		var j := rng.randi_range(0, i)
-		var temp: Variant = values[i]
-		values[i] = values[j]
-		values[j] = temp
+static func _join_issues(values: Array) -> String:
+	var parts := PackedStringArray()
+	for value: Variant in values:
+		parts.append(str(value))
+	return "; ".join(parts)

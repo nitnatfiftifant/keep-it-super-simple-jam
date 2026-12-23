@@ -2,9 +2,9 @@ extends RefCounted
 class_name LevelDesignSpatialComposerV4
 
 ## Polygon-aware geometric refinement for the existing LevelDesign graph.
-## V3 remains responsible for topological embedding and legacy transition placement.
-## V4 adds continuous polygon boundaries, arbitrary boundary vertices and optional
-## gently curved connector centerlines without creating or removing graph edges.
+## V3 performs continuous macro-space embedding with collision and corridor constraints.
+## V4 adds metric polygon boundaries and can route connector centerlines around
+## unrelated spaces without creating or removing graph edges.
 
 const BaseComposer = preload(
 	"res://abstract_level/generation/level_design_spatial_composer_v3.gd"
@@ -12,6 +12,7 @@ const BaseComposer = preload(
 
 const GEOMETRY_SCHEMA_VERSION := 2
 const EPSILON := 0.001
+const MAX_MACRO_LAYOUT_RETRIES := 3
 
 
 static func compose_candidates(
@@ -19,10 +20,10 @@ static func compose_candidates(
 	demand: Dictionary,
 	options: Dictionary = {}
 ) -> Dictionary:
-	# V3 has no preferred-aspect input: it normally creates near-square rooms.
-	# Convert soft/hard aspect targets into temporary dimension hints for the
-	# legacy macro solver. If those hints make the graph impossible to embed,
-	# retry with the untouched demand so a preference cannot cause a softlock.
+	# V3 solves continuous axis-aligned room envelopes. Convert aspect targets
+	# into temporary dimension hints so its room sizing respects the profile.
+	# If those hints make the graph impossible to embed, retry with untouched
+	# dimensions because a preference must never become a hard topology lock.
 	var hinted_demand_result := _apply_aspect_sizing_hints(demand)
 	var compose_demand: Dictionary = hinted_demand_result.demand
 	var result: Dictionary = BaseComposer.compose_candidates(
@@ -39,9 +40,24 @@ static func compose_candidates(
 		)
 		aspect_hint_fallback = bool(result.get("success", false))
 	if not bool(result.get("success", false)):
+		var retry_history: Array = options.get("_v4_macro_retry_history", [])
+		if not retry_history.is_empty():
+			result.diagnostics["macro_layout_retry_count"] = retry_history.size()
+			result.diagnostics["macro_layout_retry_failures"] = retry_history.duplicate(true)
 		return result
 
 	var layout: Dictionary = result.layout.duplicate(true)
+	print(
+		"[SPATIAL COMPOSITION] embedding=%s legacy_fallback=%s macro_attempt=%d/%d candidates=%d distinct=%d seed=%d" % [
+			str(layout.get("embedding_method", "unknown")),
+			str(result.get("diagnostics", {}).get("legacy_fallback", false)),
+			int(options.get("_v4_macro_retry_index", 0)) + 1,
+			MAX_MACRO_LAYOUT_RETRIES + 1,
+			int(result.get("diagnostics", {}).get("candidate_count_tested", 0)),
+			int(result.get("diagnostics", {}).get("distinct_layouts", 0)),
+			int(options.get("seed", 0))
+		]
+	)
 	var space_demands: Dictionary = demand.get("spaces", {})
 	var transition_demands: Dictionary = demand.get("transitions", {})
 	var seed := int(options.get("seed", 0))
@@ -77,7 +93,9 @@ static func compose_candidates(
 					str(boundary_result.get("reason", "unknown"))
 				]
 			)
-			return result
+			return _retry_macro_layout_after_refinement_failure(
+				result, design, demand, options, "boundary:%s" % space_id
+			)
 
 		entry["boundary"] = boundary_result.boundary
 		entry["boundary_mode"] = str(
@@ -171,7 +189,8 @@ static func compose_candidates(
 				design,
 				layout,
 				transition_id,
-				candidate_outline.footprint
+				candidate_outline.footprint,
+				candidate_path[0].y
 			):
 				continue
 			var candidate_score := _metric_profile_score(
@@ -187,7 +206,9 @@ static func compose_candidates(
 		if best_path.is_empty():
 			result.success = false
 			result.issues.append("Не удалось построить проходимую геометрию Transition %s, удовлетворяющую метрическим требованиям и не пересекающую соседние области." % transition_id)
-			return result
+			return _retry_macro_layout_after_refinement_failure(
+				result, design, demand, options, "connector:%s" % transition_id
+			)
 		var path := best_path
 		var outline := best_outline
 		var path_length := best_path_length
@@ -200,7 +221,7 @@ static func compose_candidates(
 		connector["footprint"] = _vectors_to_arrays(outline.footprint)
 		connector["path_length_m"] = path_length
 		layout.connectors[connector_index] = connector
-		var is_curved := path.size() > 2 and curvature > 0.01 and str(transition_layout.get("path_family", "bent")) not in ["straight", "direct"]
+		var is_curved := path.size() > 2
 		if is_curved:
 			curved_connector_count += 1
 		connector_diagnostics.append({
@@ -226,6 +247,46 @@ static func compose_candidates(
 	result.diagnostics["curved_connector_count"] = curved_connector_count
 	result.diagnostics["connector_metrics"] = connector_diagnostics
 	return result
+
+
+static func _retry_macro_layout_after_refinement_failure(
+	failed_result: Dictionary,
+	design: LevelDesignModel,
+	demand: Dictionary,
+	options: Dictionary,
+	failure_context: String
+) -> Dictionary:
+	var failed_layout: Dictionary = failed_result.get("layout", {})
+	var failed_diagnostics: Dictionary = failed_result.get("diagnostics", {})
+	if (
+		str(failed_layout.get("embedding_method", "")) != "continuous_force_layout"
+		or bool(failed_diagnostics.get("legacy_fallback", false))
+	):
+		return failed_result
+
+	var retry_index := int(options.get("_v4_macro_retry_index", 0))
+	var retry_history: Array = options.get("_v4_macro_retry_history", []).duplicate(true)
+	retry_history.append(failure_context)
+	if retry_index >= MAX_MACRO_LAYOUT_RETRIES:
+		failed_result.diagnostics["macro_layout_retry_count"] = maxi(0, retry_history.size() - 1)
+		failed_result.diagnostics["macro_layout_retry_failures"] = retry_history
+		return failed_result
+
+	var retry_options := options.duplicate(true)
+	retry_options["_v4_macro_retry_index"] = retry_index + 1
+	retry_options["_v4_macro_retry_history"] = retry_history
+	retry_options["seed"] = int(options.get("seed", 0)) + (retry_index + 1) * 104729
+	var retry_result: Dictionary = compose_candidates(
+		design, demand, retry_options
+	)
+	if bool(retry_result.get("success", false)):
+		retry_result.diagnostics["macro_layout_retry_count"] = retry_history.size()
+		retry_result.diagnostics["macro_layout_retry_failures"] = retry_history
+		return retry_result
+	if not retry_result.diagnostics.has("macro_layout_retry_failures"):
+		retry_result.diagnostics["macro_layout_retry_count"] = retry_history.size()
+		retry_result.diagnostics["macro_layout_retry_failures"] = retry_history
+	return retry_result
 
 
 static func _apply_aspect_sizing_hints(demand: Dictionary) -> Dictionary:
@@ -649,27 +710,44 @@ static func _connector_path_candidates(
 	seed: int
 ) -> Array[PackedVector3Array]:
 	var candidates: Array[PackedVector3Array] = []
-	var family := str(transition_layout.get("path_family", "bent"))
-	if family in ["straight", "direct"] or curvature <= 0.01:
-		candidates.append(_compose_connector_path(connector, transition_layout, 0.0, 1.0, 1.0))
-		return candidates
+	var requested_family := str(transition_layout.get("path_family", "straight"))
+	var width := maxf(0.9, float(connector.get("width", 1.8)))
+	var effective_curvature := maxf(curvature, width * 0.65)
+	var curved_layout := transition_layout.duplicate(true)
+	curved_layout["path_family"] = "bent"
 
+	# Try both sides of the direct path at several continuous bend amplitudes.
+	# This is still a single connector between its authored endpoint spaces: it
+	# only routes around intervening geometry and never adds graph connections.
 	var first_sign := -1.0 if posmod(seed, 2) == 1 else 1.0
-	for scale in [1.0, 0.65]:
-		for sign_value in [first_sign, -first_sign]:
-			var path := _compose_connector_path(
-				connector,
-				transition_layout,
-				curvature,
-				sign_value,
-				float(scale)
-			)
-			if path.size() >= 2:
-				candidates.append(path)
+	for bend_pattern in ["single", "early", "late", "s_curve"]:
+		for scale in [0.75, 1.0, 1.35, 1.75, 2.1]:
+			for sign_value in [first_sign, -first_sign]:
+				var candidate_layout := curved_layout.duplicate(true)
+				candidate_layout["bend_pattern"] = bend_pattern
+				var path := _compose_connector_path(
+					connector,
+					candidate_layout,
+					effective_curvature,
+					sign_value,
+					float(scale)
+				)
+				if path.size() >= 2:
+					candidates.append(path)
 
-	# A straight realization is a compatibility fallback, not a new gameplay
-	# connection. It is considered only when curved candidates cannot fit.
-	candidates.append(_compose_connector_path(connector, transition_layout, 0.0, 1.0, 1.0))
+	# Straight is preferred for authored straight transitions, but remains a
+	# fallback for curved profiles when no curved path can fit.
+	var straight := _compose_connector_path(
+		connector,
+		{"path_family": "straight"},
+		0.0,
+		1.0,
+		1.0
+	)
+	if requested_family in ["straight", "direct"]:
+		candidates.push_front(straight)
+	else:
+		candidates.append(straight)
 	return candidates
 
 
@@ -677,7 +755,8 @@ static func _connector_candidate_clear(
 	design: LevelDesignModel,
 	layout: Dictionary,
 	transition_id: String,
-	footprint: PackedVector2Array
+	footprint: PackedVector2Array,
+	floor_y: float
 ) -> bool:
 	if footprint.size() < 4:
 		return false
@@ -693,6 +772,9 @@ static func _connector_candidate_clear(
 		var space_id := str(space.get("space_id", ""))
 		if space_id in [from_id, to_id]:
 			continue
+		var center: Array = space.get("center", [])
+		if center.size() != 3 or absf(float(center[1]) - floor_y) > 0.05:
+			continue
 		var boundary := _to_polygon(space.get("boundary", []))
 		if boundary.size() >= 3 and not Geometry2D.intersect_polygons(footprint, boundary).is_empty():
 			return false
@@ -703,6 +785,9 @@ static func _connector_candidate_clear(
 		var existing: Dictionary = raw_connector
 		var existing_id := str(existing.get("transition_id", ""))
 		if existing_id.is_empty() or existing_id == transition_id:
+			continue
+		var existing_start: Array = existing.get("start", [])
+		if existing_start.size() != 3 or absf(float(existing_start[1]) - floor_y) > 0.05:
 			continue
 		var existing_transition: Dictionary = design.transitions.get(existing_id, {})
 		if existing_transition.is_empty():
@@ -743,12 +828,22 @@ static func _compose_connector_path(
 	# normally, instead of cutting a diagonal wedge across a doorway.
 	var direction := delta.normalized()
 	var perpendicular := Vector2(-direction.y, direction.x)
-	var bend := minf(curvature * bend_scale, minf(0.75, length * 0.18)) * signf(bend_sign)
-	var sample_count := 10
+	var bend_limit := minf(maxf(0.75, float(connector.get("width", 1.8)) * 1.75), length * 0.34)
+	var bend := minf(curvature * bend_scale, bend_limit) * signf(bend_sign)
+	var bend_pattern := str(transition_layout.get("bend_pattern", "single"))
+	var sample_count := 16 if bend_pattern == "s_curve" else 12
 	var path := PackedVector3Array()
 	for sample_index in range(sample_count + 1):
 		var t := float(sample_index) / float(sample_count)
-		var lateral := bend * pow(sin(PI * t), 2.0)
+		var curve_t := t
+		if bend_pattern == "early":
+			curve_t = pow(t, 0.72)
+		elif bend_pattern == "late":
+			curve_t = pow(t, 1.38)
+		var base_wave := pow(sin(PI * curve_t), 2.0)
+		var lateral := bend * base_wave
+		if bend_pattern == "s_curve":
+			lateral *= sin(TAU * t) * 2.0
 		var point_2d := Vector2(start.x, start.z).lerp(
 			Vector2(finish.x, finish.z),
 			t
