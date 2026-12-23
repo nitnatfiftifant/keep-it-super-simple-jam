@@ -860,6 +860,7 @@ static func _build_layout(
 	return layout
 
 
+
 static func _build_horizontal_transitions(
 	design: LevelDesignModel,
 	transition_demands: Dictionary,
@@ -871,11 +872,12 @@ static func _build_horizontal_transitions(
 ) -> Dictionary:
 	var reservation: Dictionary = {}
 	var corridor_rects: Array[Dictionary] = []
-	
-	var transition_ids: Array = design.transitions.keys()
-	var portal_ranks: Dictionary = {}
+	var transition_ids: Array[String] = []
+	var candidate_map: Dictionary = {}
 
-	for tid_value: Variant in transition_ids:
+	# Собираем все горизонтальные переходы и заранее строим
+	# полный список геометрически допустимых вариантов порталов.
+	for tid_value: Variant in design.transitions.keys():
 		var tid := str(tid_value)
 		var tr: Dictionary = design.transitions[tid]
 		var td: Dictionary = transition_demands[tid]
@@ -885,65 +887,110 @@ static func _build_horizontal_transitions(
 
 		var from_id := str(tr.get("from_space_id", ""))
 		var to_id := str(tr.get("to_space_id", ""))
+
+		if not positions.has(from_id) or not positions.has(to_id):
+			return {
+				"valid": false,
+				"reason": "Transition %s ссылается на отсутствующее пространство." % tid
+			}
+
+		if int(floor_by_space[from_id]) != int(floor_by_space[to_id]):
+			return {
+				"valid": false,
+				"reason": "Горизонтальный Transition %s соединяет разные этажи." % tid
+			}
+
 		var width := _transition_width(td)
 
-		portal_ranks[tid] = _portal_relation_rank(
+		if width <= 0.0:
+			return {
+				"valid": false,
+				"reason": "Требуемая ширина Transition %s превышает допустимый диапазон генератора." % tid
+			}
+
+		var candidates := _find_relation(
 			positions[from_id],
 			room_sizes[from_id],
 			positions[to_id],
 			room_sizes[to_id],
 			width,
-			td
+			td,
+			from_id,
+			to_id
 		)
 
+		if candidates.is_empty():
+			return {
+				"valid": false,
+				"reason": "Для Transition %s нет геометрически допустимых вариантов порталов." % tid
+			}
+
+		transition_ids.append(tid)
+		candidate_map[tid] = candidates
+
+	# Сначала обрабатываем переходы с наименьшим количеством вариантов.
+	# Это уменьшает вероятность того, что свободные порталы займут
+	# менее ограниченные переходы.
 	transition_ids.sort_custom(
-		func(a: Variant, b: Variant) -> bool:
-			var rank_a: Dictionary = portal_ranks.get(str(a), {})
-			var rank_b: Dictionary = portal_ranks.get(str(b), {})
+		func(a: String, b: String) -> bool:
+			var count_a: int = candidate_map[a].size()
+			var count_b: int = candidate_map[b].size()
 
-			var count_a := int(rank_a.get("option_count", 0))
-			var count_b := int(rank_b.get("option_count", 0))
-
-			# Impossible relations are processed last.
-			if count_a == 0 and count_b != 0:
-				return false
-			if count_b == 0 and count_a != 0:
-				return true
-
-			# One possible side is more constrained than two.
 			if count_a != count_b:
 				return count_a < count_b
 
-			# Among equally constrained relations, use the smaller clearance first.
-			var slack_a := float(rank_a.get("slack", INF))
-			var slack_b := float(rank_b.get("slack", INF))
-
-			if not is_equal_approx(slack_a, slack_b):
-				return slack_a < slack_b
-
-			return str(a) < str(b)
+			return a < b
 	)
-	
-	for tid_value: Variant in transition_ids:
-		var tid := str(tid_value)
+
+	# Назначаем порталы рекурсивно с возвратом.
+	# Если следующий переход не помещается, предыдущая резервация
+	# снимается и проверяется следующий вариант.
+	var selected: Dictionary = {}
+	var search_state := {
+		"nodes": 0,
+		"exhausted": false,
+		"max_nodes": 100000
+	}
+
+	var assignment_valid := _assign_portal_relations(
+		transition_ids,
+		candidate_map,
+		0,
+		reservation,
+		selected,
+		search_state
+	)
+
+	if not assignment_valid:
+		if bool(search_state.exhausted):
+			return {
+				"valid": false,
+				"reason": "Поиск размещения порталов исчерпал лимит узлов (%d). Размещено переходов: %d из %d." % [
+					int(search_state.nodes),
+					selected.size(),
+					transition_ids.size()
+				]
+			}
+
+		return {
+			"valid": false,
+			"reason": "Не удалось назначить непересекающиеся порталы всем горизонтальным переходам. Размещено переходов: %d из %d." % [
+				selected.size(),
+				transition_ids.size()
+			]
+		}
+
+	# Все порталы назначены. Теперь формируем итоговый layout
+	# в том же формате, который использовался предыдущей реализацией.
+	for tid: String in transition_ids:
 		var tr: Dictionary = design.transitions[tid]
 		var td: Dictionary = transition_demands[tid]
-		if bool(td.get("vertical", false)):
-			continue
+		var relation: Dictionary = selected[tid]
+
 		var from_id := str(tr.get("from_space_id", ""))
 		var to_id := str(tr.get("to_space_id", ""))
-		if int(floor_by_space[from_id]) != int(floor_by_space[to_id]):
-			return {"valid": false, "reason": "Горизонтальный Transition %s соединяет разные этажи." % tid}
 		var width := _transition_width(td)
-		if width <= 0.0:
-			return {"valid": false, "reason": "Требуемая ширина Transition %s превышает допустимый диапазон генератора." % tid}
-		var relation := _find_relation(
-			positions[from_id], room_sizes[from_id],
-			positions[to_id], room_sizes[to_id],
-			width, td, from_id, to_id, reservation
-		)
-		if not bool(relation.get("valid", false)):
-			return {"valid": false, "reason": "Не удалось подобрать свободные порталы Transition %s. Проверьте ширину помещений и количество входов на одной стене." % tid}
+
 		var transition_layout := {
 			"transition_id": tid,
 			"from_side": str(relation.from_side),
@@ -953,17 +1000,47 @@ static func _build_horizontal_transitions(
 			"width": width,
 			"height": minf(2.5, WALL_HEIGHT_DEFAULT - 0.1)
 		}
+
 		if str(td.get("geometry_mode", "connector")) != "connector":
 			layout.transitions.append(transition_layout)
 			continue
+
 		var from_floor_y := float(floor_by_space[from_id]) * floor_height
 		var to_floor_y := float(floor_by_space[to_id]) * floor_height
-		var from_center := Vector3(positions[from_id].x, from_floor_y, positions[from_id].y)
-		var to_center := Vector3(positions[to_id].x, to_floor_y, positions[to_id].y)
-		var start := _space_port(from_center, room_sizes[from_id], str(relation.from_side), float(relation.from_offset))
-		var finish := _space_port(to_center, room_sizes[to_id], str(relation.to_side), float(relation.to_offset))
-		var wall_height := minf(float(layout.wall_height_by_space[from_id]), float(layout.wall_height_by_space[to_id]))
+
+		var from_center := Vector3(
+			positions[from_id].x,
+			from_floor_y,
+			positions[from_id].y
+		)
+
+		var to_center := Vector3(
+			positions[to_id].x,
+			to_floor_y,
+			positions[to_id].y
+		)
+
+		var start := _space_port(
+			from_center,
+			room_sizes[from_id],
+			str(relation.from_side),
+			float(relation.from_offset)
+		)
+
+		var finish := _space_port(
+			to_center,
+			room_sizes[to_id],
+			str(relation.to_side),
+			float(relation.to_offset)
+		)
+
+		var wall_height := minf(
+			float(layout.wall_height_by_space[from_id]),
+			float(layout.wall_height_by_space[to_id])
+		)
+
 		var connector_id := "connector_%s" % tid
+
 		layout.connectors.append({
 			"connector_id": connector_id,
 			"transition_id": tid,
@@ -972,16 +1049,43 @@ static func _build_horizontal_transitions(
 			"width": width,
 			"wall_height": wall_height
 		})
+
 		transition_layout["connector_id"] = connector_id
 		layout.transitions.append(transition_layout)
+
 		var corridor_rect: Rect2 = relation.corridor_rect
-		if not _corridor_clear(corridor_rect, from_id, to_id, tid, positions, room_sizes, floor_by_space, design, transition_demands, corridor_rects):
-			# V4 may route this connector around the obstacle. Keep the candidate,
-			# but penalize it so a fully clear direct composition wins when available.
-			layout.direct_corridor_conflicts.append({"transition_id": tid})
-		corridor_rects.append({"transition_id": tid, "from_id": from_id, "to_id": to_id, "floor_index": int(floor_by_space[from_id]), "rect": corridor_rect})
-	
-	return {"valid": true}
+
+		if not _corridor_clear(
+			corridor_rect,
+			from_id,
+			to_id,
+			tid,
+			positions,
+			room_sizes,
+			floor_by_space,
+			design,
+			transition_demands,
+			corridor_rects
+		):
+			layout.direct_corridor_conflicts.append({
+				"transition_id": tid
+			})
+
+		corridor_rects.append({
+			"transition_id": tid,
+			"from_id": from_id,
+			"to_id": to_id,
+			"floor_index": int(floor_by_space[from_id]),
+			"rect": corridor_rect
+		})
+
+	return {
+		"valid": true,
+		"search_nodes": int(search_state.nodes),
+		"assigned_transitions": selected.size()
+	}
+
+
 
 
 static func _find_relation(
@@ -992,59 +1096,218 @@ static func _find_relation(
 	width: float,
 	demand: Dictionary,
 	from_id: String,
-	to_id: String,
-	reservation: Dictionary
-) -> Dictionary:
-	var geometry_mode := str(demand.get("geometry_mode", "connector"))
-	var min_gap := 0.0 if geometry_mode == "shared_wall" else maxf(1.0, float(demand.get("min_connector_length_m", 2.0)))
-	var preferred_gap := 0.0 if geometry_mode == "shared_wall" else maxf(min_gap, float(demand.get("preferred_connector_length_m", 3.0)))
-	var max_gap := 0.20 if geometry_mode == "shared_wall" else float(demand.get("max_connector_length_m", INF))
+	to_id: String
+) -> Array[Dictionary]:
+	var geometry_mode := str(
+		demand.get("geometry_mode", "connector")
+	)
+
+	var min_gap := (
+		0.0
+		if geometry_mode == "shared_wall"
+		else maxf(1.0, float(demand.get("min_connector_length_m", 2.0)))
+	)
+
+	var preferred_gap := (
+		0.0
+		if geometry_mode == "shared_wall"
+		else maxf(min_gap, float(demand.get("preferred_connector_length_m", 3.0)))
+	)
+
+	var max_gap := (
+		0.20
+		if geometry_mode == "shared_wall"
+		else float(demand.get("max_connector_length_m", INF))
+	)
+
 	var options: Array[Dictionary] = []
+	var rect_width := width + WALL_THICKNESS * 2.0
+
 	var dx := b.x - a.x
 	var dz := b.y - a.y
+
+	# ---------------------------------------------------------
+	# Порталы на восточной / западной стенах.
+	# ---------------------------------------------------------
+
 	var gap_x := absf(dx) - (asize.x + bsize.x) * 0.5
-	var overlap_z := minf(a.y + asize.y * 0.5, b.y + bsize.y * 0.5) - maxf(a.y - asize.y * 0.5, b.y - bsize.y * 0.5)
-	if overlap_z >= width + 0.1 and gap_x >= min_gap - EPSILON and gap_x <= max_gap + EPSILON:
+
+	var overlap_z := (
+		minf(a.y + asize.y * 0.5, b.y + bsize.y * 0.5)
+		- maxf(a.y - asize.y * 0.5, b.y - bsize.y * 0.5)
+	)
+
+	if (
+		overlap_z >= width + 0.1
+		and gap_x >= min_gap - EPSILON
+		and gap_x <= max_gap + EPSILON
+	):
 		var side_a := "east" if dx > 0.0 else "west"
 		var side_b := "west" if dx > 0.0 else "east"
-		var center_min := maxf(a.y - asize.y * 0.5, b.y - bsize.y * 0.5) + width * 0.5 + 0.18
-		var center_max := minf(a.y + asize.y * 0.5, b.y + bsize.y * 0.5) - width * 0.5 - 0.18
-		var port := _reserve_port_coordinate(center_min, center_max, (a.y + b.y) * 0.5, width, from_id + "|" + side_a, to_id + "|" + side_b, reservation)
-		if port.valid:
-			var rect_width := width + WALL_THICKNESS * 2.0
+
+		var center_min := (
+			maxf(
+				a.y - asize.y * 0.5,
+				b.y - bsize.y * 0.5
+			)
+			+ width * 0.5
+			+ 0.18
+		)
+
+		var center_max := (
+			minf(
+				a.y + asize.y * 0.5,
+				b.y + bsize.y * 0.5
+			)
+			- width * 0.5
+			- 0.18
+		)
+
+		var coordinates := _portal_coordinate_candidates(
+			center_min,
+			center_max,
+			(a.y + b.y) * 0.5
+		)
+
+		for coordinate: float in coordinates:
+			var corridor_start_x := (
+				a.x + asize.x * 0.5
+				if dx > 0.0
+				else a.x - asize.x * 0.5
+			)
+
+			var corridor_end_x := (
+				b.x - bsize.x * 0.5
+				if dx > 0.0
+				else b.x + bsize.x * 0.5
+			)
+
 			options.append({
-				"valid": true, "axis": "x", "from_side": side_a, "to_side": side_b,
-				"from_offset": port.coordinate - a.y, "to_offset": port.coordinate - b.y,
-				"port_coordinate": port.coordinate,
+				"valid": true,
+				"axis": "x",
+				"from_side": side_a,
+				"to_side": side_b,
+				"from_offset": coordinate - a.y,
+				"to_offset": coordinate - b.y,
+				"port_coordinate": coordinate,
+				"from_key": from_id + "|" + side_a,
+				"to_key": to_id + "|" + side_b,
+				"width": width,
 				"gap": gap_x,
-				"score": absf(gap_x - preferred_gap) + absf((a.y + b.y) * 0.5 - port.coordinate) * 0.05,
-				"corridor_rect": Rect2(Vector2(minf(a.x + (asize.x * 0.5 if dx > 0.0 else -asize.x * 0.5), b.x + (bsize.x * 0.5 if dx < 0.0 else -bsize.x * 0.5)), port.coordinate - rect_width * 0.5), Vector2(gap_x, rect_width))
+				"score": (
+					absf(gap_x - preferred_gap)
+					+ absf((a.y + b.y) * 0.5 - coordinate) * 0.05
+				),
+				"corridor_rect": Rect2(
+					Vector2(
+						minf(corridor_start_x, corridor_end_x),
+						coordinate - rect_width * 0.5
+					),
+					Vector2(
+						absf(corridor_end_x - corridor_start_x),
+						rect_width
+					)
+				)
 			})
+
+	# ---------------------------------------------------------
+	# Порталы на северной / южной стенах.
+	# ---------------------------------------------------------
+
 	var gap_z := absf(dz) - (asize.y + bsize.y) * 0.5
-	var overlap_x := minf(a.x + asize.x * 0.5, b.x + bsize.x * 0.5) - maxf(a.x - asize.x * 0.5, b.x - bsize.x * 0.5)
-	if overlap_x >= width + 0.1 and gap_z >= min_gap - EPSILON and gap_z <= max_gap + EPSILON:
+
+	var overlap_x := (
+		minf(a.x + asize.x * 0.5, b.x + bsize.x * 0.5)
+		- maxf(a.x - asize.x * 0.5, b.x - bsize.x * 0.5)
+	)
+
+	if (
+		overlap_x >= width + 0.1
+		and gap_z >= min_gap - EPSILON
+		and gap_z <= max_gap + EPSILON
+	):
 		var side_a := "south" if dz > 0.0 else "north"
 		var side_b := "north" if dz > 0.0 else "south"
-		var center_min := maxf(a.x - asize.x * 0.5, b.x - bsize.x * 0.5) + width * 0.5 + 0.18
-		var center_max := minf(a.x + asize.x * 0.5, b.x + bsize.x * 0.5) - width * 0.5 - 0.18
-		var port := _reserve_port_coordinate(center_min, center_max, (a.x + b.x) * 0.5, width, from_id + "|" + side_a, to_id + "|" + side_b, reservation)
-		if port.valid:
-			var rect_width := width + WALL_THICKNESS * 2.0
+
+		var center_min := (
+			maxf(
+				a.x - asize.x * 0.5,
+				b.x - bsize.x * 0.5
+			)
+			+ width * 0.5
+			+ 0.18
+		)
+
+		var center_max := (
+			minf(
+				a.x + asize.x * 0.5,
+				b.x + bsize.x * 0.5
+			)
+			- width * 0.5
+			- 0.18
+		)
+
+		var coordinates := _portal_coordinate_candidates(
+			center_min,
+			center_max,
+			(a.x + b.x) * 0.5
+		)
+
+		for coordinate: float in coordinates:
+			var corridor_start_z := (
+				a.y + asize.y * 0.5
+				if dz > 0.0
+				else a.y - asize.y * 0.5
+			)
+
+			var corridor_end_z := (
+				b.y - bsize.y * 0.5
+				if dz > 0.0
+				else b.y + bsize.y * 0.5
+			)
+
 			options.append({
-				"valid": true, "axis": "z", "from_side": side_a, "to_side": side_b,
-				"from_offset": port.coordinate - a.x, "to_offset": port.coordinate - b.x,
-				"port_coordinate": port.coordinate,
+				"valid": true,
+				"axis": "z",
+				"from_side": side_a,
+				"to_side": side_b,
+				"from_offset": coordinate - a.x,
+				"to_offset": coordinate - b.x,
+				"port_coordinate": coordinate,
+				"from_key": from_id + "|" + side_a,
+				"to_key": to_id + "|" + side_b,
+				"width": width,
 				"gap": gap_z,
-				"score": absf(gap_z - preferred_gap) + absf((a.x + b.x) * 0.5 - port.coordinate) * 0.05,
-				"corridor_rect": Rect2(Vector2(port.coordinate - rect_width * 0.5, minf(a.y + (asize.y * 0.5 if dz > 0.0 else -asize.y * 0.5), b.y + (bsize.y * 0.5 if dz < 0.0 else -bsize.y * 0.5))), Vector2(rect_width, gap_z))
+				"score": (
+					absf(gap_z - preferred_gap)
+					+ absf((a.x + b.x) * 0.5 - coordinate) * 0.05
+				),
+				"corridor_rect": Rect2(
+					Vector2(
+						coordinate - rect_width * 0.5,
+						minf(corridor_start_z, corridor_end_z)
+					),
+					Vector2(
+						rect_width,
+						absf(corridor_end_z - corridor_start_z)
+					)
+				)
 			})
-	if options.is_empty():
-		return {"valid": false}
-	options.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return float(x.score) < float(y.score))
-	var selected: Dictionary = options[0]
-	_reserve_port_value(reservation, from_id + "|" + str(selected.from_side), float(selected.port_coordinate), width)
-	_reserve_port_value(reservation, to_id + "|" + str(selected.to_side), float(selected.port_coordinate), width)
-	return selected
+
+	# Лучшие варианты проверяются первыми.
+	options.sort_custom(
+		func(x: Dictionary, y: Dictionary) -> bool:
+			if not is_equal_approx(float(x.score), float(y.score)):
+				return float(x.score) < float(y.score)
+
+			if str(x.axis) != str(y.axis):
+				return str(x.axis) < str(y.axis)
+
+			return float(x.port_coordinate) < float(y.port_coordinate)
+	)
+
+	return options
+
 
 
 static func _reserve_port_coordinate(
@@ -1481,3 +1744,154 @@ static func _join_issues(values: Array) -> String:
 	for value: Variant in values:
 		parts.append(str(value))
 	return "; ".join(parts)
+
+
+static func _portal_coordinate_candidates(
+	minimum: float,
+	maximum: float,
+	desired: float
+) -> Array[float]:
+	var result: Array[float] = []
+
+	if maximum < minimum:
+		return result
+
+	var span := maximum - minimum
+	var step_count := clampi(ceili(span / 0.05), 1, 256)
+
+	result.append(clampf(desired, minimum, maximum))
+
+	for i in range(step_count + 1):
+		var coordinate := lerpf(
+			minimum,
+			maximum,
+			float(i) / float(step_count)
+		)
+
+		var duplicate := false
+
+		for existing: float in result:
+			if absf(existing - coordinate) < 0.001:
+				duplicate = true
+				break
+
+		if not duplicate:
+			result.append(coordinate)
+
+	result.sort_custom(
+		func(a: float, b: float) -> bool:
+			return absf(a - desired) < absf(b - desired)
+	)
+
+	return result
+
+
+static func _assign_portal_relations(
+	transition_ids: Array[String],
+	candidate_map: Dictionary,
+	index: int,
+	reservation: Dictionary,
+	selected: Dictionary,
+	search_state: Dictionary
+) -> bool:
+	if index >= transition_ids.size():
+		return true
+
+	if int(search_state.nodes) >= int(search_state.max_nodes):
+		search_state.exhausted = true
+		return false
+
+	var tid := transition_ids[index]
+	var candidates: Array = candidate_map[tid]
+
+	for candidate_value: Variant in candidates:
+		if bool(search_state.exhausted):
+			return false
+
+		if int(search_state.nodes) >= int(search_state.max_nodes):
+			search_state.exhausted = true
+			return false
+
+		search_state.nodes = int(search_state.nodes) + 1
+
+		var candidate: Dictionary = candidate_value
+
+		var from_key := str(candidate.from_key)
+		var to_key := str(candidate.to_key)
+		var coordinate := float(candidate.port_coordinate)
+		var width := float(candidate.width)
+
+		# Обе стороны портала должны оставаться свободными.
+		if not _port_coordinate_free(
+			coordinate,
+			width,
+			from_key,
+			reservation
+		):
+			continue
+
+		if not _port_coordinate_free(
+			coordinate,
+			width,
+			to_key,
+			reservation
+		):
+			continue
+
+		# Резервируем обе стороны.
+		_reserve_port_value(
+			reservation,
+			from_key,
+			coordinate,
+			width
+		)
+
+		_reserve_port_value(
+			reservation,
+			to_key,
+			coordinate,
+			width
+		)
+
+		selected[tid] = candidate
+
+		# Переходим к следующему переходу.
+		if _assign_portal_relations(
+			transition_ids,
+			candidate_map,
+			index + 1,
+			reservation,
+			selected,
+			search_state
+		):
+			return true
+
+		# Следующий переход не удалось разместить.
+		# Откатываем обе резервации и пробуем другой вариант.
+		selected.erase(tid)
+
+		_release_port_value(reservation, to_key)
+		_release_port_value(reservation, from_key)
+
+	return false
+
+
+static func _release_port_value(
+	reservation: Dictionary,
+	key: String
+) -> void:
+	if not reservation.has(key):
+		return
+
+	var entries: Array = reservation[key]
+
+	if entries.is_empty():
+		reservation.erase(key)
+		return
+
+	entries.pop_back()
+
+	if entries.is_empty():
+		reservation.erase(key)
+	else:
+		reservation[key] = entries
