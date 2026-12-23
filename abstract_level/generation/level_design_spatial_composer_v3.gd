@@ -861,7 +861,8 @@ static func _build_horizontal_transitions(
 	"dead_end_transition": "",
 	"dead_end_depth": -1,
 	"dead_end_counts": {},
-	"candidate_counts": initial_candidate_counts
+	"candidate_counts": initial_candidate_counts,
+	"library_block_report": {}
 	}
 
 	var assignment_valid := _assign_portal_relations(
@@ -892,7 +893,10 @@ static func _build_horizontal_transitions(
 					"best_order": search_state.best_order.duplicate(),
 					"dead_end_transition": str(search_state.dead_end_transition),
 					"dead_end_depth": int(search_state.dead_end_depth),
-					"dead_end_counts": search_state.dead_end_counts.duplicate(true)}
+					"dead_end_counts": search_state.dead_end_counts.duplicate(true),
+					"library_block_report": (
+	search_state.library_block_report.duplicate(true)
+)}
 			}
 
 		return {
@@ -911,7 +915,10 @@ static func _build_horizontal_transitions(
 				"best_order": search_state.best_order.duplicate(),
 				"dead_end_transition": str(search_state.dead_end_transition),
 				"dead_end_depth": int(search_state.dead_end_depth),
-				"dead_end_counts": search_state.dead_end_counts.duplicate(true)}
+				"dead_end_counts": search_state.dead_end_counts.duplicate(true),
+				"library_block_report": (
+	search_state.library_block_report.duplicate(true)
+)}
 		}
 
 	# Все порталы назначены. Теперь формируем итоговый layout
@@ -1702,6 +1709,59 @@ static func _portal_candidate_is_free(
 		)
 	)
 
+static func _portal_candidate_block_report(
+	candidates: Array,
+	reservation: Dictionary
+) -> Dictionary:
+	var report := {
+		"total": candidates.size(),
+		"available": 0,
+		"blocked_from_only": 0,
+		"blocked_to_only": 0,
+		"blocked_both": 0,
+		"from_keys": {},
+		"to_keys": {},
+		"reserved": {}
+	}
+
+	for candidate_value: Variant in candidates:
+		var candidate: Dictionary = candidate_value
+		var from_key := str(candidate.from_key)
+		var to_key := str(candidate.to_key)
+		var coordinate := float(candidate.port_coordinate)
+		var width := float(candidate.width)
+
+		var from_free := _port_coordinate_free(
+			coordinate, width, from_key, reservation
+		)
+		var to_free := _port_coordinate_free(
+			coordinate, width, to_key, reservation
+		)
+
+		if from_free and to_free:
+			report.available += 1
+		elif not from_free and to_free:
+			report.blocked_from_only += 1
+		elif from_free and not to_free:
+			report.blocked_to_only += 1
+		else:
+			report.blocked_both += 1
+
+		var from_keys: Dictionary = report.from_keys
+		var to_keys: Dictionary = report.to_keys
+
+		from_keys[from_key] = int(from_keys.get(from_key, 0)) + 1
+		to_keys[to_key] = int(to_keys.get(to_key, 0)) + 1
+
+	for key: String in report.from_keys:
+		if reservation.has(key):
+			report.reserved[key] = reservation[key].duplicate(true)
+
+	for key: String in report.to_keys:
+		if reservation.has(key):
+			report.reserved[key] = reservation[key].duplicate(true)
+
+	return report
 
 static func _count_available_portal_candidates(
 	candidates: Array,
@@ -1867,6 +1927,16 @@ static func _assign_portal_relations(
 					search_state.dead_end_depth = selected.size()
 					search_state.dead_end_transition = remaining_tid
 					search_state.best_order = selected_order.duplicate()
+
+				if (
+					remaining_tid == "transition_library_to_upper_level_corridor"
+				):
+					search_state["library_block_report"] = (
+						_portal_candidate_block_report(
+							remaining_candidates,
+							reservation
+						)
+					)
 
 				break
 
