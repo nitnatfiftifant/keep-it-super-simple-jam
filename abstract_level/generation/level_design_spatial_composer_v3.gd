@@ -871,8 +871,59 @@ static func _build_horizontal_transitions(
 ) -> Dictionary:
 	var reservation: Dictionary = {}
 	var corridor_rects: Array[Dictionary] = []
+	
 	var transition_ids: Array = design.transitions.keys()
-	transition_ids.sort()
+	var portal_ranks: Dictionary = {}
+
+	for tid_value: Variant in transition_ids:
+		var tid := str(tid_value)
+		var tr: Dictionary = design.transitions[tid]
+		var td: Dictionary = transition_demands[tid]
+
+		if bool(td.get("vertical", false)):
+			continue
+
+		var from_id := str(tr.get("from_space_id", ""))
+		var to_id := str(tr.get("to_space_id", ""))
+		var width := _transition_width(td)
+
+		portal_ranks[tid] = _portal_relation_rank(
+			positions[from_id],
+			room_sizes[from_id],
+			positions[to_id],
+			room_sizes[to_id],
+			width,
+			td
+		)
+
+	transition_ids.sort_custom(
+		func(a: Variant, b: Variant) -> bool:
+			var rank_a: Dictionary = portal_ranks.get(str(a), {})
+			var rank_b: Dictionary = portal_ranks.get(str(b), {})
+
+			var count_a := int(rank_a.get("option_count", 0))
+			var count_b := int(rank_b.get("option_count", 0))
+
+			# Impossible relations are processed last.
+			if count_a == 0 and count_b != 0:
+				return false
+			if count_b == 0 and count_a != 0:
+				return true
+
+			# One possible side is more constrained than two.
+			if count_a != count_b:
+				return count_a < count_b
+
+			# Among equally constrained relations, use the smaller clearance first.
+			var slack_a := float(rank_a.get("slack", INF))
+			var slack_b := float(rank_b.get("slack", INF))
+
+			if not is_equal_approx(slack_a, slack_b):
+				return slack_a < slack_b
+
+			return str(a) < str(b)
+	)
+	
 	for tid_value: Variant in transition_ids:
 		var tid := str(tid_value)
 		var tr: Dictionary = design.transitions[tid]
@@ -929,6 +980,7 @@ static func _build_horizontal_transitions(
 			# but penalize it so a fully clear direct composition wins when available.
 			layout.direct_corridor_conflicts.append({"transition_id": tid})
 		corridor_rects.append({"transition_id": tid, "from_id": from_id, "to_id": to_id, "floor_index": int(floor_by_space[from_id]), "rect": corridor_rect})
+	
 	return {"valid": true}
 
 
@@ -1006,17 +1058,102 @@ static func _reserve_port_coordinate(
 ) -> Dictionary:
 	if maximum < minimum:
 		return {"valid": false}
+
 	var span := maximum - minimum
-	var step_count := maxi(1, ceili(span / 0.25))
+	var step_count := clampi(ceili(span / 0.05), 1, 256)
 	var candidates: Array[float] = []
+
+	# Desired position is always tested explicitly.
+	candidates.append(clampf(desired, minimum, maximum))
+
 	for i in range(step_count + 1):
-		candidates.append(lerpf(minimum, maximum, float(i) / float(step_count)))
-	candidates.sort_custom(func(a: float, b: float) -> bool: return absf(a - desired) < absf(b - desired))
+		candidates.append(
+			lerpf(minimum, maximum, float(i) / float(step_count))
+		)
+
+	candidates.sort_custom(
+		func(a: float, b: float) -> bool:
+			return absf(a - desired) < absf(b - desired)
+	)
+
 	for candidate: float in candidates:
-		if _port_coordinate_free(candidate, width, key_a, reservation) and _port_coordinate_free(candidate, width, key_b, reservation):
-			return {"valid": true, "coordinate": candidate}
+		if (
+			_port_coordinate_free(candidate, width, key_a, reservation)
+			and
+			_port_coordinate_free(candidate, width, key_b, reservation)
+		):
+			return {
+				"valid": true,
+				"coordinate": candidate
+			}
+
 	return {"valid": false}
 
+
+static func _portal_relation_rank(
+	a: Vector2,
+	asize: Vector2,
+	b: Vector2,
+	bsize: Vector2,
+	width: float,
+	demand: Dictionary
+) -> Dictionary:
+	var geometry_mode := str(
+		demand.get("geometry_mode", "connector")
+	)
+
+	var min_gap := (
+		0.0
+		if geometry_mode == "shared_wall"
+		else maxf(1.0, float(demand.get("min_connector_length_m", 2.0)))
+	)
+
+	var max_gap := (
+		0.20
+		if geometry_mode == "shared_wall"
+		else float(demand.get("max_connector_length_m", INF))
+	)
+
+	var dx := b.x - a.x
+	var dz := b.y - a.y
+
+	var gap_x := absf(dx) - (asize.x + bsize.x) * 0.5
+	var overlap_z := (
+		minf(a.y + asize.y * 0.5, b.y + bsize.y * 0.5)
+		- maxf(a.y - asize.y * 0.5, b.y - bsize.y * 0.5)
+	)
+
+	var gap_z := absf(dz) - (asize.y + bsize.y) * 0.5
+	var overlap_x := (
+		minf(a.x + asize.x * 0.5, b.x + bsize.x * 0.5)
+		- maxf(a.x - asize.x * 0.5, b.x - bsize.x * 0.5)
+	)
+
+	var valid_x := (
+		overlap_z >= width + 0.1
+		and gap_x >= min_gap - EPSILON
+		and gap_x <= max_gap + EPSILON
+	)
+
+	var valid_z := (
+		overlap_x >= width + 0.1
+		and gap_z >= min_gap - EPSILON
+		and gap_z <= max_gap + EPSILON
+	)
+
+	var count := int(valid_x) + int(valid_z)
+	var slack := -INF
+
+	if valid_x:
+		slack = maxf(slack, overlap_z - width - 0.1)
+
+	if valid_z:
+		slack = maxf(slack, overlap_x - width - 0.1)
+
+	return {
+		"option_count": count,
+		"slack": slack
+	}
 
 static func _port_coordinate_free(coordinate: float, width: float, key: String, reservation: Dictionary) -> bool:
 	for entry: Dictionary in reservation.get(key, []):
@@ -1125,7 +1262,8 @@ static func _build_vertical_transitions(
 			"space_id": upper_id,
 			"center_xz": [upper_center.x, upper_center.y],
 			"size": [run + 0.4, width + 0.4],
-			"transition_id": tid
+			"transition_id": tid,
+			"opening_type": "stairwell",
 		})
 	return {"valid": true}
 
@@ -1155,7 +1293,8 @@ static func _add_atrium_openings(
 				"space_id": upper_id,
 				"center_xz": [center.x, center.y + minf(2.5, size.y * 0.28)],
 				"size": [1.8, 1.8],
-				"transition_id": tid
+				"transition_id": tid,
+				"opening_type": "atrium_void",
 			})
 
 

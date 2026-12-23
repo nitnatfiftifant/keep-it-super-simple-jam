@@ -12,6 +12,7 @@ const BaseComposer = preload(
 
 const GEOMETRY_SCHEMA_VERSION := 2
 const EPSILON := 0.001
+const POLYGON_INTERSECTION_EPSILON := 0.0001
 const MAX_MACRO_LAYOUT_RETRIES := 3
 
 
@@ -170,8 +171,11 @@ static func compose_candidates(
 			var candidate_length := _polyline_length(candidate_path)
 			var candidate_turn_radius := _minimum_polyline_turn_radius(candidate_path)
 			var required_turn_radius := maxf(
-				float(connector_actor_profile.get("turning_radius_m", 0.0)),
-				float(connector_actor_profile.get("capsule_radius_m", 0.0))
+				maxf(
+					float(connector_actor_profile.get("turning_radius_m", 0.0)),
+					float(connector_actor_profile.get("capsule_radius_m", 0.0))
+				),
+				actual_width * 0.5 + 0.15
 			)
 			if required_turn_radius > 0.01 and candidate_turn_radius + 0.01 < required_turn_radius:
 				continue
@@ -1080,7 +1084,11 @@ static func _segments_intersect(a: Vector2, b: Vector2, c: Vector2, d: Vector2) 
 	var o2 := _orientation(a, b, d)
 	var o3 := _orientation(c, d, a)
 	var o4 := _orientation(c, d, b)
-	return o1 * o2 < -EPSILON and o3 * o4 < -EPSILON
+	return (
+	o1 * o2 < -POLYGON_INTERSECTION_EPSILON
+	and
+	o3 * o4 < -POLYGON_INTERSECTION_EPSILON
+)
 
 
 static func _orientation(a: Vector2, b: Vector2, c: Vector2) -> float:

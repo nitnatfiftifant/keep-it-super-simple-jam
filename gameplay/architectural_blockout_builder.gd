@@ -865,6 +865,9 @@ static func validate_architecture(
 			if str(opening.get("transition_id", "")) != id:
 				continue
 
+			if str(opening.get("opening_type", "stairwell")) != "stairwell":
+				continue
+
 			matching_shaft = true
 
 			if not _valid_array(opening.get("size", null), 2):
