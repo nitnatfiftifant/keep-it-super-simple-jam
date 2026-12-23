@@ -509,6 +509,7 @@ static func _build_vertical_groups(
 	return {"groups": groups, "group_by_space": group_by_space}
 
 
+
 static func _initial_positions(
 	design: LevelDesignModel,
 	transition_demands: Dictionary,
@@ -524,6 +525,7 @@ static func _initial_positions(
 	var rng := RandomNumberGenerator.new()
 	rng.seed = absi(seed + 19260817)
 
+	var cardinal_step := PI * 0.5
 	var queue: Array[String] = [start_id]
 	var head := 0
 
@@ -553,7 +555,6 @@ static func _initial_positions(
 			else:
 				fresh_horizontal.append(edge)
 
-		# Вертикально связанные пространства получают общую позицию.
 		for edge: Dictionary in fresh_vertical:
 			var neighbor := str(edge.neighbor_id)
 			positions[neighbor] = positions[current]
@@ -564,11 +565,11 @@ static func _initial_positions(
 			continue
 
 		var count := fresh_horizontal.size()
+		var has_parent := not str(parent[current]).is_empty()
+
 		var base_angle := rng.randf_range(-PI, PI)
 
-		# Для не-корневого пространства веер направлен от родителя,
-		# а не распределяется вокруг него на все 360 градусов.
-		if not str(parent[current]).is_empty():
+		if has_parent:
 			var incoming: Vector2 = (
 				positions[current] - positions[str(parent[current])]
 			)
@@ -576,13 +577,14 @@ static func _initial_positions(
 			if incoming.length() > 0.01:
 				base_angle = incoming.angle()
 
+		# Начальная ориентация всегда совпадает с одной из четырёх осей.
+		base_angle = (
+			roundf(base_angle / cardinal_step) * cardinal_step
+		)
+
 		var total_span := 0.0
 
-		if not str(parent[current]).is_empty() and count > 1:
-			# Два выхода: 120 градусов.
-			# Три: 165 градусов.
-			# Четыре: 210 градусов.
-			# Пять и более: максимум 270 градусов.
+		if has_parent and count > 1:
 			total_span = minf(
 				deg_to_rad(270.0),
 				deg_to_rad(120.0 + float(count - 2) * 45.0)
@@ -595,25 +597,49 @@ static func _initial_positions(
 
 			var angle_offset := 0.0
 
-			if str(parent[current]).is_empty():
-				# Корневое пространство распределяет выходы по кругу.
-				angle_offset = TAU * float(child_index) / float(count)
+			if not has_parent:
+				angle_offset = (
+					TAU * float(child_index) / float(count)
+				)
 			elif count > 1:
-				# Остальные пространства используют передний веер.
 				var normalized_index := (
 					float(child_index) / float(count - 1)
 				)
+
 				angle_offset = lerpf(
 					-total_span * 0.5,
 					total_span * 0.5,
 					normalized_index
 				)
 
+			# Портальная геометрия V3 поддерживает только оси X/Z.
+			# Поэтому непрерывный угол веера квантуется до 90 градусов.
+			var raw_angle := base_angle + angle_offset
+			var snapped_angle := (
+				roundf(raw_angle / cardinal_step) * cardinal_step
+			)
+
 			var direction := Vector2.from_angle(
-				base_angle
-				+ angle_offset
-				+ rng.randf_range(-0.015, 0.015)
+				snapped_angle
 			).normalized()
+
+			if has_parent:
+				var forward_direction := Vector2.from_angle(
+					base_angle
+				).normalized()
+
+				# Не позволяем дочернему пространству оказаться
+				# за родителем. Если округление направило ветвь назад,
+				# переносим её на соответствующую боковую ось.
+				if direction.dot(forward_direction) < -0.01:
+					var side_sign := signf(angle_offset)
+
+					if absf(side_sign) < 0.01:
+						side_sign = 1.0
+
+					direction = forward_direction.rotated(
+						PI * 0.5 * side_sign
+					)
 
 			var current_size: Vector2 = room_sizes[current]
 			var neighbor_size: Vector2 = room_sizes[neighbor]
@@ -624,7 +650,10 @@ static func _initial_positions(
 			)
 
 			var geometry_mode := str(
-				transition_demands[tid].get("geometry_mode", "connector")
+				transition_demands[tid].get(
+					"geometry_mode",
+					"connector"
+				)
 			)
 
 			var preferred_gap := float(
@@ -654,7 +683,7 @@ static func _initial_positions(
 			parent[neighbor] = current
 			queue.append(neighbor)
 
-	# Вертикальные группы должны сохранять общую X/Z-позицию.
+	# Вертикальные группы сохраняют общую X/Z-позицию.
 	for group_id: String in _unique_values(group_by_space):
 		var members := _group_members(group_by_space, group_id)
 
@@ -672,6 +701,7 @@ static func _initial_positions(
 			positions[member] = average
 
 	return positions
+
 
 
 static func _relax_positions(
