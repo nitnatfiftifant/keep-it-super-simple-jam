@@ -912,10 +912,9 @@ static func _build_horizontal_transitions(
 					"dead_end_transition": str(search_state.dead_end_transition),
 					"dead_end_depth": int(search_state.dead_end_depth),
 					"dead_end_counts": search_state.dead_end_counts.duplicate(true),
-					"library_block_report": (
-	search_state.library_block_report.duplicate(true)
-)}
-			}
+					"library_block_report": (search_state.library_block_report.duplicate(true)),
+					"portal_block_reports": search_state.get("portal_block_reports",{}).duplicate(true),
+					"last_portal_block_report": search_state.get("last_portal_block_report",{}).duplicate(true),}}
 
 		return {
 			"valid": false,
@@ -934,10 +933,9 @@ static func _build_horizontal_transitions(
 				"dead_end_transition": str(search_state.dead_end_transition),
 				"dead_end_depth": int(search_state.dead_end_depth),
 				"dead_end_counts": search_state.dead_end_counts.duplicate(true),
-				"library_block_report": (
-	search_state.library_block_report.duplicate(true)
-)}
-		}
+				"library_block_report": (search_state.library_block_report.duplicate(true)),
+				"portal_block_reports": search_state.get("portal_block_reports",{}).duplicate(true),
+				"last_portal_block_report": search_state.get("last_portal_block_report",{}).duplicate(true)}}
 
 	# Все порталы назначены. Теперь формируем итоговый layout
 	# в том же формате, который использовался предыдущей реализацией.
@@ -1256,18 +1254,364 @@ static func _find_relation(
 				)
 			})
 
-	options.sort_custom(
+	if geometry_mode == "connector":
+		_append_alternative_connector_relations(
+			options,
+			a,
+			asize,
+			b,
+			bsize,
+			width,
+			min_gap,
+			max_gap,
+			from_id,
+			to_id
+		)
+
+		options.sort_custom(
 		func(x: Dictionary, y: Dictionary) -> bool:
+			var priority_x := int(x.get("priority", 0))
+			var priority_y := int(y.get("priority", 0))
+
+			if priority_x != priority_y:
+				return priority_x < priority_y
+
 			if not is_equal_approx(float(x.score), float(y.score)):
 				return float(x.score) < float(y.score)
 
 			if str(x.axis) != str(y.axis):
 				return str(x.axis) < str(y.axis)
 
-			return float(x.port_coordinate) < float(y.port_coordinate)
+			var coordinate_x := float(
+				x.get("from_coordinate", x.get("port_coordinate", 0.0))
+			)
+			var coordinate_y := float(
+				y.get("from_coordinate", y.get("port_coordinate", 0.0))
+			)
+
+			return coordinate_x < coordinate_y
 	)
 
 	return options
+
+
+static func _portal_offset_samples(
+	half_extent: float,
+	width: float,
+	desired: float
+) -> Array[float]:
+	var result: Array[float] = []
+
+	var limit := half_extent - width * 0.5 - 0.18
+	if limit < 0.0:
+		return result
+
+	var center := clampf(desired, -limit, limit)
+	var spread := limit * 0.45
+
+	var candidates: Array[float] = [
+		center,
+		clampf(center - spread, -limit, limit),
+		clampf(center + spread, -limit, limit)
+	]
+
+	for value: float in candidates:
+		var duplicate := false
+
+		for existing: float in result:
+			if is_equal_approx(existing, value):
+				duplicate = true
+				break
+
+		if not duplicate:
+			result.append(value)
+
+	return result
+
+
+static func _append_alternative_connector_relations(
+	options: Array[Dictionary],
+	a: Vector2,
+	asize: Vector2,
+	b: Vector2,
+	bsize: Vector2,
+	width: float,
+	min_gap: float,
+	max_gap: float,
+	from_id: String,
+	to_id: String
+) -> void:
+	var side_data: Array[Dictionary] = [
+		{
+			"name": "east",
+			"normal": Vector2.RIGHT,
+			"tangent": Vector2.DOWN,
+			"half_extent": 0.0
+		},
+		{
+			"name": "west",
+			"normal": Vector2.LEFT,
+			"tangent": Vector2.DOWN,
+			"half_extent": 0.0
+		},
+		{
+			"name": "south",
+			"normal": Vector2.DOWN,
+			"tangent": Vector2.RIGHT,
+			"half_extent": 0.0
+		},
+		{
+			"name": "north",
+			"normal": Vector2.UP,
+			"tangent": Vector2.RIGHT,
+			"half_extent": 0.0
+		}
+	]
+
+	side_data[0].half_extent = asize.y * 0.5
+	side_data[1].half_extent = asize.y * 0.5
+	side_data[2].half_extent = asize.x * 0.5
+	side_data[3].half_extent = asize.x * 0.5
+
+	var target_side_data: Array[Dictionary] = [
+		{
+			"name": "east",
+			"normal": Vector2.RIGHT,
+			"tangent": Vector2.DOWN,
+			"half_extent": bsize.y * 0.5
+		},
+		{
+			"name": "west",
+			"normal": Vector2.LEFT,
+			"tangent": Vector2.DOWN,
+			"half_extent": bsize.y * 0.5
+		},
+		{
+			"name": "south",
+			"normal": Vector2.DOWN,
+			"tangent": Vector2.RIGHT,
+			"half_extent": bsize.x * 0.5
+		},
+		{
+			"name": "north",
+			"normal": Vector2.UP,
+			"tangent": Vector2.RIGHT,
+			"half_extent": bsize.x * 0.5
+		}
+	]
+
+	# Существующие facing-варианты имеют абсолютный приоритет.
+	var existing_pairs: Dictionary = {}
+
+	for option: Dictionary in options:
+		var pair_key := "%s|%s" % [
+			str(option.get("from_side", "")),
+			str(option.get("to_side", ""))
+		]
+		existing_pairs[pair_key] = true
+
+	var direction := b - a
+	var direction_normalized := direction.normalized()
+
+	var pair_candidates: Array[Dictionary] = []
+
+	for from_side: Dictionary in side_data:
+		for to_side: Dictionary in target_side_data:
+			var from_name := str(from_side.name)
+			var to_name := str(to_side.name)
+
+			var pair_key := "%s|%s" % [
+				from_name,
+				to_name
+			]
+
+			if existing_pairs.has(pair_key):
+				continue
+
+			var from_tangent: Vector2 = from_side.tangent
+			var to_tangent: Vector2 = to_side.tangent
+
+			var from_desired := (
+				(b - a).dot(from_tangent)
+			)
+
+			var to_desired := (
+				(a - b).dot(to_tangent)
+			)
+
+			var from_offsets := _portal_offset_samples(
+				float(from_side.half_extent),
+				width,
+				from_desired
+			)
+
+			var to_offsets := _portal_offset_samples(
+				float(to_side.half_extent),
+				width,
+				to_desired
+			)
+
+			if from_offsets.is_empty() or to_offsets.is_empty():
+				continue
+
+			var from_normal: Vector2 = from_side.normal
+			var to_normal: Vector2 = to_side.normal
+
+			var alignment_penalty := (
+				1.0 - maxf(
+					0.0,
+					from_normal.dot(direction_normalized)
+				)
+			) * 2.0
+
+			alignment_penalty += (
+				1.0 - maxf(
+					0.0,
+					to_normal.dot(-direction_normalized)
+				)
+			) * 2.0
+
+			var variants: Array[Dictionary] = []
+			var pair_score := INF
+
+			for from_offset: float in from_offsets:
+				var from_port := _space_port(
+					Vector3(a.x, 0.0, a.y),
+					asize,
+					from_name,
+					from_offset
+				)
+
+				for to_offset: float in to_offsets:
+					var to_port := _space_port(
+						Vector3(b.x, 0.0, b.y),
+						bsize,
+						to_name,
+						to_offset
+					)
+
+					var from_xz := Vector2(
+						from_port.x,
+						from_port.z
+					)
+
+					var to_xz := Vector2(
+						to_port.x,
+						to_port.z
+					)
+
+					var distance := from_xz.distance_to(to_xz)
+
+					if distance < min_gap - EPSILON:
+						continue
+
+					if distance > max_gap + EPSILON:
+						continue
+
+					var from_coordinate := (
+						from_port.z
+						if from_name in ["east", "west"]
+						else from_port.x
+					)
+
+					var to_coordinate := (
+						to_port.z
+						if to_name in ["east", "west"]
+						else to_port.x
+					)
+
+					var rect_width := (
+						width + WALL_THICKNESS * 2.0
+					)
+
+					var corridor_rect := Rect2(
+						Vector2(
+							minf(from_xz.x, to_xz.x) - rect_width * 0.5,
+							minf(from_xz.y, to_xz.y) - rect_width * 0.5
+						),
+						Vector2(
+							absf(to_xz.x - from_xz.x) + rect_width,
+							absf(to_xz.y - from_xz.y) + rect_width
+						)
+					)
+
+					var candidate_score := (
+						distance + alignment_penalty
+					)
+
+					pair_score = minf(
+						pair_score,
+						candidate_score
+					)
+
+					var axis := (
+						"x"
+						if from_name in ["east", "west"]
+						else "z"
+					)
+
+					var candidate := {
+						"valid": true,
+						"priority": 1,
+						"axis": axis,
+						"from_side": from_name,
+						"to_side": to_name,
+						"from_offset": from_offset,
+						"to_offset": to_offset,
+
+						# Независимые координаты концов.
+						"from_coordinate": from_coordinate,
+						"to_coordinate": to_coordinate,
+
+						# Оставляем старое поле для совместимости.
+						"port_coordinate": from_coordinate,
+
+						"from_key": from_id + "|" + from_name,
+						"to_key": to_id + "|" + to_name,
+						"width": width,
+						"gap": distance,
+						"score": candidate_score,
+						"corridor_rect": corridor_rect
+					}
+
+					var other_axis := (
+						"z" if axis == "x" else "x"
+					)
+
+					candidate["axis"] = other_axis
+					variants.append(candidate)
+
+			if not variants.is_empty():
+				pair_candidates.append({
+					"pair_key": pair_key,
+					"score": pair_score,
+					"variants": variants
+				})
+
+	# Ограничиваем число альтернативных пар стен.
+	# Максимум: 4 пары × 9 координатных комбинаций.
+	pair_candidates.sort_custom(
+		func(x: Dictionary, y: Dictionary) -> bool:
+			return float(x.score) < float(y.score)
+	)
+
+	var selected_pairs := 0
+
+	for pair: Dictionary in pair_candidates:
+		if selected_pairs >= 4:
+			break
+
+		var variants: Array = pair.variants
+
+		variants.sort_custom(
+			func(x: Dictionary, y: Dictionary) -> bool:
+				return float(x.score) < float(y.score)
+		)
+
+		for candidate: Dictionary in variants:
+			options.append(candidate)
+
+		selected_pairs += 1
 
 
 static func _relation_failure_diagnostics(
@@ -1783,19 +2127,33 @@ static func _portal_candidate_is_free(
 ) -> bool:
 	var from_key := str(candidate.from_key)
 	var to_key := str(candidate.to_key)
-	var coordinate := float(candidate.port_coordinate)
+
+	var from_coordinate := float(
+		candidate.get(
+			"from_coordinate",
+			candidate.get("port_coordinate", 0.0)
+		)
+	)
+
+	var to_coordinate := float(
+		candidate.get(
+			"to_coordinate",
+			candidate.get("port_coordinate", 0.0)
+		)
+	)
+
 	var width := float(candidate.width)
 
 	return (
 		_port_coordinate_free(
-			coordinate,
+			from_coordinate,
 			width,
 			from_key,
 			reservation
 		)
 		and
 		_port_coordinate_free(
-			coordinate,
+			to_coordinate,
 			width,
 			to_key,
 			reservation
@@ -1819,16 +2177,38 @@ static func _portal_candidate_block_report(
 
 	for candidate_value: Variant in candidates:
 		var candidate: Dictionary = candidate_value
+
 		var from_key := str(candidate.from_key)
 		var to_key := str(candidate.to_key)
-		var coordinate := float(candidate.port_coordinate)
+
+		var from_coordinate := float(
+			candidate.get(
+				"from_coordinate",
+				candidate.get("port_coordinate", 0.0)
+			)
+		)
+
+		var to_coordinate := float(
+			candidate.get(
+				"to_coordinate",
+				candidate.get("port_coordinate", 0.0)
+			)
+		)
+
 		var width := float(candidate.width)
 
 		var from_free := _port_coordinate_free(
-			coordinate, width, from_key, reservation
+			from_coordinate,
+			width,
+			from_key,
+			reservation
 		)
+
 		var to_free := _port_coordinate_free(
-			coordinate, width, to_key, reservation
+			to_coordinate,
+			width,
+			to_key,
+			reservation
 		)
 
 		if from_free and to_free:
@@ -1843,8 +2223,13 @@ static func _portal_candidate_block_report(
 		var from_keys: Dictionary = report.from_keys
 		var to_keys: Dictionary = report.to_keys
 
-		from_keys[from_key] = int(from_keys.get(from_key, 0)) + 1
-		to_keys[to_key] = int(to_keys.get(to_key, 0)) + 1
+		from_keys[from_key] = int(
+			from_keys.get(from_key, 0)
+		) + 1
+
+		to_keys[to_key] = int(
+			to_keys.get(to_key, 0)
+		) + 1
 
 	for key: String in report.from_keys:
 		if reservation.has(key):
@@ -1961,20 +2346,34 @@ static func _assign_portal_relations(
 
 		var from_key := str(candidate.from_key)
 		var to_key := str(candidate.to_key)
-		var coordinate := float(candidate.port_coordinate)
+
+		var from_coordinate := float(
+			candidate.get(
+				"from_coordinate",
+				candidate.get("port_coordinate", 0.0)
+			)
+		)
+
+		var to_coordinate := float(
+			candidate.get(
+				"to_coordinate",
+				candidate.get("port_coordinate", 0.0)
+			)
+		)
+
 		var width := float(candidate.width)
 
 		_reserve_port_value(
 			reservation,
 			from_key,
-			coordinate,
+			from_coordinate,
 			width
 		)
 
 		_reserve_port_value(
 			reservation,
 			to_key,
-			coordinate,
+			to_coordinate,
 			width
 		)
 
@@ -2021,15 +2420,27 @@ static func _assign_portal_relations(
 					search_state.dead_end_transition = remaining_tid
 					search_state.best_order = selected_order.duplicate()
 
-				if (
-					remaining_tid == "transition_library_to_upper_level_corridor"
-				):
-					search_state["library_block_report"] = (
-						_portal_candidate_block_report(
-							remaining_candidates,
-							reservation
-						)
-					)
+				var block_report := _portal_candidate_block_report(
+					remaining_candidates,
+					reservation
+				)
+
+				var block_reports: Dictionary = (
+					search_state.get("portal_block_reports", {})
+				)
+
+				block_reports[remaining_tid] = block_report
+
+				search_state["portal_block_reports"] = block_reports
+				search_state["last_portal_block_report"] = {
+					"transition_id": remaining_tid,
+					"report": block_report
+				}
+
+				# Старое поле сохраняется для совместимости
+				# с существующими диагностическими потребителями.
+				if remaining_tid == "transition_library_to_upper_level_corridor":
+					search_state["library_block_report"] = block_report
 
 				break
 

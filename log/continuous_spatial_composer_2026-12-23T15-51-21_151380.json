@@ -1,0 +1,1989 @@
+{
+	"failure_count": 5,
+	"failures": [
+		{
+			"diagnostics": {
+				"candidate_count_requested": 1,
+				"candidate_count_tested": 1,
+				"candidate_count_valid": 1,
+				"candidate_summaries": [
+					{
+						"candidate_index": 0,
+						"connector_length": 47.4767781496048,
+						"duplicate": false,
+						"footprint_area": 2582.14124872535,
+						"score": 169.851721854992,
+						"success": true
+					}
+				],
+				"continuous_embedding": true,
+				"continuous_failure_count": 0,
+				"continuous_failure_summary": [],
+				"continuous_success": true,
+				"distinct_layouts": 1,
+				"legacy_fallback": false,
+				"macro_layout_retry_count": 3,
+				"macro_layout_retry_failures": [
+					{
+						"attempt": 1,
+						"candidate_count": 8,
+						"seed": 588833576,
+						"success_count": 0
+					},
+					{
+						"attempt": 2,
+						"candidate_count": 8,
+						"seed": 588938305,
+						"success_count": 0
+					},
+					{
+						"attempt": 3,
+						"candidate_count": 8,
+						"seed": 589043034,
+						"success_count": 0
+					},
+					{
+						"attempt": 4,
+						"candidate_count": 8,
+						"seed": 589147763,
+						"success_count": 0
+					}
+				],
+				"selected_candidate_index": 0,
+				"selected_embedding_root": "macro_space_church_entry",
+				"selected_score": 169.851721854992,
+				"selection_pool_size": 1,
+				"source_diagnostics": {
+					"candidate_seeds_tested": 1,
+					"collision_iterations": 180,
+					"iterations": 220,
+					"solver": "continuous_graph_embedding"
+				},
+				"v4_candidate_pool": {
+					"candidates_per_attempt": 8,
+					"candidates_tested": 32,
+					"fallback_attempted": true,
+					"fallback_succeeded": false,
+					"macro_attempts_tested": 4,
+					"selected_candidate_index": -1,
+					"successful_candidates": 0,
+					"summaries": [
+						{
+							"candidate_index": 0,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_library_to_upper_level_corridor, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 0,
+							"score": 145.662691526399,
+							"seed": 588833576,
+							"success": false
+						},
+						{
+							"candidate_index": 1,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_chapel_to_church_entry, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 0,
+							"score": 169.851721854992,
+							"seed": 588841495,
+							"success": false
+						},
+						{
+							"candidate_index": 2,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_chapel_to_church_entry, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 0,
+							"score": 169.851721854992,
+							"seed": 588849414,
+							"success": false
+						},
+						{
+							"candidate_index": 3,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_lower_hall_to_hidden_hospital_room_hidden_wall_gate, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 0,
+							"score": 215.509352009328,
+							"seed": 588857333,
+							"success": false
+						},
+						{
+							"candidate_index": 4,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_library_to_upper_level_corridor, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 0,
+							"score": 198.427875941568,
+							"seed": 588865252,
+							"success": false
+						},
+						{
+							"candidate_index": 5,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_library_to_upper_level_corridor, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 0,
+							"score": 198.427875941568,
+							"seed": 588873171,
+							"success": false
+						},
+						{
+							"candidate_index": 6,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_chapel_to_church_entry, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 0,
+							"score": 169.851721854992,
+							"seed": 588881090,
+							"success": false
+						},
+						{
+							"candidate_index": 7,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_library_to_upper_level_corridor, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 0,
+							"score": 198.427875941568,
+							"seed": 588889009,
+							"success": false
+						},
+						{
+							"candidate_index": 0,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_chapel_to_church_entry, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 1,
+							"score": 169.851721854992,
+							"seed": 588938305,
+							"success": false
+						},
+						{
+							"candidate_index": 1,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_lower_hall_to_hidden_hospital_room_hidden_wall_gate, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 1,
+							"score": 215.509352009328,
+							"seed": 588946224,
+							"success": false
+						},
+						{
+							"candidate_index": 2,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_library_to_upper_level_corridor, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 1,
+							"score": 147.704005779633,
+							"seed": 588954143,
+							"success": false
+						},
+						{
+							"candidate_index": 3,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_library_to_upper_level_corridor, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 1,
+							"score": 198.427875941568,
+							"seed": 588962062,
+							"success": false
+						},
+						{
+							"candidate_index": 4,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_lower_hall_to_hidden_hospital_room_hidden_wall_gate, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 1,
+							"score": 215.509352009328,
+							"seed": 588969981,
+							"success": false
+						},
+						{
+							"candidate_index": 5,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_library_to_upper_level_corridor, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 1,
+							"score": 147.704005779633,
+							"seed": 588977900,
+							"success": false
+						},
+						{
+							"candidate_index": 6,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_library_to_upper_level_corridor, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 1,
+							"score": 198.427875941568,
+							"seed": 588985819,
+							"success": false
+						},
+						{
+							"candidate_index": 7,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_lower_hall_to_hidden_hospital_room_hidden_wall_gate, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 1,
+							"score": 215.509352009328,
+							"seed": 588993738,
+							"success": false
+						},
+						{
+							"candidate_index": 0,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_library_to_upper_level_corridor, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 2,
+							"score": 198.427875941568,
+							"seed": 589043034,
+							"success": false
+						},
+						{
+							"candidate_index": 1,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_library_to_upper_level_corridor, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 2,
+							"score": 198.427875941568,
+							"seed": 589050953,
+							"success": false
+						},
+						{
+							"candidate_index": 2,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_library_to_upper_level_corridor, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 2,
+							"score": 145.662691526399,
+							"seed": 589058872,
+							"success": false
+						},
+						{
+							"candidate_index": 3,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_chapel_to_church_entry, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 2,
+							"score": 169.851721854992,
+							"seed": 589066791,
+							"success": false
+						},
+						{
+							"candidate_index": 4,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_lower_hall_to_hidden_hospital_room_hidden_wall_gate, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 2,
+							"score": 215.509352009328,
+							"seed": 589074710,
+							"success": false
+						},
+						{
+							"candidate_index": 5,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_lower_hall_to_hidden_hospital_room_hidden_wall_gate, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 2,
+							"score": 215.509352009328,
+							"seed": 589082629,
+							"success": false
+						},
+						{
+							"candidate_index": 6,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_chapel_to_church_entry, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 2,
+							"score": 169.851721854992,
+							"seed": 589090548,
+							"success": false
+						},
+						{
+							"candidate_index": 7,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_library_to_upper_level_corridor, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 2,
+							"score": 147.704005779633,
+							"seed": 589098467,
+							"success": false
+						},
+						{
+							"candidate_index": 0,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_lower_hall_to_hidden_hospital_room_hidden_wall_gate, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 3,
+							"score": 215.509352009328,
+							"seed": 589147763,
+							"success": false
+						},
+						{
+							"candidate_index": 1,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_library_to_upper_level_corridor, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 3,
+							"score": 145.662691526399,
+							"seed": 589155682,
+							"success": false
+						},
+						{
+							"candidate_index": 2,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_lower_hall_to_hidden_hospital_room_hidden_wall_gate, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 3,
+							"score": 215.509352009328,
+							"seed": 589163601,
+							"success": false
+						},
+						{
+							"candidate_index": 3,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_library_to_upper_level_corridor, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 3,
+							"score": 198.427875941568,
+							"seed": 589171520,
+							"success": false
+						},
+						{
+							"candidate_index": 4,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_chapel_to_church_entry, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 3,
+							"score": 169.851721854992,
+							"seed": 589179439,
+							"success": false
+						},
+						{
+							"candidate_index": 5,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_lower_hall_to_hidden_hospital_room_hidden_wall_gate, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 3,
+							"score": 215.509352009328,
+							"seed": 589187358,
+							"success": false
+						},
+						{
+							"candidate_index": 6,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_library_to_upper_level_corridor, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 3,
+							"score": 145.662691526399,
+							"seed": 589195277,
+							"success": false
+						},
+						{
+							"candidate_index": 7,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_chapel_to_church_entry, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 3,
+							"score": 169.851721854992,
+							"seed": 589203196,
+							"success": false
+						}
+					]
+				}
+			},
+			"issues": [
+				"Не удалось построить проходимую геометрию Transition transition_chapel_to_church_entry, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+			],
+			"scenario": "res://tests/fixtures/silent_hill_3_church_tarot.json"
+		},
+		{
+			"diagnostics": {
+				"candidate_count_requested": 1,
+				"candidate_count_tested": 1,
+				"candidate_count_valid": 1,
+				"candidate_summaries": [
+					{
+						"candidate_index": 0,
+						"connector_length": 57.6920011043549,
+						"duplicate": false,
+						"footprint_area": 2303.25779869093,
+						"score": 155.906024476417,
+						"success": true
+					}
+				],
+				"continuous_embedding": true,
+				"continuous_failure_count": 0,
+				"continuous_failure_summary": [],
+				"continuous_success": true,
+				"distinct_layouts": 1,
+				"legacy_fallback": false,
+				"macro_layout_retry_count": 3,
+				"macro_layout_retry_failures": [
+					{
+						"attempt": 1,
+						"candidate_count": 8,
+						"seed": 1257065589,
+						"success_count": 0
+					},
+					{
+						"attempt": 2,
+						"candidate_count": 8,
+						"seed": 1257170318,
+						"success_count": 0
+					},
+					{
+						"attempt": 3,
+						"candidate_count": 8,
+						"seed": 1257275047,
+						"success_count": 0
+					},
+					{
+						"attempt": 4,
+						"candidate_count": 8,
+						"seed": 1257379776,
+						"success_count": 0
+					}
+				],
+				"selected_candidate_index": 0,
+				"selected_embedding_root": "macro_space_apartment",
+				"selected_score": 155.906024476417,
+				"selection_pool_size": 1,
+				"source_diagnostics": {
+					"candidate_seeds_tested": 1,
+					"collision_iterations": 180,
+					"iterations": 220,
+					"solver": "continuous_graph_embedding"
+				},
+				"v4_candidate_pool": {
+					"candidates_per_attempt": 8,
+					"candidates_tested": 32,
+					"fallback_attempted": true,
+					"fallback_succeeded": false,
+					"macro_attempts_tested": 4,
+					"selected_candidate_index": -1,
+					"successful_candidates": 0,
+					"summaries": [
+						{
+							"candidate_index": 0,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_corridor_window_to_simulation_lab, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 0,
+							"score": 152.405182571723,
+							"seed": 1257065589,
+							"success": false
+						},
+						{
+							"candidate_index": 1,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_corridor_window_to_simulation_lab, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 0,
+							"score": 152.405182571723,
+							"seed": 1257073508,
+							"success": false
+						},
+						{
+							"candidate_index": 2,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_corridor_window_to_simulation_lab, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 0,
+							"score": 155.904315086152,
+							"seed": 1257081427,
+							"success": false
+						},
+						{
+							"candidate_index": 3,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_corridor_window_to_simulation_lab, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 0,
+							"score": 155.898414336627,
+							"seed": 1257089346,
+							"success": false
+						},
+						{
+							"candidate_index": 4,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_corridor_window_to_simulation_lab, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 0,
+							"score": 155.898414336627,
+							"seed": 1257097265,
+							"success": false
+						},
+						{
+							"candidate_index": 5,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_corridor_window_to_simulation_lab, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 0,
+							"score": 152.405182571723,
+							"seed": 1257105184,
+							"success": false
+						},
+						{
+							"candidate_index": 6,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_corridor_window_to_simulation_lab, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 0,
+							"score": 155.904315086152,
+							"seed": 1257113103,
+							"success": false
+						},
+						{
+							"candidate_index": 7,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_corridor_window_to_simulation_lab, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 0,
+							"score": 152.405182571723,
+							"seed": 1257121022,
+							"success": false
+						},
+						{
+							"candidate_index": 0,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_corridor_window_to_simulation_lab, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 1,
+							"score": 155.906024476417,
+							"seed": 1257170318,
+							"success": false
+						},
+						{
+							"candidate_index": 1,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_corridor_window_to_simulation_lab, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 1,
+							"score": 155.906024476417,
+							"seed": 1257178237,
+							"success": false
+						},
+						{
+							"candidate_index": 2,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_corridor_window_to_simulation_lab, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 1,
+							"score": 155.906024476417,
+							"seed": 1257186156,
+							"success": false
+						},
+						{
+							"candidate_index": 3,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_corridor_window_to_simulation_lab, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 1,
+							"score": 155.906024476417,
+							"seed": 1257194075,
+							"success": false
+						},
+						{
+							"candidate_index": 4,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_corridor_window_to_simulation_lab, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 1,
+							"score": 152.394755313596,
+							"seed": 1257201994,
+							"success": false
+						},
+						{
+							"candidate_index": 5,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_corridor_window_to_simulation_lab, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 1,
+							"score": 155.898414336627,
+							"seed": 1257209913,
+							"success": false
+						},
+						{
+							"candidate_index": 6,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_corridor_window_to_simulation_lab, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 1,
+							"score": 155.906024476417,
+							"seed": 1257217832,
+							"success": false
+						},
+						{
+							"candidate_index": 7,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_corridor_window_to_simulation_lab, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 1,
+							"score": 152.405182571723,
+							"seed": 1257225751,
+							"success": false
+						},
+						{
+							"candidate_index": 0,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_corridor_window_to_simulation_lab, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 2,
+							"score": 155.906024476417,
+							"seed": 1257275047,
+							"success": false
+						},
+						{
+							"candidate_index": 1,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_corridor_window_to_simulation_lab, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 2,
+							"score": 152.394755313596,
+							"seed": 1257282966,
+							"success": false
+						},
+						{
+							"candidate_index": 2,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_corridor_window_to_simulation_lab, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 2,
+							"score": 155.906024476417,
+							"seed": 1257290885,
+							"success": false
+						},
+						{
+							"candidate_index": 3,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_corridor_window_to_simulation_lab, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 2,
+							"score": 152.394755313596,
+							"seed": 1257298804,
+							"success": false
+						},
+						{
+							"candidate_index": 4,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_corridor_window_to_simulation_lab, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 2,
+							"score": 152.394755313596,
+							"seed": 1257306723,
+							"success": false
+						},
+						{
+							"candidate_index": 5,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_corridor_window_to_simulation_lab, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 2,
+							"score": 155.906024476417,
+							"seed": 1257314642,
+							"success": false
+						},
+						{
+							"candidate_index": 6,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_corridor_window_to_simulation_lab, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 2,
+							"score": 155.906024476417,
+							"seed": 1257322561,
+							"success": false
+						},
+						{
+							"candidate_index": 7,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_corridor_window_to_simulation_lab, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 2,
+							"score": 155.906024476417,
+							"seed": 1257330480,
+							"success": false
+						},
+						{
+							"candidate_index": 0,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_corridor_window_to_simulation_lab, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 3,
+							"score": 155.906024476417,
+							"seed": 1257379776,
+							"success": false
+						},
+						{
+							"candidate_index": 1,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_corridor_window_to_simulation_lab, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 3,
+							"score": 152.405182571723,
+							"seed": 1257387695,
+							"success": false
+						},
+						{
+							"candidate_index": 2,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_corridor_window_to_simulation_lab, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 3,
+							"score": 155.906024476417,
+							"seed": 1257395614,
+							"success": false
+						},
+						{
+							"candidate_index": 3,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_corridor_window_to_simulation_lab, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 3,
+							"score": 152.405182571723,
+							"seed": 1257403533,
+							"success": false
+						},
+						{
+							"candidate_index": 4,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_corridor_window_to_simulation_lab, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 3,
+							"score": 155.906024476417,
+							"seed": 1257411452,
+							"success": false
+						},
+						{
+							"candidate_index": 5,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_corridor_window_to_simulation_lab, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 3,
+							"score": 152.405182571723,
+							"seed": 1257419371,
+							"success": false
+						},
+						{
+							"candidate_index": 6,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_corridor_window_to_simulation_lab, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 3,
+							"score": 152.394755313596,
+							"seed": 1257427290,
+							"success": false
+						},
+						{
+							"candidate_index": 7,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_corridor_window_to_simulation_lab, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 3,
+							"score": 155.906024476417,
+							"seed": 1257435209,
+							"success": false
+						}
+					]
+				}
+			},
+			"issues": [
+				"Не удалось построить проходимую геометрию Transition transition_corridor_window_to_simulation_lab, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+			],
+			"scenario": "res://tests/fixtures/prey_break_out.json"
+		},
+		{
+			"diagnostics": {
+				"candidate_count_requested": 1,
+				"candidate_count_tested": 1,
+				"candidate_count_valid": 1,
+				"candidate_summaries": [
+					{
+						"candidate_index": 0,
+						"connector_length": 44.0628621578217,
+						"duplicate": false,
+						"footprint_area": 2081.79495501888,
+						"score": 134.725685792422,
+						"success": true
+					}
+				],
+				"continuous_embedding": true,
+				"continuous_failure_count": 0,
+				"continuous_failure_summary": [],
+				"continuous_success": true,
+				"distinct_layouts": 1,
+				"legacy_fallback": false,
+				"macro_layout_retry_count": 3,
+				"macro_layout_retry_failures": [
+					{
+						"attempt": 1,
+						"candidate_count": 8,
+						"seed": 134772004,
+						"success_count": 0
+					},
+					{
+						"attempt": 2,
+						"candidate_count": 8,
+						"seed": 134876733,
+						"success_count": 0
+					},
+					{
+						"attempt": 3,
+						"candidate_count": 8,
+						"seed": 134981462,
+						"success_count": 0
+					},
+					{
+						"attempt": 4,
+						"candidate_count": 8,
+						"seed": 135086191,
+						"success_count": 0
+					}
+				],
+				"selected_candidate_index": 0,
+				"selected_embedding_root": "macro_space_facility_entry",
+				"selected_score": 134.725685792422,
+				"selection_pool_size": 1,
+				"source_diagnostics": {
+					"candidate_seeds_tested": 1,
+					"collision_iterations": 180,
+					"iterations": 220,
+					"solver": "continuous_graph_embedding"
+				},
+				"v4_candidate_pool": {
+					"candidates_per_attempt": 8,
+					"candidates_tested": 32,
+					"fallback_attempted": true,
+					"fallback_succeeded": false,
+					"macro_attempts_tested": 4,
+					"selected_candidate_index": -1,
+					"successful_candidates": 0,
+					"summaries": [
+						{
+							"candidate_index": 0,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_management_office_to_research_hall, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 0,
+							"score": 151.515971613823,
+							"seed": 134772004,
+							"success": false
+						},
+						{
+							"candidate_index": 1,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_management_office_to_research_hall, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 0,
+							"score": 134.7256823859,
+							"seed": 134779923,
+							"success": false
+						},
+						{
+							"candidate_index": 2,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_management_office_to_research_hall, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 0,
+							"score": 151.515971613823,
+							"seed": 134787842,
+							"success": false
+						},
+						{
+							"candidate_index": 3,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_management_office_to_research_hall, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 0,
+							"score": 134.736962698579,
+							"seed": 134795761,
+							"success": false
+						},
+						{
+							"candidate_index": 4,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_management_office_to_research_hall, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 0,
+							"score": 151.515971613823,
+							"seed": 134803680,
+							"success": false
+						},
+						{
+							"candidate_index": 5,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_management_office_to_research_hall, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 0,
+							"score": 134.7256823859,
+							"seed": 134811599,
+							"success": false
+						},
+						{
+							"candidate_index": 6,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_management_office_to_research_hall, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 0,
+							"score": 134.7256823859,
+							"seed": 134819518,
+							"success": false
+						},
+						{
+							"candidate_index": 7,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_management_office_to_research_hall, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 0,
+							"score": 151.515971613823,
+							"seed": 134827437,
+							"success": false
+						},
+						{
+							"candidate_index": 0,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_management_office_to_research_hall, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 1,
+							"score": 151.51885045505,
+							"seed": 134876733,
+							"success": false
+						},
+						{
+							"candidate_index": 1,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_management_office_to_research_hall, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 1,
+							"score": 134.7256823859,
+							"seed": 134884652,
+							"success": false
+						},
+						{
+							"candidate_index": 2,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_management_office_to_research_hall, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 1,
+							"score": 151.51885045505,
+							"seed": 134892571,
+							"success": false
+						},
+						{
+							"candidate_index": 3,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_management_office_to_research_hall, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 1,
+							"score": 134.7256823859,
+							"seed": 134900490,
+							"success": false
+						},
+						{
+							"candidate_index": 4,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_management_office_to_research_hall, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 1,
+							"score": 134.736962698579,
+							"seed": 134908409,
+							"success": false
+						},
+						{
+							"candidate_index": 5,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_management_office_to_research_hall, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 1,
+							"score": 134.736962698579,
+							"seed": 134916328,
+							"success": false
+						},
+						{
+							"candidate_index": 6,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_management_office_to_research_hall, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 1,
+							"score": 151.51885045505,
+							"seed": 134924247,
+							"success": false
+						},
+						{
+							"candidate_index": 7,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_management_office_to_research_hall, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 1,
+							"score": 151.515971613823,
+							"seed": 134932166,
+							"success": false
+						},
+						{
+							"candidate_index": 0,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_management_office_to_research_hall, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 2,
+							"score": 151.515971613823,
+							"seed": 134981462,
+							"success": false
+						},
+						{
+							"candidate_index": 1,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_management_office_to_research_hall, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 2,
+							"score": 151.515971613823,
+							"seed": 134989381,
+							"success": false
+						},
+						{
+							"candidate_index": 2,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_management_office_to_research_hall, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 2,
+							"score": 134.7256823859,
+							"seed": 134997300,
+							"success": false
+						},
+						{
+							"candidate_index": 3,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_management_office_to_research_hall, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 2,
+							"score": 134.725685792422,
+							"seed": 135005219,
+							"success": false
+						},
+						{
+							"candidate_index": 4,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_management_office_to_research_hall, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 2,
+							"score": 134.736962698579,
+							"seed": 135013138,
+							"success": false
+						},
+						{
+							"candidate_index": 5,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_management_office_to_research_hall, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 2,
+							"score": 134.725685792422,
+							"seed": 135021057,
+							"success": false
+						},
+						{
+							"candidate_index": 6,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_management_office_to_research_hall, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 2,
+							"score": 151.51885045505,
+							"seed": 135028976,
+							"success": false
+						},
+						{
+							"candidate_index": 7,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_management_office_to_research_hall, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 2,
+							"score": 134.736962698579,
+							"seed": 135036895,
+							"success": false
+						},
+						{
+							"candidate_index": 0,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_management_office_to_research_hall, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 3,
+							"score": 151.51885045505,
+							"seed": 135086191,
+							"success": false
+						},
+						{
+							"candidate_index": 1,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_management_office_to_research_hall, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 3,
+							"score": 134.7256823859,
+							"seed": 135094110,
+							"success": false
+						},
+						{
+							"candidate_index": 2,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_management_office_to_research_hall, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 3,
+							"score": 134.736962698579,
+							"seed": 135102029,
+							"success": false
+						},
+						{
+							"candidate_index": 3,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_management_office_to_research_hall, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 3,
+							"score": 134.7256823859,
+							"seed": 135109948,
+							"success": false
+						},
+						{
+							"candidate_index": 4,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_management_office_to_research_hall, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 3,
+							"score": 151.515971613823,
+							"seed": 135117867,
+							"success": false
+						},
+						{
+							"candidate_index": 5,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_management_office_to_research_hall, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 3,
+							"score": 134.7256823859,
+							"seed": 135125786,
+							"success": false
+						},
+						{
+							"candidate_index": 6,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_management_office_to_research_hall, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 3,
+							"score": 134.725685792422,
+							"seed": 135133705,
+							"success": false
+						},
+						{
+							"candidate_index": 7,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_management_office_to_research_hall, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 3,
+							"score": 134.725685792422,
+							"seed": 135141624,
+							"success": false
+						}
+					]
+				}
+			},
+			"issues": [
+				"Не удалось построить проходимую геометрию Transition transition_management_office_to_research_hall, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+			],
+			"scenario": "res://tests/fixtures/dino_crisis_facility.json"
+		},
+		{
+			"diagnostics": {
+				"candidate_count_requested": 1,
+				"candidate_count_tested": 1,
+				"candidate_count_valid": 1,
+				"candidate_summaries": [
+					{
+						"candidate_index": 0,
+						"connector_length": 55.2635607719421,
+						"duplicate": false,
+						"footprint_area": 3912.23160444107,
+						"score": 226.59166692738,
+						"success": true
+					}
+				],
+				"continuous_embedding": true,
+				"continuous_failure_count": 0,
+				"continuous_failure_summary": [],
+				"continuous_success": true,
+				"distinct_layouts": 1,
+				"legacy_fallback": false,
+				"macro_layout_retry_count": 3,
+				"macro_layout_retry_failures": [
+					{
+						"attempt": 1,
+						"candidate_count": 8,
+						"seed": 278681329,
+						"success_count": 0
+					},
+					{
+						"attempt": 2,
+						"candidate_count": 8,
+						"seed": 278786058,
+						"success_count": 0
+					},
+					{
+						"attempt": 3,
+						"candidate_count": 8,
+						"seed": 278890787,
+						"success_count": 0
+					},
+					{
+						"attempt": 4,
+						"candidate_count": 8,
+						"seed": 278995516,
+						"success_count": 0
+					}
+				],
+				"selected_candidate_index": 0,
+				"selected_embedding_root": "macro_space_akropolis_roof",
+				"selected_score": 226.59166692738,
+				"selection_pool_size": 1,
+				"source_diagnostics": {
+					"candidate_seeds_tested": 1,
+					"collision_iterations": 180,
+					"iterations": 220,
+					"solver": "continuous_graph_embedding"
+				},
+				"v4_candidate_pool": {
+					"candidates_per_attempt": 8,
+					"candidates_tested": 32,
+					"fallback_attempted": true,
+					"fallback_succeeded": false,
+					"macro_attempts_tested": 4,
+					"selected_candidate_index": -1,
+					"successful_candidates": 0,
+					"summaries": [
+						{
+							"candidate_index": 0,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_motel_to_water_tower, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 0,
+							"score": 197.997414387921,
+							"seed": 278681329,
+							"success": false
+						},
+						{
+							"candidate_index": 1,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_motel_to_water_tower, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 0,
+							"score": 198.058647545651,
+							"seed": 278689248,
+							"success": false
+						},
+						{
+							"candidate_index": 2,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_motel_to_water_tower, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 0,
+							"score": 226.59166692738,
+							"seed": 278697167,
+							"success": false
+						},
+						{
+							"candidate_index": 3,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_motel_to_water_tower, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 0,
+							"score": 226.591663827938,
+							"seed": 278705086,
+							"success": false
+						},
+						{
+							"candidate_index": 4,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_motel_to_water_tower, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 0,
+							"score": 226.591663827938,
+							"seed": 278713005,
+							"success": false
+						},
+						{
+							"candidate_index": 5,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_motel_to_water_tower, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 0,
+							"score": 226.59166692738,
+							"seed": 278720924,
+							"success": false
+						},
+						{
+							"candidate_index": 6,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_motel_to_water_tower, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 0,
+							"score": 226.591663827938,
+							"seed": 278728843,
+							"success": false
+						},
+						{
+							"candidate_index": 7,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_motel_to_water_tower, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 0,
+							"score": 198.058647545651,
+							"seed": 278736762,
+							"success": false
+						},
+						{
+							"candidate_index": 0,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_motel_to_water_tower, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 1,
+							"score": 198.058647545651,
+							"seed": 278786058,
+							"success": false
+						},
+						{
+							"candidate_index": 1,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_motel_to_water_tower, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 1,
+							"score": 226.591663827938,
+							"seed": 278793977,
+							"success": false
+						},
+						{
+							"candidate_index": 2,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_motel_to_water_tower, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 1,
+							"score": 198.058647545651,
+							"seed": 278801896,
+							"success": false
+						},
+						{
+							"candidate_index": 3,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_motel_to_water_tower, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 1,
+							"score": 226.591663827938,
+							"seed": 278809815,
+							"success": false
+						},
+						{
+							"candidate_index": 4,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_motel_to_water_tower, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 1,
+							"score": 197.997426226519,
+							"seed": 278817734,
+							"success": false
+						},
+						{
+							"candidate_index": 5,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_motel_to_water_tower, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 1,
+							"score": 226.59166692738,
+							"seed": 278825653,
+							"success": false
+						},
+						{
+							"candidate_index": 6,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_motel_to_water_tower, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 1,
+							"score": 226.59166692738,
+							"seed": 278833572,
+							"success": false
+						},
+						{
+							"candidate_index": 7,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_motel_to_water_tower, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 1,
+							"score": 198.058647545651,
+							"seed": 278841491,
+							"success": false
+						},
+						{
+							"candidate_index": 0,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_motel_to_water_tower, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 2,
+							"score": 197.997426226519,
+							"seed": 278890787,
+							"success": false
+						},
+						{
+							"candidate_index": 1,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_motel_to_water_tower, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 2,
+							"score": 197.997426226519,
+							"seed": 278898706,
+							"success": false
+						},
+						{
+							"candidate_index": 2,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_motel_to_water_tower, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 2,
+							"score": 198.058647545651,
+							"seed": 278906625,
+							"success": false
+						},
+						{
+							"candidate_index": 3,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_motel_to_water_tower, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 2,
+							"score": 226.59166692738,
+							"seed": 278914544,
+							"success": false
+						},
+						{
+							"candidate_index": 4,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_motel_to_water_tower, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 2,
+							"score": 226.591663827938,
+							"seed": 278922463,
+							"success": false
+						},
+						{
+							"candidate_index": 5,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_motel_to_water_tower, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 2,
+							"score": 197.997414387921,
+							"seed": 278930382,
+							"success": false
+						},
+						{
+							"candidate_index": 6,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_motel_to_water_tower, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 2,
+							"score": 226.59166692738,
+							"seed": 278938301,
+							"success": false
+						},
+						{
+							"candidate_index": 7,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_motel_to_water_tower, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 2,
+							"score": 197.997414387921,
+							"seed": 278946220,
+							"success": false
+						},
+						{
+							"candidate_index": 0,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_motel_to_water_tower, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 3,
+							"score": 226.591663827938,
+							"seed": 278995516,
+							"success": false
+						},
+						{
+							"candidate_index": 1,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_motel_to_water_tower, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 3,
+							"score": 226.591663827938,
+							"seed": 279003435,
+							"success": false
+						},
+						{
+							"candidate_index": 2,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_motel_to_water_tower, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 3,
+							"score": 198.058647545651,
+							"seed": 279011354,
+							"success": false
+						},
+						{
+							"candidate_index": 3,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_motel_to_water_tower, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 3,
+							"score": 198.058647545651,
+							"seed": 279019273,
+							"success": false
+						},
+						{
+							"candidate_index": 4,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_motel_to_water_tower, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 3,
+							"score": 226.591663827938,
+							"seed": 279027192,
+							"success": false
+						},
+						{
+							"candidate_index": 5,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_motel_to_water_tower, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 3,
+							"score": 197.997414387921,
+							"seed": 279035111,
+							"success": false
+						},
+						{
+							"candidate_index": 6,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_motel_to_water_tower, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 3,
+							"score": 197.997414387921,
+							"seed": 279043030,
+							"success": false
+						},
+						{
+							"candidate_index": 7,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_motel_to_water_tower, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 3,
+							"score": 226.59166692738,
+							"seed": 279050949,
+							"success": false
+						}
+					]
+				}
+			},
+			"issues": [
+				"Не удалось построить проходимую геометрию Transition transition_motel_to_water_tower, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+			],
+			"scenario": "res://tests/fixtures/parasite_eve_2_route.json"
+		},
+		{
+			"diagnostics": {
+				"candidate_count_requested": 1,
+				"candidate_count_tested": 1,
+				"candidate_count_valid": 1,
+				"candidate_summaries": [
+					{
+						"candidate_index": 0,
+						"connector_length": 105.339483737946,
+						"duplicate": false,
+						"footprint_area": 1607.66300822105,
+						"score": 289.607689025682,
+						"success": true
+					}
+				],
+				"continuous_embedding": true,
+				"continuous_failure_count": 0,
+				"continuous_failure_summary": [],
+				"continuous_success": true,
+				"distinct_layouts": 1,
+				"legacy_fallback": false,
+				"macro_layout_retry_count": 3,
+				"macro_layout_retry_failures": [
+					{
+						"attempt": 1,
+						"candidate_count": 8,
+						"seed": 441392143,
+						"success_count": 0
+					},
+					{
+						"attempt": 2,
+						"candidate_count": 8,
+						"seed": 441496872,
+						"success_count": 0
+					},
+					{
+						"attempt": 3,
+						"candidate_count": 8,
+						"seed": 441601601,
+						"success_count": 0
+					},
+					{
+						"attempt": 4,
+						"candidate_count": 8,
+						"seed": 441706330,
+						"success_count": 0
+					}
+				],
+				"selected_candidate_index": 0,
+				"selected_embedding_root": "entry_west",
+				"selected_score": 289.607689025682,
+				"selection_pool_size": 1,
+				"source_diagnostics": {
+					"candidate_seeds_tested": 1,
+					"collision_iterations": 180,
+					"iterations": 220,
+					"solver": "continuous_graph_embedding"
+				},
+				"v4_candidate_pool": {
+					"candidates_per_attempt": 8,
+					"candidates_tested": 32,
+					"fallback_attempted": true,
+					"fallback_succeeded": false,
+					"macro_attempts_tested": 4,
+					"selected_candidate_index": -1,
+					"successful_candidates": 0,
+					"summaries": [
+						{
+							"candidate_index": 0,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition maintenance_atrium, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 0,
+							"score": 294.201376414715,
+							"seed": 441392143,
+							"success": false
+						},
+						{
+							"candidate_index": 1,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition maintenance_atrium, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 0,
+							"score": 294.201376414715,
+							"seed": 441400062,
+							"success": false
+						},
+						{
+							"candidate_index": 2,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition control_gallery, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 0,
+							"score": 299.232505432807,
+							"seed": 441407981,
+							"success": false
+						},
+						{
+							"candidate_index": 3,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition control_gallery, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 0,
+							"score": 291.698660103265,
+							"seed": 441415900,
+							"success": false
+						},
+						{
+							"candidate_index": 4,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition control_gallery, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 0,
+							"score": 288.703221744204,
+							"seed": 441423819,
+							"success": false
+						},
+						{
+							"candidate_index": 5,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition maintenance_atrium, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 0,
+							"score": 302.359221287382,
+							"seed": 441431738,
+							"success": false
+						},
+						{
+							"candidate_index": 6,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition maintenance_atrium, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 0,
+							"score": 302.359223119996,
+							"seed": 441439657,
+							"success": false
+						},
+						{
+							"candidate_index": 7,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition maintenance_atrium, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 0,
+							"score": 302.359223119996,
+							"seed": 441447576,
+							"success": false
+						},
+						{
+							"candidate_index": 0,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition control_gallery, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 1,
+							"score": 291.257715839863,
+							"seed": 441496872,
+							"success": false
+						},
+						{
+							"candidate_index": 1,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition control_gallery, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 1,
+							"score": 301.469746888984,
+							"seed": 441504791,
+							"success": false
+						},
+						{
+							"candidate_index": 2,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition control_gallery, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 1,
+							"score": 300.758735791033,
+							"seed": 441512710,
+							"success": false
+						},
+						{
+							"candidate_index": 3,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition maintenance_atrium, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 1,
+							"score": 302.357330968913,
+							"seed": 441520629,
+							"success": false
+						},
+						{
+							"candidate_index": 4,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition control_gallery, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 1,
+							"score": 300.758735791033,
+							"seed": 441528548,
+							"success": false
+						},
+						{
+							"candidate_index": 5,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition control_gallery, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 1,
+							"score": 294.382676960329,
+							"seed": 441536467,
+							"success": false
+						},
+						{
+							"candidate_index": 6,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition control_gallery, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 1,
+							"score": 291.257715839863,
+							"seed": 441544386,
+							"success": false
+						},
+						{
+							"candidate_index": 7,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition control_gallery, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 1,
+							"score": 285.960701292037,
+							"seed": 441552305,
+							"success": false
+						},
+						{
+							"candidate_index": 0,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition control_gallery, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 2,
+							"score": 285.514572308888,
+							"seed": 441601601,
+							"success": false
+						},
+						{
+							"candidate_index": 1,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition control_gallery, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 2,
+							"score": 299.232505432807,
+							"seed": 441609520,
+							"success": false
+						},
+						{
+							"candidate_index": 2,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition control_gallery, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 2,
+							"score": 289.15254529873,
+							"seed": 441617439,
+							"success": false
+						},
+						{
+							"candidate_index": 3,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition control_gallery, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 2,
+							"score": 285.514572308888,
+							"seed": 441625358,
+							"success": false
+						},
+						{
+							"candidate_index": 4,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition control_gallery, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 2,
+							"score": 289.15254529873,
+							"seed": 441633277,
+							"success": false
+						},
+						{
+							"candidate_index": 5,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition control_gallery, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 2,
+							"score": 285.514572308888,
+							"seed": 441641196,
+							"success": false
+						},
+						{
+							"candidate_index": 6,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition control_gallery, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 2,
+							"score": 289.15254529873,
+							"seed": 441649115,
+							"success": false
+						},
+						{
+							"candidate_index": 7,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition maintenance_atrium, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 2,
+							"score": 302.359223119996,
+							"seed": 441657034,
+							"success": false
+						},
+						{
+							"candidate_index": 0,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition control_gallery, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 3,
+							"score": 289.15254529873,
+							"seed": 441706330,
+							"success": false
+						},
+						{
+							"candidate_index": 1,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition maintenance_atrium, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 3,
+							"score": 289.607311186385,
+							"seed": 441714249,
+							"success": false
+						},
+						{
+							"candidate_index": 2,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition maintenance_atrium, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 3,
+							"score": 291.507161648,
+							"seed": 441722168,
+							"success": false
+						},
+						{
+							"candidate_index": 3,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition maintenance_atrium, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 3,
+							"score": 291.507161648,
+							"seed": 441730087,
+							"success": false
+						},
+						{
+							"candidate_index": 4,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition control_gallery, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 3,
+							"score": 289.640979587793,
+							"seed": 441738006,
+							"success": false
+						},
+						{
+							"candidate_index": 5,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition maintenance_atrium, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 3,
+							"score": 294.230349172502,
+							"seed": 441745925,
+							"success": false
+						},
+						{
+							"candidate_index": 6,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition control_gallery, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 3,
+							"score": 301.469746888984,
+							"seed": 441753844,
+							"success": false
+						},
+						{
+							"candidate_index": 7,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition maintenance_atrium, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 3,
+							"score": 289.607689025682,
+							"seed": 441761763,
+							"success": false
+						}
+					]
+				}
+			},
+			"issues": [
+				"Не удалось построить проходимую геометрию Transition maintenance_atrium, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+			],
+			"scenario": "res://tests/fixtures/spatial_composition_demo_level_design.json"
+		}
+	],
+	"generated_at": "2026-12-23T15:51:21",
+	"schema_version": 1,
+	"summary": {
+		"continuous_pass": 15,
+		"failed": 5,
+		"legacy_pass": 0,
+		"skipped": 1,
+		"total": 21
+	}
+}
