@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://bwxqqc51y7rld"]
+
+[ext_resource type="Script" uid="uid://c5xx3gepj4mms" path="res://tests/continuous_spatial_composer_regression_test.gd" id="1_script"]
+
+[node name="ContinuousSpatialComposerRegressionTest" type="Node" unique_id=582950565]
+script = ExtResource("1_script")

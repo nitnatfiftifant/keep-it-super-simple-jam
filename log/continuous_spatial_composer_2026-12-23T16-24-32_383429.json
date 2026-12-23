@@ -1,0 +1,448 @@
+{
+	"failure_count": 1,
+	"failures": [
+		{
+			"diagnostics": {
+				"candidate_count_requested": 1,
+				"candidate_count_tested": 1,
+				"candidate_count_valid": 0,
+				"candidate_summaries": [
+					{
+						"candidate_index": 0,
+						"issues": [
+							"Collision solver остановлен: остаточное нарушение 0.481 м, пара macro_space_core_access / macro_space_sector_a_corridor, причина residual_stagnation."
+						],
+						"solver_diagnostics": {
+							"collision_corrections": 284,
+							"collision_solver": {
+								"best_residual": 0.47670708656311,
+								"current_residual": 0.481060609817505,
+								"diverging_iterations": 0,
+								"iterations": 37,
+								"portal_pair_count": 9,
+								"residual_pair": "macro_space_core_access / macro_space_sector_a_corridor",
+								"solver": "gauss_seidel_post_relax_locked_portal_sides",
+								"stagnant_iterations": 32,
+								"termination_reason": "residual_stagnation",
+								"total_group_displacement": 130.218247173354
+							}
+						},
+						"success": false
+					}
+				],
+				"continuous_embedding": true,
+				"continuous_failure_count": 1,
+				"continuous_failure_details": [
+					"candidate 0: Collision solver остановлен: остаточное нарушение 0.481 м, пара macro_space_core_access / macro_space_sector_a_corridor, причина residual_stagnation."
+				],
+				"continuous_failure_summary": [
+					{
+						"candidate_index": 0,
+						"issues": [
+							"Collision solver остановлен: остаточное нарушение 0.481 м, пара macro_space_core_access / macro_space_sector_a_corridor, причина residual_stagnation."
+						],
+						"solver_diagnostics": {
+							"collision_corrections": 284,
+							"collision_solver": {
+								"best_residual": 0.47670708656311,
+								"current_residual": 0.481060609817505,
+								"diverging_iterations": 0,
+								"iterations": 37,
+								"portal_pair_count": 9,
+								"residual_pair": "macro_space_core_access / macro_space_sector_a_corridor",
+								"solver": "gauss_seidel_post_relax_locked_portal_sides",
+								"stagnant_iterations": 32,
+								"termination_reason": "residual_stagnation",
+								"total_group_displacement": 130.218247173354
+							}
+						}
+					}
+				],
+				"continuous_success": false,
+				"distinct_layouts": 0,
+				"legacy_fallback": false,
+				"macro_layout_retry_count": 3,
+				"macro_layout_retry_failures": [
+					{
+						"attempt": 1,
+						"candidate_count": 8,
+						"seed": 1923352497,
+						"success_count": 0
+					},
+					{
+						"attempt": 2,
+						"candidate_count": 8,
+						"seed": 1923457226,
+						"success_count": 0
+					},
+					{
+						"attempt": 3,
+						"candidate_count": 8,
+						"seed": 1923561955,
+						"success_count": 0
+					},
+					{
+						"attempt": 4,
+						"candidate_count": 8,
+						"seed": 1923666684,
+						"success_count": 0
+					}
+				],
+				"selected_candidate_index": -1,
+				"selected_embedding_root": "macro_space_sector_a_entry",
+				"selected_score": 1e99999,
+				"selection_pool_size": 1,
+				"source_diagnostics": {
+					"candidate_seeds_tested": 1,
+					"collision_iterations": 180,
+					"iterations": 220,
+					"solver": "continuous_graph_embedding"
+				},
+				"v4_candidate_pool": {
+					"candidates_per_attempt": 8,
+					"candidates_tested": 32,
+					"fallback_attempted": true,
+					"fallback_succeeded": false,
+					"macro_attempts_tested": 4,
+					"selected_candidate_index": -1,
+					"successful_candidates": 0,
+					"summaries": [
+						{
+							"candidate_index": 0,
+							"issues": [
+								"Непрерывная композиция не смогла построить ни одного допустимого кандидата: candidate 0: Collision solver остановлен: остаточное нарушение 0.415 м, пара macro_space_sector_a_corridor / macro_space_sector_a_entry, причина residual_stagnation."
+							],
+							"macro_attempt": 0,
+							"score": 1e99999,
+							"seed": 1923352497,
+							"success": false
+						},
+						{
+							"candidate_index": 1,
+							"issues": [
+								"Непрерывная композиция не смогла построить ни одного допустимого кандидата: candidate 0: Collision solver остановлен: остаточное нарушение 0.415 м, пара macro_space_sector_a_corridor / macro_space_sector_a_entry, причина residual_stagnation."
+							],
+							"macro_attempt": 0,
+							"score": 1e99999,
+							"seed": 1923360416,
+							"success": false
+						},
+						{
+							"candidate_index": 2,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_engineering_control_to_sector_a_corridor, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 0,
+							"score": 179.526533698461,
+							"seed": 1923368335,
+							"success": false
+						},
+						{
+							"candidate_index": 3,
+							"issues": [
+								"Непрерывная композиция не смогла построить ни одного допустимого кандидата: candidate 0: Collision solver остановлен: остаточное нарушение 1.428 м, пара macro_space_chemical_storage / macro_space_core_access, причина residual_stagnation."
+							],
+							"macro_attempt": 0,
+							"score": 1e99999,
+							"seed": 1923376254,
+							"success": false
+						},
+						{
+							"candidate_index": 4,
+							"issues": [
+								"Непрерывная композиция не смогла построить ни одного допустимого кандидата: candidate 0: Collision solver остановлен: остаточное нарушение 0.481 м, пара macro_space_core_access / macro_space_sector_a_corridor, причина residual_stagnation."
+							],
+							"macro_attempt": 0,
+							"score": 1e99999,
+							"seed": 1923384173,
+							"success": false
+						},
+						{
+							"candidate_index": 5,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_engineering_control_to_sector_a_corridor, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 0,
+							"score": 172.03632037167,
+							"seed": 1923392092,
+							"success": false
+						},
+						{
+							"candidate_index": 6,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_core_access_to_nacelle_starboard, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 0,
+							"score": 136.783508383044,
+							"seed": 1923400011,
+							"success": false
+						},
+						{
+							"candidate_index": 7,
+							"issues": [
+								"Непрерывная композиция не смогла построить ни одного допустимого кандидата: candidate 0: Collision solver остановлен: остаточное нарушение 0.481 м, пара macro_space_sector_a_corridor / macro_space_sector_b_command, причина residual_stagnation."
+							],
+							"macro_attempt": 0,
+							"score": 1e99999,
+							"seed": 1923407930,
+							"success": false
+						},
+						{
+							"candidate_index": 0,
+							"issues": [
+								"Непрерывная композиция не смогла построить ни одного допустимого кандидата: candidate 0: Collision solver остановлен: остаточное нарушение 5.099 м, пара macro_space_engineering_control / macro_space_sector_a_corridor, причина residual_divergence."
+							],
+							"macro_attempt": 1,
+							"score": 1e99999,
+							"seed": 1923457226,
+							"success": false
+						},
+						{
+							"candidate_index": 1,
+							"issues": [
+								"Непрерывная композиция не смогла построить ни одного допустимого кандидата: candidate 0: Collision solver остановлен: остаточное нарушение 0.481 м, пара macro_space_core_access / macro_space_sector_a_corridor, причина residual_stagnation."
+							],
+							"macro_attempt": 1,
+							"score": 1e99999,
+							"seed": 1923465145,
+							"success": false
+						},
+						{
+							"candidate_index": 2,
+							"issues": [
+								"Непрерывная композиция не смогла построить ни одного допустимого кандидата: candidate 0: Collision solver остановлен: остаточное нарушение 0.481 м, пара macro_space_core_access / macro_space_engineering_control, причина residual_stagnation."
+							],
+							"macro_attempt": 1,
+							"score": 1e99999,
+							"seed": 1923473064,
+							"success": false
+						},
+						{
+							"candidate_index": 3,
+							"issues": [
+								"Непрерывная композиция не смогла построить ни одного допустимого кандидата: candidate 0: Collision solver остановлен: остаточное нарушение 0.481 м, пара macro_space_core_access / macro_space_sector_a_corridor, причина residual_stagnation."
+							],
+							"macro_attempt": 1,
+							"score": 1e99999,
+							"seed": 1923480983,
+							"success": false
+						},
+						{
+							"candidate_index": 4,
+							"issues": [
+								"Непрерывная композиция не смогла построить ни одного допустимого кандидата: candidate 0: Collision solver остановлен: остаточное нарушение 0.481 м, пара macro_space_chemical_storage / macro_space_engineering_control, причина residual_stagnation."
+							],
+							"macro_attempt": 1,
+							"score": 1e99999,
+							"seed": 1923488902,
+							"success": false
+						},
+						{
+							"candidate_index": 5,
+							"issues": [
+								"Непрерывная композиция не смогла построить ни одного допустимого кандидата: candidate 0: Collision solver остановлен: остаточное нарушение 0.481 м, пара macro_space_core_access / macro_space_sector_a_corridor, причина residual_stagnation."
+							],
+							"macro_attempt": 1,
+							"score": 1e99999,
+							"seed": 1923496821,
+							"success": false
+						},
+						{
+							"candidate_index": 6,
+							"issues": [
+								"Непрерывная композиция не смогла построить ни одного допустимого кандидата: candidate 0: Collision solver остановлен: остаточное нарушение 0.778 м, пара macro_space_chemical_storage / macro_space_sector_a_corridor, причина residual_stagnation."
+							],
+							"macro_attempt": 1,
+							"score": 1e99999,
+							"seed": 1923504740,
+							"success": false
+						},
+						{
+							"candidate_index": 7,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_engineering_control_to_sector_a_corridor, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 1,
+							"score": 149.922806239812,
+							"seed": 1923512659,
+							"success": false
+						},
+						{
+							"candidate_index": 0,
+							"issues": [
+								"Непрерывная композиция не смогла построить ни одного допустимого кандидата: candidate 0: Collision solver остановлен: остаточное нарушение 1.428 м, пара macro_space_core_access / macro_space_engineering_control, причина residual_stagnation."
+							],
+							"macro_attempt": 2,
+							"score": 1e99999,
+							"seed": 1923561955,
+							"success": false
+						},
+						{
+							"candidate_index": 1,
+							"issues": [
+								"Непрерывная композиция не смогла построить ни одного допустимого кандидата: candidate 0: Collision solver остановлен: остаточное нарушение 3.756 м, пара macro_space_engineering_control / macro_space_nacelle_starboard, причина residual_stagnation."
+							],
+							"macro_attempt": 2,
+							"score": 1e99999,
+							"seed": 1923569874,
+							"success": false
+						},
+						{
+							"candidate_index": 2,
+							"issues": [
+								"Непрерывная композиция не смогла построить ни одного допустимого кандидата: candidate 0: Collision solver остановлен: остаточное нарушение 4.108 м, пара macro_space_core_access / macro_space_core_control, причина residual_stagnation."
+							],
+							"macro_attempt": 2,
+							"score": 1e99999,
+							"seed": 1923577793,
+							"success": false
+						},
+						{
+							"candidate_index": 3,
+							"issues": [
+								"Непрерывная композиция не смогла построить ни одного допустимого кандидата: candidate 0: Collision solver остановлен: остаточное нарушение 1.428 м, пара macro_space_chemical_storage / macro_space_core_access, причина residual_stagnation."
+							],
+							"macro_attempt": 2,
+							"score": 1e99999,
+							"seed": 1923585712,
+							"success": false
+						},
+						{
+							"candidate_index": 4,
+							"issues": [
+								"Непрерывная композиция не смогла построить ни одного допустимого кандидата: candidate 0: Collision solver остановлен: остаточное нарушение 0.481 м, пара macro_space_chemical_storage / macro_space_sector_a_corridor, причина residual_stagnation."
+							],
+							"macro_attempt": 2,
+							"score": 1e99999,
+							"seed": 1923593631,
+							"success": false
+						},
+						{
+							"candidate_index": 5,
+							"issues": [
+								"Непрерывная композиция не смогла построить ни одного допустимого кандидата: candidate 0: Collision solver остановлен: остаточное нарушение 1.293 м, пара macro_space_chemical_storage / macro_space_sector_a_corridor, причина residual_stagnation."
+							],
+							"macro_attempt": 2,
+							"score": 1e99999,
+							"seed": 1923601550,
+							"success": false
+						},
+						{
+							"candidate_index": 6,
+							"issues": [
+								"Непрерывная композиция не смогла построить ни одного допустимого кандидата: candidate 0: Collision solver остановлен: остаточное нарушение 0.481 м, пара macro_space_core_access / macro_space_sector_a_corridor, причина residual_stagnation."
+							],
+							"macro_attempt": 2,
+							"score": 1e99999,
+							"seed": 1923609469,
+							"success": false
+						},
+						{
+							"candidate_index": 7,
+							"issues": [
+								"Непрерывная композиция не смогла построить ни одного допустимого кандидата: candidate 0: Collision solver остановлен: остаточное нарушение 0.481 м, пара macro_space_chemical_storage / macro_space_core_access, причина residual_stagnation."
+							],
+							"macro_attempt": 2,
+							"score": 1e99999,
+							"seed": 1923617388,
+							"success": false
+						},
+						{
+							"candidate_index": 0,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_engineering_control_to_sector_a_corridor, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 3,
+							"score": 139.643653953494,
+							"seed": 1923666684,
+							"success": false
+						},
+						{
+							"candidate_index": 1,
+							"issues": [
+								"Непрерывная композиция не смогла построить ни одного допустимого кандидата: candidate 0: Collision solver остановлен: остаточное нарушение 4.375 м, пара macro_space_core_access / macro_space_nacelle_starboard, причина residual_stagnation."
+							],
+							"macro_attempt": 3,
+							"score": 1e99999,
+							"seed": 1923674603,
+							"success": false
+						},
+						{
+							"candidate_index": 2,
+							"issues": [
+								"Непрерывная композиция не смогла построить ни одного допустимого кандидата: candidate 0: Collision solver остановлен: остаточное нарушение 5.016 м, пара macro_space_core_access / macro_space_sector_a_corridor, причина residual_stagnation."
+							],
+							"macro_attempt": 3,
+							"score": 1e99999,
+							"seed": 1923682522,
+							"success": false
+						},
+						{
+							"candidate_index": 3,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_engineering_control_to_sector_a_corridor, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 3,
+							"score": 151.785648923664,
+							"seed": 1923690441,
+							"success": false
+						},
+						{
+							"candidate_index": 4,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_core_access_to_sector_a_corridor_core_gate, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 3,
+							"score": 159.186319815437,
+							"seed": 1923698360,
+							"success": false
+						},
+						{
+							"candidate_index": 5,
+							"issues": [
+								"Непрерывная композиция не смогла построить ни одного допустимого кандидата: candidate 0: Collision solver остановлен: остаточное нарушение 0.778 м, пара macro_space_core_access / macro_space_sector_a_corridor, причина residual_stagnation."
+							],
+							"macro_attempt": 3,
+							"score": 1e99999,
+							"seed": 1923706279,
+							"success": false
+						},
+						{
+							"candidate_index": 6,
+							"issues": [
+								"Не удалось построить проходимую геометрию Transition transition_sector_a_corridor_to_sector_b_command_sector_b_gate, удовлетворяющую метрическим требованиям и не пересекающую соседние области."
+							],
+							"macro_attempt": 3,
+							"score": 150.945159686136,
+							"seed": 1923714198,
+							"success": false
+						},
+						{
+							"candidate_index": 7,
+							"issues": [
+								"Непрерывная композиция не смогла построить ни одного допустимого кандидата: candidate 0: Collision solver остановлен: остаточное нарушение 0.481 м, пара macro_space_core_access / macro_space_sector_a_corridor, причина residual_stagnation."
+							],
+							"macro_attempt": 3,
+							"score": 1e99999,
+							"seed": 1923722117,
+							"success": false
+						}
+					]
+				}
+			},
+			"issues": [
+				"Непрерывная композиция не смогла построить ни одного допустимого кандидата: candidate 0: Collision solver остановлен: остаточное нарушение 0.481 м, пара macro_space_core_access / macro_space_sector_a_corridor, причина residual_stagnation."
+			],
+			"scenario": "res://tests/fixtures/system_shock_2_engineering.json"
+		}
+	],
+	"generated_at": "2026-12-23T16:24:32",
+	"schema_version": 1,
+	"summary": {
+		"continuous_pass": 16,
+		"failed": 1,
+		"legacy_pass": 3,
+		"skipped": 1,
+		"total": 21
+	}
+}
